@@ -2,7 +2,8 @@ name: Release
 # release-please keeps one release pull request open from the Conventional Commits on main (release-please-config.json).
 # Merging it creates the tag v<x.y.z> and a draft GitHub release. `assets` then builds the release files of the tagged
 # commit with scripts/release.sh, attaches them to the draft and publishes it: immutable releases accept files only
-# while the release is a draft. If `assets` fails, the release stays a draft; "Re-run failed jobs" finishes it.
+# while the release is a draft. If `assets` fails, the release stays a draft; when release-please succeeded,
+# "Re-run failed jobs" finishes it.
 # release-please runs as the org's release GitHub App (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY
 # of the environment `release`): a pull request opened with GITHUB_TOKEN starts no checks.
 on:
