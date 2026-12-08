@@ -7,4 +7,4 @@
 | C | Rules on a defect picked by hand from the photos, reading the settings the case carries | `c.json`, `apply()` in `../kit.py` |
 | D | The rules of C on the defect label B gave | `c.json`, `apply()` in `../kit.py` |
 
-A rule of `c.json` fires when the key's value is past its limit in the wrong direction (below for `up`, above for `down`); the change sets the key to the limit. A limit can be per material (`filament_type`). When no rule of the defect fires, the first rule that applies moves its key by `step`.
+A rule of `c.json` fires when the key's value is past its limit in the wrong direction (below for `up`, above for `down`); the change sets the key to the limit. A limit can be per material (`filament_type`). When no rule of the defect fires, the first rule that applies and is not at its `bound` moves its key by `step`, at most to the bound.

@@ -10,7 +10,7 @@ rules arms read no profile tree. Docs: docs/experiments.md, section E2.
 import json
 import sys
 from pathlib import Path
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
 from pydantic import ConfigDict, Field, TypeAdapter, ValidationError, with_config
 
@@ -34,7 +34,8 @@ class Rule(TypedDict):
     key: str
     dir: Literal["up", "down"]
     limit: Number | dict[str, Number]
-    step: Number  # the change when no rule of the defect fires; used for its first rule
+    step: Number  # the change when no rule of the defect fires
+    bound: NotRequired[Number]  # the furthest value the key takes in DIR (100 for a fan in percent)
 
 
 @with_config(ConfigDict(strict=True, extra="forbid"))
@@ -120,7 +121,7 @@ def apply(table: dict[str, list[Rule]], defect: str, settings: dict[str, str]) -
     """Return arm C's changes for DEFECT: every rule whose value is past its limit, in order, set to the limit.
 
     A rule is skipped when the case lacks its key or the rule has no limit for the material. When no rule
-    fires, the first rule that applies moves its key by its step.
+    fires, the first rule that applies and is not at its bound moves its key by its step, at most to the bound.
     """
     material = settings.get("filament_type", "")
     usable: list[tuple[Rule, float, float]] = []
@@ -130,10 +131,16 @@ def apply(table: dict[str, list[Rule]], defect: str, settings: dict[str, str]) -
         if rule["key"] in settings and limit is not None:
             usable.append((rule, float(settings[rule["key"]]), float(limit)))
     fired = [(r["key"], f"{lim:g}") for r, value, lim in usable if _past(value, r, lim)]
-    if fired or not usable:
+    if fired:
         return fired
-    rule, value, _ = usable[0]
-    return [(rule["key"], f"{value + (rule['step'] if rule['dir'] == 'up' else -rule['step']):g}")]
+    for rule, value, _ in usable:
+        up = rule["dir"] == "up"
+        moved = value + rule["step"] if up else value - rule["step"]
+        if "bound" in rule:
+            moved = min(moved, rule["bound"]) if up else max(moved, rule["bound"])
+        if moved != value:
+            return [(rule["key"], f"{moved:g}")]
+    return []
 
 
 def render(defect: str, changes: list[tuple[str, str]]) -> str:

@@ -77,6 +77,8 @@ jobs:
         run: uv run python src/fetch.py
       - name: golden files
         run: tests/check.sh
+      - name: E2 cases against the stock profiles
+        run: uv run pytest tests/test_e2.py
       - name: release build
         run: scripts/release.sh v0.0.0
 

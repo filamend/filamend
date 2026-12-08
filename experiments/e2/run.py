@@ -2,7 +2,7 @@
 """Run gate G0 of experiment E2: ask the four arms about every case, then write a blind scoring sheet.
 
 Usage: run.py PHOTOS PICKS OUT
-  PHOTOS  one folder per case id (c01, c02, ...) with the photos of its print (.jpg, .png or .webp, at most 5 MB)
+  PHOTOS  one folder per case id (c01, c02, ...) with the photos of its print (.jpg, .png or .webp, at most 3.75 MB)
   PICKS   JSON {case id: defect}: the defect picked by hand from the photos alone, for arm C
   OUT     a new folder; the run writes OUT/sheet.csv (blind) and OUT/key.json (private: which arm wrote what)
 Needs ANTHROPIC_API_KEY. Arms A and B call MODEL; the run stops before its calls could pass CAP_USD.
@@ -11,6 +11,7 @@ Docs: docs/experiments.md, section E2.
 
 import base64
 import csv
+import http.client
 import json
 import os
 import random
@@ -21,14 +22,11 @@ import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
 import kit
 from resolve import Preset, source
 from targets import load
-
-if TYPE_CHECKING:
-    from http.client import HTTPResponse
 
 MODEL = "claude-opus-5-5"
 PRICE_IN, PRICE_OUT = (
@@ -36,10 +34,11 @@ PRICE_IN, PRICE_OUT = (
     20 / 1e6,
 )  # USD per token of MODEL, https://platform.claude.com/docs/en/about-claude/pricing
 CAP_USD = 10.0
-MAX_TOKENS = 16000
+MAX_TOKENS = 32000  # thinking counts against it; the budget check charges all of it
 API = "https://api.anthropic.com"
 MEDIA = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
-MAX_PHOTO = 5 * 1024 * 1024
+MAX_PHOTO = 3_750_000  # 5 MB once base64 encoded
+MAX_REQUEST = 22_500_000  # raw photo bytes per case: 30 MB once encoded, under the 32 MB request limit
 # Preset bookkeeping, not settings: left out of the settings file and of arm B's keys.
 META = {
     "name",
@@ -75,8 +74,8 @@ class Budget:
     spent: float = 0.0
 
     def check(self, input_tokens: int) -> None:
-        """Stop when a call of INPUT_TOKENS that writes MAX_TOKENS could pass the cap."""
-        worst = input_tokens * PRICE_IN + MAX_TOKENS * PRICE_OUT
+        """Stop when a call of INPUT_TOKENS (an estimate, so 5 % more) that writes MAX_TOKENS could pass the cap."""
+        worst = input_tokens * 1.05 * PRICE_IN + MAX_TOKENS * PRICE_OUT
         if self.spent + worst > self.cap:
             msg = f"budget: {self.spent:.2f} USD spent, the next call could cost {worst:.2f}, cap {self.cap:.2f}"
             raise StopError(msg)
@@ -142,11 +141,15 @@ def schema(defects: list[str], keys: list[str]) -> Json:
     }
 
 
-def _structured(text: str) -> tuple[str, list[tuple[str, str]]]:
-    """Return arm B's defect and changes from its JSON answer (the schema holds them to this shape)."""
-    answer = cast("dict[str, object]", json.loads(text))
-    changes = cast("list[dict[str, str]]", answer["changes"])
-    return cast("str", answer["defect"]), [(c["key"], c["value"]) for c in changes]
+def _structured(text: str, defects: list[str]) -> tuple[str, list[tuple[str, str]]] | None:
+    """Return arm B's defect and changes from its JSON answer, or None when it does not have that shape."""
+    try:
+        answer = cast("dict[str, object]", json.loads(text))
+        changes = cast("list[dict[str, str]]", answer["changes"])
+        defect, pairs = cast("str", answer["defect"]), [(c["key"], c["value"]) for c in changes]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return (defect, pairs) if defect in defects else None
 
 
 def requests(defects: list[str], settings: Preset, photos: list[tuple[str, bytes]]) -> dict[str, Json]:
@@ -186,8 +189,8 @@ def answers(
             if text is not None:
                 models.add(note)
                 if arm == "B":
-                    b = _structured(text)
-                    text = kit.render(*b)
+                    b = _structured(text, list(table))
+                    text, note = (kit.render(*b), note) if b else (None, "B answer not in its schema")
             out.append({"case": cid, "arm": arm, "text": text, "note": note})
         c = kit.render(picks[cid], kit.apply(table, picks[cid], case["settings"]))
         out.append({"case": cid, "arm": "C", "text": c, "note": ""})
@@ -198,27 +201,28 @@ def answers(
 
 
 def blind(cases: dict[str, kit.Case], given: list[Json], rng: random.Random) -> tuple[list[dict[str, str]], Json]:
-    """Shuffle the answers within each case and number them; return the sheet rows and the key."""
+    """Shuffle all answers and number them in that order; return the sheet rows and the key.
+
+    One shuffle over every case keeps the answers to one case apart, so their likeness does not name the arms.
+    """
+    given_ = [a for a in given if a["text"] is not None]
+    rng.shuffle(given_)
     rows: list[dict[str, str]] = []
     key: dict[str, Json] = {}
-    missing: list[Json] = []
-    for cid, case in cases.items():
-        mine = [a for a in given if a["case"] == cid and a["text"] is not None]
-        missing += [a for a in given if a["case"] == cid and a["text"] is None]
-        rng.shuffle(mine)
-        for n, a in enumerate(mine, 1):
-            aid = f"{cid}-{n}"
-            key[aid] = {"case": cid, "arm": a["arm"]}
-            rows.append(
-                {
-                    "id": aid,
-                    "induced_defect": case["defect"],
-                    "fixing_key": case["key"],
-                    "wrong_to_correct": f"{case['wrong']} -> {case['correct']}",
-                    "answer": cast("str", a["text"]),
-                    **dict.fromkeys(kit.COLUMNS, ""),
-                }
-            )
+    for n, a in enumerate(given_, 1):
+        aid, case = f"{n:03}", cases[cast("str", a["case"])]
+        key[aid] = {"case": a["case"], "arm": a["arm"]}
+        rows.append(
+            {
+                "id": aid,
+                "induced_defect": case["defect"],
+                "fixing_key": case["key"],
+                "wrong_to_correct": f"{case['wrong']} -> {case['correct']}",
+                "answer": cast("str", a["text"]),
+                **dict.fromkeys(kit.COLUMNS, ""),
+            }
+        )
+    missing = [a for a in given if a["text"] is None]
     return rows, {"cases": list(cases), "answers": key, "missing": missing}
 
 
@@ -231,16 +235,17 @@ def _post(api_key: str) -> Post:
         )
         for attempt in range(3):
             try:
-                with cast("HTTPResponse", urllib.request.urlopen(request, timeout=900)) as r:  # noqa: S310
+                with cast("http.client.HTTPResponse", urllib.request.urlopen(request, timeout=900)) as r:  # noqa: S310
                     return cast("Json", json.load(r))
             except urllib.error.HTTPError as e:
-                # overloaded or rate limited: the request was refused, not billed; anything else ends the run
-                if e.code not in {429, 529} or attempt == 2:  # noqa: PLR2004
+                # rate limited, overloaded or a server error: the request was refused; anything else ends the run
+                if e.code not in {429, 500, 503, 529} or attempt == 2:  # noqa: PLR2004
                     msg = f"{path}: HTTP {e.code} {e.read().decode(errors='replace')[:300]}"
                     raise StopError(msg) from e
                 time.sleep(30 * (attempt + 1))
-            except urllib.error.URLError as e:
-                msg = f"{path}: {e.reason}"
+            except (OSError, http.client.HTTPException, ValueError) as e:
+                # a lost connection, a timeout or an unreadable reply: stop, keeping the answers so far
+                msg = f"{path}: {e!r}"
                 raise StopError(msg) from e
         raise AssertionError  # the loop returns or raises
 
@@ -254,8 +259,11 @@ def _photos(folder: Path, ids: list[str]) -> dict[str, list[tuple[str, bytes]]]:
         if not files:
             msg = f"no photo of {cid} in {folder / cid}"
             raise ValueError(msg)
-        if big := [p.name for p in files if p.stat().st_size > MAX_PHOTO]:
-            msg = f"{cid}: photos over 5 MB: {big}"
+        if bad := [p.name for p in files if not 0 < p.stat().st_size <= MAX_PHOTO]:
+            msg = f"{cid}: photos empty or over {MAX_PHOTO} bytes: {bad}"
+            raise ValueError(msg)
+        if sum(p.stat().st_size for p in files) > MAX_REQUEST:
+            msg = f"{cid}: photos over {MAX_REQUEST} bytes together"
             raise ValueError(msg)
         out[cid] = [(MEDIA[p.suffix.lower()], p.read_bytes()) for p in files]
     return out
@@ -286,11 +294,14 @@ def main(argv: list[str]) -> int:
     cases = kit.cases()
     photos = _photos(Path(argv[0]), list(cases))
     picks = _picks(Path(argv[1]), list(cases), list(kit.rules()))
-    root = source("bambu")
+    root, keys = source("bambu"), kit.rule_keys(kit.rules())
     merged = {cid: kit.presets(case, root)[2] for cid, case in cases.items()}
+    if stale := [cid for cid, case in cases.items() if case["settings"] != kit.carried(merged[cid], keys)]:
+        print(f"cases whose settings differ from their presets: {stale} (tests/test_e2.py)", file=sys.stderr)
+        return 1
+    out.mkdir(parents=True)  # before any spending: an unwritable folder stops here
     given, facts = answers(cases, photos, picks, merged, _post(api_key))
     rows, key = blind(cases, given, random.SystemRandom())
-    out.mkdir(parents=True)
     with (out / "sheet.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()

@@ -31,17 +31,17 @@ Arms A and B send the same input: the photos, a `settings.json` with every setti
 1. Fetch the pinned stock profiles: `uv run python src/fetch.py`.
 2. Write the case presets: `uv run python experiments/e2/kit.py out/e2`. Import each file of `out/e2/` with File > Import > Import Configs.
 3. Print each case on the 0.4 mm nozzle and the textured PEI plate with its process and filament preset (the case's `E2 <case>` preset for the one that holds the wrong key, the stock preset for the other) and its model from `models/`. A print that shows no defect: change `wrong` further in the same direction, update `settings` to match (`tests/test_e2.py` checks both against the stock tree) and reprint.
-4. Photograph each print. Put the photos in one folder per case outside the repository (`photos/c01/`, ...); JPEG, PNG or WebP, at most 5 MB each.
+4. Photograph each print. Put the photos in one folder per case outside the repository (`photos/c01/`, ...); JPEG, PNG or WebP, at most 3.75 MB and 8000 pixels on the long side each, at most 22.5 MB per case (the API's limits once the photos are encoded).
 5. Pick the defect of each case from its photos alone, for arm C, before the run. Write `picks.json`: `{"c01": "under-extrusion", ...}`, with the labels of `arms/c.json`. Ideally someone who has not seen the case files picks.
-6. Set a spend limit on the API key as a second stop, then run once: `ANTHROPIC_API_KEY=... uv run python experiments/e2/run.py photos picks.json out/e2-run`. The run makes no call that could take its total past 10 USD (it counts each call's input tokens first and charges the full output budget). A run that stops early still writes the sheet; the answers it lacks count as no.
-7. Score `out/e2-run/sheet.csv` with `key.json` closed: answers are numbered per case in random order, without arm labels. Mark each of the four columns `y` or `n`:
+6. Set a spend limit on the API key as a second stop, then run once: `ANTHROPIC_API_KEY=... uv run python experiments/e2/run.py photos picks.json out/e2-run`. The run makes no call that could take its total past 10 USD: it counts each call's input tokens first, adds 5 %, and charges the full output budget. An answer the model does not give (a refusal, the output limit) counts as no. A run that stops early, at the cap or on an API error, still writes the sheet and the key, but it is void: `score.py` decides nothing on it. Find the cause, then run again into a new folder.
+7. Score `out/e2-run/sheet.csv` with `key.json` closed: the answers of all cases are numbered in one random order, without arm labels, and each row names its case's defect and wrong key. Mark each of the four columns `y` or `n`:
    - `defect_right`: the answer names the induced defect.
    - `first_key_fixes`: the first change names the case's wrong key.
    - `direction_right`: that change moves the value toward the correct one.
-   - `valid_in_range`: every key the answer names exists in the Bambu Studio version of the README, and every new value is in the range the slicer accepts (`uv run python src/resolve.py BBL "<preset>" <key>` shows a stock value).
+   - `valid_in_range`: every key the answer names exists in the Bambu Studio version of the README, and every new value is one the slicer accepts without a range warning when typed into that setting.
 8. Decide: `uv run python experiments/e2/score.py out/e2-run/sheet.csv out/e2-run/key.json`, then add its row to the results below.
 
-The arms differ in style (A answers in free text, B, C and D in one rendered form), and C and D give the same answer when B's label equals the pick: the scorer judges the content, not the form.
+The sheet hides the arm labels, not every trace of the arm: A is the only answer in free text, and C and D give the same answer when B's label equals the pick. Mark each answer by the four criteria alone, whatever its form.
 
 ### G0 rules
 

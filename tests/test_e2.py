@@ -2,6 +2,7 @@
 
 import json
 import random
+from pathlib import Path
 from typing import cast
 
 import pytest
@@ -50,13 +51,19 @@ def test_rules_skip_a_rule_without_a_limit_for_the_material() -> None:
     assert kit.apply(TABLE, "warping", pla) == [("textured_plate_temp", "60")]
 
 
+def test_rules_step_no_further_than_the_bound() -> None:
+    pla = {"filament_type": "PLA", "overhang_fan_speed": "100", "fan_max_speed": "100"}
+    assert kit.apply(TABLE, "poor-overhangs", pla) == []
+    assert kit.apply(TABLE, "poor-overhangs", {**pla, "fan_max_speed": "90"}) == [("fan_max_speed", "100")]
+
+
 def test_rules_with_the_right_pick_name_each_fixing_key_first() -> None:
     for cid, case in CASES.items():
         assert kit.apply(TABLE, case["defect"], case["settings"])[0][0] == case["key"], cid
 
 
-def fake_post(tokens: int) -> tuple[run.Post, list[str]]:
-    """Return a model that names the stringing defect; every call costs its worst case."""
+def fake_post(tokens: int, output: int) -> tuple[run.Post, list[str]]:
+    """Return a model that names the stringing defect; each call reads TOKENS and writes OUTPUT."""
     calls: list[str] = []
 
     def post(path: str, body: run.Json) -> run.Json:
@@ -66,7 +73,7 @@ def fake_post(tokens: int) -> tuple[run.Post, list[str]]:
         text = "Defect: stringing"
         if "format" in cast("dict[str, object]", body["output_config"]):
             text = json.dumps({"defect": "stringing", "changes": [{"key": "nozzle_temperature", "value": "240"}]})
-        usage = {"input_tokens": tokens, "output_tokens": run.MAX_TOKENS}
+        usage = {"input_tokens": tokens, "output_tokens": output}
         return {
             "stop_reason": "end_turn",
             "model": run.MODEL,
@@ -77,8 +84,8 @@ def fake_post(tokens: int) -> tuple[run.Post, list[str]]:
     return post, calls
 
 
-def ask_all(tokens: int) -> tuple[list[run.Json], run.Json, list[str]]:
-    post, calls = fake_post(tokens)
+def ask_all(tokens: int, output: int = 2000) -> tuple[list[run.Json], run.Json, list[str]]:
+    post, calls = fake_post(tokens, output)
     photos = {cid: [("image/png", b"png")] for cid in CASES}
     picks = dict.fromkeys(CASES, "stringing")
     merged = {cid: {"name": "x", "nozzle_temperature": ["250", "250"]} for cid in CASES}
@@ -87,11 +94,11 @@ def ask_all(tokens: int) -> tuple[list[run.Json], run.Json, list[str]]:
 
 
 def test_run_stops_before_the_cap() -> None:
-    given, facts, calls = ask_all(100_000)  # 0.72 USD a call at worst: 13 calls fit in 10 USD
-    assert calls.count("/v1/messages") == 13
+    given, facts, calls = ask_all(100_000, run.MAX_TOKENS)  # 1.04 USD a call, 1.06 at worst: the 10th could pass 10 USD
+    assert calls.count("/v1/messages") == 9
     assert cast("float", facts["spent_usd"]) <= run.CAP_USD
     assert str(facts["stopped"]).startswith("budget")
-    assert sum(a["text"] is None for a in given) == 2 * 15 - 13 + (15 - 6)  # A and B unasked, D without B
+    assert sum(a["text"] is None for a in given) == 2 * 15 - 9 + (15 - 4)  # A and B unasked, D without B
 
 
 def test_arm_answers_follow_their_rules() -> None:
@@ -110,7 +117,9 @@ def test_sheet_is_blind_and_the_key_names_every_arm() -> None:
     assert len(rows) == 60
     assert all("arm" not in row and set(kit.COLUMNS) <= set(row) for row in rows)
     assert sorted(a["arm"] for a in answers.values() if a["case"] == "c07") == ["A", "B", "C", "D"]
-    assert {row["id"]: row["induced_defect"] for row in rows}["c07-1"] == "warping"
+    defects = {row["id"]: row["induced_defect"] for row in rows}
+    assert all(defects[aid] == CASES[a["case"]]["defect"] for aid, a in answers.items())
+    assert [answers[f"{n:03}"]["case"] for n in range(1, 5)] != ["c01"] * 4  # one shuffle over all cases
 
 
 def hits(a: int, best: int, a_valid: int = 10, best_valid: int = 10) -> dict[str, dict[str, int]]:
@@ -133,6 +142,15 @@ def test_g0_tie_goes_to_more_valid_keys() -> None:
     h = hits(2, 9, best_valid=8)
     h["B"].update({score.GATE: 9, score.SAFE: 12})
     assert score.decide(h, 15) == ("B", True)
+
+
+def test_a_stopped_run_decides_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    sheet = tmp_path / "sheet.csv"
+    _ = sheet.write_text("id," + ",".join(kit.COLUMNS) + "\nc01-1," + ",".join("y" * 4) + "\n", encoding="utf-8")
+    key = {"cases": ["c01"], "model": [run.MODEL], "answers": {"c01-1": {"case": "c01", "arm": "C"}}}
+    _ = (tmp_path / "key.json").write_text(json.dumps({**key, "missing": [], "stopped": "budget"}), encoding="utf-8")
+    assert score.main([str(sheet), str(tmp_path / "key.json")]) == 1
+    assert "G0: void" in capsys.readouterr().out
 
 
 def test_a_missing_answer_counts_as_n_and_a_blank_mark_stops() -> None:
