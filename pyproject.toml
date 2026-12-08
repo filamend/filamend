@@ -27,6 +27,7 @@ package = false
 
 [tool.ruff]
 line-length = 120
+src = [".", "src", "experiments/e2"]
 target-version = "py312"
 
 [tool.ruff.lint]
@@ -60,11 +61,11 @@ max-positional-args = 5
 [tool.basedpyright]
 typeCheckingMode = "recommended"
 pythonVersion = "3.12"
-include = ["src", "tests"]
-extraPaths = ["src"]
+include = ["src", "tests", "experiments"]
+extraPaths = ["src", "experiments/e2"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "experiments/e2"]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "-ra"]
 xfail_strict = true

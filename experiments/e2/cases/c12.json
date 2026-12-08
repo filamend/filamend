@@ -1,0 +1,26 @@
+{
+  "defect": "layer-separation",
+  "model": "tower.stl",
+  "printer": "Bambu Lab H3C 0.4 nozzle",
+  "process": "0.20mm Standard @BBL H3C",
+  "filament": "Generic ASA @BBL H3C 0.4 nozzle",
+  "key": "fan_min_speed",
+  "wrong": "80",
+  "correct": "10",
+  "settings": {
+    "filament_type": "ASA",
+    "chamber_temperatures": "60",
+    "elefant_foot_compensation": "0.15",
+    "fan_max_speed": "80",
+    "fan_min_speed": "80",
+    "filament_flow_ratio": "0.95",
+    "filament_max_volumetric_speed": "12",
+    "filament_retraction_length": "0.4",
+    "initial_layer_speed": "50",
+    "nozzle_temperature": "260",
+    "nozzle_temperature_initial_layer": "260",
+    "overhang_fan_speed": "80",
+    "textured_plate_temp": "90",
+    "textured_plate_temp_initial_layer": "90"
+  }
+}

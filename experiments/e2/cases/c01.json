@@ -1,0 +1,26 @@
+{
+  "defect": "under-extrusion",
+  "model": "box.stl",
+  "printer": "Bambu Lab H3C 0.4 nozzle",
+  "process": "0.20mm Standard @BBL H3C",
+  "filament": "Generic PLA @BBL H3C",
+  "key": "filament_flow_ratio",
+  "wrong": "0.8",
+  "correct": "0.98",
+  "settings": {
+    "filament_type": "PLA",
+    "chamber_temperatures": "0",
+    "elefant_foot_compensation": "0.15",
+    "fan_max_speed": "100",
+    "fan_min_speed": "100",
+    "filament_flow_ratio": "0.8",
+    "filament_max_volumetric_speed": "12",
+    "filament_retraction_length": "0.4",
+    "initial_layer_speed": "50",
+    "nozzle_temperature": "220",
+    "nozzle_temperature_initial_layer": "220",
+    "overhang_fan_speed": "100",
+    "textured_plate_temp": "55",
+    "textured_plate_temp_initial_layer": "55"
+  }
+}
