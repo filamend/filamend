@@ -3,7 +3,7 @@
 # manifest.json with its schema, and SHA256SUMS. Two runs on one commit give identical files.
 #   scripts/release.sh v0.2.0
 # Builds from the stock tree pinned in upstream.lock.toml, fetched by src/fetch.py (network on the first run).
-# The release workflow (.github/workflows/release.yml) runs it for each release and attaches dist/ to it.
+# The release workflow (.github/workflows/release.yml) runs it for each draft release that release-please creates, attaches dist/ to it and publishes it.
 set -euo pipefail
 # The version only: publishing is the release workflow's step.
 [[ $# -eq 1 ]] || { echo "usage: scripts/release.sh vX.Y.Z" >&2; exit 64; }
