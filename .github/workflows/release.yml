@@ -1,21 +1,21 @@
 name: Release
 # release-please keeps one release pull request open from the Conventional Commits on main (release-please-config.json).
-# Merging it creates the tag v<x.y.z> and its GitHub release; that release event runs `assets`, which builds the
-# release files of the tagged commit with scripts/release.sh and attaches them. release-please runs as the org's release
-# GitHub App (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY of the environment `release`): a pull
-# request opened with GITHUB_TOKEN starts no checks, and a release created with it starts no `release` run.
+# Merging it creates the tag v<x.y.z> and a draft GitHub release. `assets` then builds the release files of the tagged
+# commit with scripts/release.sh, attaches them to the draft and publishes it: immutable releases accept files only
+# while the release is a draft. If `assets` fails, the release stays a draft; when release-please succeeded,
+# "Re-run failed jobs" finishes it.
+# release-please runs as the org's release GitHub App (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY
+# of the environment `release`): a pull request opened with GITHUB_TOKEN starts no checks.
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
 permissions: {}
 defaults:
   run:
     shell: bash
 jobs:
   release-please:
-    if: github.event_name == 'push' && github.repository == 'filamend/filamend'
+    if: github.repository == 'filamend/filamend'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # A later push must not cancel the run of the release merge.
@@ -26,6 +26,10 @@ jobs:
     # another branch cannot read it.
     environment: release
     permissions: {}
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
     steps:
       - id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -35,42 +39,33 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-  # Also runs for a release created by hand; a rerun replaces the files with identical ones.
   assets:
-    if: github.event_name == 'release' && github.repository == 'filamend/filamend'
+    needs: release-please
+    # release-please opens the next release pull request after it creates the release; a failure there must not strand
+    # the draft.
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     concurrency:
-      group: release-assets-${{ github.event.release.tag_name }}
+      group: release-assets-${{ needs.release-please.outputs.tag_name }}
       cancel-in-progress: false
     permissions:
       contents: write
     steps:
-      - name: The tag names a commit on main
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          status=$(gh api "repos/$REPO/compare/$SHA...main" --jq .status)
-          case "$status" in
-            ahead | identical) ;;
-            *) echo "::error::$TAG names $SHA, which is not on main (compare: $status)"; exit 1 ;;
-          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ needs.release-please.outputs.sha }}
           persist-credentials: false
       - name: The tagged commit carries the version
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
           if [ "v$version" != "$TAG" ]; then echo "::error::pyproject.toml has version $version, the tag is $TAG"; exit 1; fi
@@ -79,11 +74,13 @@ jobs:
           enable-cache: false
       - name: Build the release files
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
         run: scripts/release.sh "$TAG"
-      - name: Attach them to the release
+      - name: Attach them to the draft release and publish it
         env:
           GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/* --clobber --repo "$REPO"
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          gh release upload "$TAG" dist/* --clobber
+          gh release edit "$TAG" --draft=false
