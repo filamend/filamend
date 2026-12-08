@@ -1,0 +1,37 @@
+{
+  "under-extrusion": [
+    {"key": "filament_flow_ratio", "dir": "up", "limit": 0.92, "step": 0.03},
+    {"key": "nozzle_temperature", "dir": "up", "limit": {"PLA": 200, "PETG": 235, "ASA": 245}, "step": 10},
+    {"key": "filament_max_volumetric_speed", "dir": "down", "limit": {"PLA": 21, "PETG": 18, "ASA": 18}, "step": 2}
+  ],
+  "over-extrusion": [
+    {"key": "filament_flow_ratio", "dir": "down", "limit": 1.05, "step": 0.03}
+  ],
+  "stringing": [
+    {"key": "filament_retraction_length", "dir": "up", "limit": 0.2, "step": 0.2},
+    {"key": "nozzle_temperature", "dir": "down", "limit": {"PLA": 230, "PETG": 265, "ASA": 270}, "step": 10}
+  ],
+  "warping": [
+    {"key": "textured_plate_temp", "dir": "up", "limit": {"PLA": 50, "PETG": 65, "ASA": 85}, "step": 5},
+    {"key": "chamber_temperatures", "dir": "up", "limit": {"ASA": 40}, "step": 10},
+    {"key": "fan_max_speed", "dir": "down", "limit": {"ASA": 80}, "step": 20}
+  ],
+  "poor-bed-adhesion": [
+    {"key": "textured_plate_temp_initial_layer", "dir": "up", "limit": {"PLA": 50, "PETG": 65, "ASA": 85}, "step": 5},
+    {"key": "initial_layer_speed", "dir": "down", "limit": 80, "step": 10},
+    {"key": "nozzle_temperature_initial_layer", "dir": "up", "limit": {"PLA": 205, "PETG": 240, "ASA": 250}, "step": 5}
+  ],
+  "layer-separation": [
+    {"key": "nozzle_temperature", "dir": "up", "limit": {"PLA": 200, "PETG": 235, "ASA": 245}, "step": 10},
+    {"key": "fan_min_speed", "dir": "down", "limit": {"PETG": 60, "ASA": 30}, "step": 10},
+    {"key": "chamber_temperatures", "dir": "up", "limit": {"ASA": 40}, "step": 10}
+  ],
+  "poor-overhangs": [
+    {"key": "overhang_fan_speed", "dir": "up", "limit": {"PLA": 80, "PETG": 40, "ASA": 40}, "step": 20},
+    {"key": "fan_max_speed", "dir": "up", "limit": {"PLA": 80, "PETG": 40, "ASA": 40}, "step": 20}
+  ],
+  "elephant-foot": [
+    {"key": "elefant_foot_compensation", "dir": "up", "limit": 0.1, "step": 0.05},
+    {"key": "textured_plate_temp_initial_layer", "dir": "down", "limit": {"PLA": 65, "PETG": 80, "ASA": 100}, "step": 5}
+  ]
+}

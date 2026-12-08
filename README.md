@@ -28,6 +28,7 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `scripts/build.sh` | Generate into `out/` and install into Bambu Studio |
 | `scripts/release.sh` | Build the release files into `dist/` |
 | `release-please-config.json`, `.release-please-manifest.json`, `.github/workflows/release.yml` | Releases: [Release](#release) |
+| `experiments/e2/` | Experiment E2: induced cases, test models, arms, the run and score scripts ([docs/experiments.md](docs/experiments.md)) |
 | `tests/` | pytest tests, `check.sh` (the generated output against the golden files in `tests/golden/`) |
 | `brand/` | The logo: the mark (the spliced f), the wordmark and the lockup (mark and wordmark side by side) in light, dark and one color, favicons, avatar and social preview |
 | `scripts/logo/` | Builds `brand/`: `uv run scripts/logo/generate.py` (needs `rsvg-convert` from librsvg) |

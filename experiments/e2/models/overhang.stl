@@ -1,0 +1,86 @@
+solid overhang
+  facet normal 0 -1 0
+    outer loop
+      vertex 0 0 0
+      vertex 10 0 0
+      vertex 38 0 20
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 0 20 0
+      vertex 38 20 20
+      vertex 10 20 0
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 0 0 0
+      vertex 38 0 20
+      vertex 28 0 20
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 0 20 0
+      vertex 28 20 20
+      vertex 38 20 20
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 0 0 0
+      vertex 0 20 0
+      vertex 10 20 0
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 0 0 0
+      vertex 10 20 0
+      vertex 10 0 0
+    endloop
+  endfacet
+  facet normal 0.581238 0 -0.813733
+    outer loop
+      vertex 10 0 0
+      vertex 10 20 0
+      vertex 38 20 20
+    endloop
+  endfacet
+  facet normal 0.581238 0 -0.813733
+    outer loop
+      vertex 10 0 0
+      vertex 38 20 20
+      vertex 38 0 20
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 38 0 20
+      vertex 38 20 20
+      vertex 28 20 20
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 38 0 20
+      vertex 28 20 20
+      vertex 28 0 20
+    endloop
+  endfacet
+  facet normal -0.581238 0 0.813733
+    outer loop
+      vertex 28 0 20
+      vertex 28 20 20
+      vertex 0 20 0
+    endloop
+  endfacet
+  facet normal -0.581238 0 0.813733
+    outer loop
+      vertex 28 0 20
+      vertex 0 20 0
+      vertex 0 0 0
+    endloop
+  endfacet
+endsolid overhang
