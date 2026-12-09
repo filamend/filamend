@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/filamend/filamend/compare/v0.3.0...v0.4.0) (2026-12-09)
+
+
+### Features
+
+* **experiments:** E2 kit with cases, arms and blind scoring for gate G0 ([#80](https://github.com/filamend/filamend/issues/80)) ([9f0d8eb](https://github.com/filamend/filamend/commit/9f0d8eb15736d972ecd2fb5ff51f464c88486cf0))
+
+
+### Bug fixes
+
+* **release:** attach the release files to a draft, then publish it ([#81](https://github.com/filamend/filamend/issues/81)) ([e59170d](https://github.com/filamend/filamend/commit/e59170d2f60bd9ebd3d8352938d9a030ced3de4c))
+
 ## [0.3.0](https://github.com/filamend/filamend/compare/v0.2.0...v0.3.0) (2026-12-07)
 
 
