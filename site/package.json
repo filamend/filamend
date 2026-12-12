@@ -3,14 +3,15 @@
   "private": true,
   "description": "Docs site of Filamend, built from ../docs",
   "license": "AGPL-3.0-or-later",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
     "build": "docusaurus build",
     "start": "docusaurus start",
     "serve": "docusaurus serve",
-    "test": "node --test scripts/*.test.mts"
+    "test": "vitest run"
   },
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
@@ -19,10 +20,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
-  "overrides": {
-    "tinypool": "2.1.2",
-    "serialize-javascript": "7.1.4",
-    "websocket-driver": "0.8.3",
-    "uuid": "11.1.1"
+  "devDependencies": {
+    "vitest": "5.1.2"
   }
 }

@@ -1,13 +1,47 @@
 name: CI
+# Gates, CodeQL and dependency review come from the shared workflows of LandinHaus/workflows (handbook decision 0015),
+# pinned by the commit of an immutable release; the jobs after them are this repository's own checks.
 on:
   push:
     branches: [main]
   pull_request:
+    # edited: the gates check the pull request title again after a title change
+    types: [opened, edited, reopened, synchronize]
+  merge_group:
+  schedule:
+    - cron: '37 5 * * 1' # Monday 05:37, CodeQL and zizmor on unchanged code
+      timezone: Europe/Berlin
 permissions: {}
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  # actionlint and zizmor on the workflows, typos on the text, dependency review, Conventional Commits titles
+  gates:
+    permissions: { contents: read, pull-requests: read }
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    with:
+      # Permissive licenses plus MPL-2.0 and LGPL; GPL and AGPL only by a deliberate change here.
+      license-allow-list: >-
+        0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC0-1.0, ISC, MIT, MIT-0,
+        Python-2.0, PSF-2.0, Unlicense, Zlib, MPL-2.0, LGPL-2.1-or-later, LGPL-3.0-or-later,
+        BlueOak-1.0.0, BSD-2-Clause-Views, CC-BY-4.0
+      # typing-extensions declares PSF-2.0 on PyPI; the detected expression adds GPL-1.0-or-later from the
+      # history section of the Python license text. reuse (its docs are CC-BY-SA-4.0) and its dependency
+      # python-debian (GPL-2.0-or-later) are dev-only tools, never shipped.
+      # Site build tools: path-is-inside is "(WTFPL OR MIT)", detected as "MIT AND WTFPL";
+      # unicode-match-property-value-ecmascript is MIT with Unicode data (no SPDX id in the detection).
+      license-allow-packages: >-
+        pkg:pypi/typing-extensions, pkg:pypi/reuse, pkg:pypi/python-debian,
+        pkg:npm/path-is-inside, pkg:npm/unicode-match-property-value-ecmascript
+
+  # The ruleset's code scanning rule enforces its result, so it stays out of `needs` of `check`.
+  codeql:
+    permissions: { security-events: write, contents: read, actions: read }
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    with:
+      languages: '["actions", "javascript-typescript", "python"]'
+
   python:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -45,14 +79,6 @@ jobs:
       - run: uv sync --locked
       - name: shellcheck
         run: uv run shellcheck scripts/*.sh tests/*.sh
-      - name: actionlint
-        run: uv run actionlint
-      - name: zizmor
-        run: uv run zizmor --format=github .github
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - name: typos
-        run: uv run typos
       - name: reuse lint
         run: uv run reuse lint
       - name: JSON is valid
@@ -82,7 +108,7 @@ jobs:
       - name: release build
         run: scripts/release.sh v0.0.0
 
-  # The Docusaurus site of docs/ (published by pages.yml from main).
+  # The Docusaurus site of docs/ (published by pages.yml from main) and the tests of its build scripts.
   site:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -94,43 +120,26 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 26
           package-manager-cache: false
+      # pnpm in the version that packageManager of site/package.json pins
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: site/package.json
       - name: install
-        run: npm ci --ignore-scripts --no-audit --no-fund
+        run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: site
+      - name: test
+        run: pnpm test
         working-directory: site
       - name: build
-        run: npm run build
+        run: pnpm build
         working-directory: site
 
-  dependency-review:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: high
-          # Permissive licenses plus MPL-2.0 and LGPL by default; GPL and AGPL only by a deliberate change here.
-          allow-licenses: >-
-            0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, BSL-1.0, CC0-1.0, ISC, MIT, MIT-0,
-            Python-2.0, PSF-2.0, Unlicense, Zlib, MPL-2.0, LGPL-2.1-or-later, LGPL-3.0-or-later,
-            BlueOak-1.0.0, BSD-2-Clause-Views, CC-BY-4.0
-          # typing-extensions declares PSF-2.0 on PyPI; the detected expression adds GPL-1.0-or-later from the
-          # history section of the Python license text. reuse (its docs are CC-BY-SA-4.0) and its dependency
-          # python-debian (GPL-2.0-or-later) are dev-only tools, never shipped.
-          # Site build tools: path-is-inside is "(WTFPL OR MIT)", detected as "MIT AND WTFPL";
-          # unicode-match-property-value-ecmascript is MIT with Unicode data (no SPDX id in the detection).
-          allow-dependencies-licenses: >-
-            pkg:pypi/typing-extensions, pkg:pypi/reuse, pkg:pypi/python-debian,
-            pkg:npm/path-is-inside, pkg:npm/unicode-match-property-value-ecmascript
-
-  # The one required status check: green only when every job above passed or was skipped.
+  # The one required status check: green only when every job in `needs` passed or was skipped.
   check:
     if: always()
-    needs: [python, repository, generate, site, dependency-review]
+    needs: [gates, python, repository, generate, site]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
