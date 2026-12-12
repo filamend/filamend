@@ -1,13 +1,8 @@
 {
   "name": "filamend",
-  // Runs on the host before the container starts: writes .env with the checkout's path, its git directory (the shared
-  // one of a worktree) and a compose project name of its own for each checkout or worktree.
-  "initializeCommand": [
-    "sh",
-    "-c",
-    "set -e; p=$(pwd -P); common=$(cd \"$(git rev-parse --git-common-dir)\" && pwd); printf 'WORKSPACE=%s\\nGIT_COMMON=%s\\nPROJECT=filamend-%s-%s\\n' \"$PWD\" \"$common\" \"$(basename \"$p\" | tr A-Z a-z | tr -c 'a-z0-9\\n' -)\" \"$(printf %s \"$p\" | git hash-object --stdin | cut -c1-12)\" > .devcontainer/.env"
-  ],
-  "dockerComposeFile": "compose.yaml",
+  // Runs on the host before the container starts: writes .env and compose.git.yaml (initialize.sh).
+  "initializeCommand": ["sh", ".devcontainer/initialize.sh"],
+  "dockerComposeFile": ["compose.yaml", "compose.git.yaml"],
   "service": "app",
   "workspaceFolder": "${localWorkspaceFolder}",
   "remoteUser": "node",

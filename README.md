@@ -49,9 +49,11 @@ Linux with Python 3.12 or later, [uv](https://docs.astral.sh/uv/), `bash` and `g
 
 ## Dev container
 
-`.devcontainer/` holds a container with uv, Node.js 26, pnpm and git, for rootless Podman: `devcontainer up --workspace-folder . --docker-path podman --docker-compose-path podman-compose`, or VS Code Dev Containers. Its `initializeCommand` runs on the host and writes `.devcontainer/.env`. The container mounts the checkout and its git directory (`git rev-parse --git-common-dir`) at their host paths, the git directory read-only. It gets no host home, no credentials and no container engine socket.
+`.devcontainer/` holds a container with uv, Node.js 26, pnpm and git, for rootless Podman: `devcontainer up --workspace-folder . --docker-path podman --docker-compose-path podman-compose`, or VS Code Dev Containers. Its `initializeCommand`, `.devcontainer/initialize.sh`, runs on the host and writes `.devcontainer/.env` and `.devcontainer/compose.git.yaml`. The container mounts the checkout at its host path. Read-only inside it: the git directory (`git rev-parse --git-common-dir`), a worktree's `.git` file and `.devcontainer/`. It gets no host home, no credentials and no container engine socket.
 
-Commits run on the host. Before a host commit, review what the container changed in hook configs, install scripts or `.vscode/`: host tools run them.
+Commits run on the host. Review what the container changed in hook configs, install scripts, `.vscode/` or a new `.git` directory in a subfolder before the next host git command or commit: host tools run them.
+
+Use one checkout for the host and another for the container. Both would install into the same `site/node_modules` and `.venv`, whose native files and Python differ between the two.
 
 The devcontainer CLI forwards no credentials. VS Code Dev Containers can forward the host's git credentials and Docker credentials into the container, copies the host's `.gitconfig`, and forwards a running SSH agent (`SSH_AUTH_SOCK`). Turn the first three off in your VS Code user settings:
 
@@ -70,7 +72,7 @@ The gates CI runs (one required check, `check`) need [uv](https://docs.astral.sh
 ```
 uv sync --locked
 uv run ruff check && uv run ruff format --check && uv run basedpyright && uv run pytest
-uv run shellcheck scripts/*.sh tests/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint
+uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint
 ```
 
 zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set ([operating modes](https://docs.zizmor.sh/usage/#operating-modes)). In CI, actionlint, zizmor, typos, dependency review, the pull request title check and CodeQL run in the shared workflows of [LandinHaus/workflows](https://github.com/LandinHaus/workflows), pinned in `.github/workflows/ci.yml`.

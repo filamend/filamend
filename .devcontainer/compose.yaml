@@ -1,4 +1,6 @@
-# PROJECT comes from .env (initializeCommand): one compose project per checkout or worktree.
+# WORKSPACE, GIT_COMMON and PROJECT come from .env, written by initialize.sh (initializeCommand); PROJECT gives each
+# checkout or worktree a compose project of its own. compose.git.yaml, also from initialize.sh, adds the read-only mount
+# of a worktree's .git file.
 name: ${PROJECT}
 services:
   app:
@@ -12,11 +14,14 @@ services:
     # No core dumps: one crash can fill the disk.
     ulimits:
       core: 0
-    # WORKSPACE and GIT_COMMON come from .env. Host paths are kept, so the paths a git worktree records resolve on both
-    # sides. The git directory is read-only: commits run on the host, and hooks or config written here would run there.
+    # Host paths are kept, so the paths a git worktree records resolve on both sides. The git directory is read-only:
+    # commits run on the host, and hooks or config written here would run there. .devcontainer/ is read-only too: the
+    # host runs its initializeCommand and compose files at the next start. A .git directory the container creates
+    # elsewhere in the checkout is not covered: README.md (Dev container) names the review before host git commands.
     # Shared SELinux label (z): containers of other worktrees mount the same git directory.
     # Nothing else from the host: no home, no credentials, no SSH agent, no container engine socket.
     volumes:
       - ${WORKSPACE}:${WORKSPACE}:z
+      - ${WORKSPACE}/.devcontainer:${WORKSPACE}/.devcontainer:ro,z
       - ${GIT_COMMON}:${GIT_COMMON}:ro,z
     command: sleep infinity

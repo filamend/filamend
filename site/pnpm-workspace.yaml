@@ -2,6 +2,9 @@
 # Holds back any release younger than 3 days, the Dependabot cooldown of .github/dependabot.yml.
 minimumReleaseAge: 4320
 strictPeerDependencies: true
+# Install scripts stay off: core-js's postinstall only prints a funding message.
+allowBuilds:
+  core-js: false
 # Security pins of transitive dependencies.
 overrides:
   tinypool: 2.1.2

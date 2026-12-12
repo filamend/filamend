@@ -78,7 +78,7 @@ jobs:
           enable-cache: false
       - run: uv sync --locked
       - name: shellcheck
-        run: uv run shellcheck scripts/*.sh tests/*.sh
+        run: uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh
       - name: reuse lint
         run: uv run reuse lint
       - name: JSON is valid
