@@ -1,9 +1,9 @@
 name: Release
 # release-please keeps one release pull request open from the Conventional Commits on main (release-please-config.json).
 # Merging it creates the tag v<x.y.z> and a draft GitHub release. `assets` then builds the release files of the tagged
-# commit with scripts/release.sh, attaches them to the draft and publishes it: immutable releases accept files only
-# while the release is a draft. If `assets` fails, the release stays a draft; when release-please succeeded,
-# "Re-run failed jobs" finishes it.
+# commit, the commit of the push, with scripts/release.sh, attaches them to the draft and publishes it: immutable
+# releases accept files only while the release is a draft. If `assets` fails, the release stays a draft; when
+# release-please succeeded, "Re-run failed jobs" finishes it.
 # release-please runs as the org's release GitHub App (variable RELEASE_APP_CLIENT_ID, secret RELEASE_APP_PRIVATE_KEY
 # of the environment `release`): a pull request opened with GITHUB_TOKEN starts no checks.
 on:
@@ -59,9 +59,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The job builds the commit of this push. release-please tags the merge commit of the release pull request,
+      # which is that commit; a release of any other commit stops here and stays a draft.
+      - name: release-please released the commit of this push
+        env:
+          RELEASED_SHA: ${{ needs.release-please.outputs.sha }}
+          PUSHED_SHA: ${{ github.sha }}
+        run: |
+          if [ "$RELEASED_SHA" != "$PUSHED_SHA" ]; then
+            echo "::error::release-please released $RELEASED_SHA, this run is for $PUSHED_SHA"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: The tagged commit carries the version
         env:
