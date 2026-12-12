@@ -19,7 +19,7 @@ jobs:
   # actionlint and zizmor on the workflows, typos on the text, dependency review, Conventional Commits titles
   gates:
     permissions: { contents: read, pull-requests: read }
-    uses: LandinHaus/workflows/.github/workflows/gates.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@86300b7902e7b1c58418832c4fa886993492c97f # v0.5.0
     with:
       # Permissive licenses plus MPL-2.0 and LGPL; GPL and AGPL only by a deliberate change here.
       license-allow-list: >-
@@ -38,7 +38,7 @@ jobs:
   # The ruleset's code scanning rule enforces its result, so it stays out of `needs` of `check`.
   codeql:
     permissions: { security-events: write, contents: read, actions: read }
-    uses: LandinHaus/workflows/.github/workflows/codeql.yml@515380403d2d58c0a6bca0918746ab1a2e46e0ef # v0.4.0
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@86300b7902e7b1c58418832c4fa886993492c97f # v0.5.0
     with:
       languages: '["actions", "javascript-typescript", "python"]'
 
