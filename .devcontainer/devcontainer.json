@@ -1,0 +1,11 @@
+{
+  "name": "filamend",
+  // Runs on the host before the container starts: writes .env and compose.git.yaml (initialize.sh).
+  "initializeCommand": ["sh", ".devcontainer/initialize.sh"],
+  "dockerComposeFile": ["compose.yaml", "compose.git.yaml"],
+  "service": "app",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  "remoteUser": "node",
+  "updateRemoteUserUID": false,
+  "postCreateCommand": "uv sync --locked && cd site && pnpm install --frozen-lockfile --ignore-scripts"
+}
