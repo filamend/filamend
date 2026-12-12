@@ -31,7 +31,7 @@
 - The Bambu Studio release and stock profile tree pinned in `upstream.lock.toml`, and every nozzle, print style and filament in `config/h3c.json` and `config/filaments.json`.
 - Generating, checking and releasing on Linux and macOS; installing (`scripts/build.sh` without `--no-install`) on Linux only.
 - The release files: the preset zips, `manifest.json` (`schemas/manifest.schema.json`), `NOTICE.md` and `SHA256SUMS`, identical across two runs on one commit.
-- The docs site built from `docs/` (`site/`), including the tables `src/docs.py` generates. A merge that changes `docs/`, `site/` or `.github/workflows/pages.yml`, and a manual run of that workflow, deploy the public site; that deploy is accepted as part of a normal reviewed merge.
+- The docs site built from `docs/` (`site/`), including the tables `src/docs.py` generates. Every merge into `main` and a manual run of `.github/workflows/pages.yml` deploy the public site: the newest release at the root, `main` under `/next/`. That deploy is accepted as part of a normal reviewed merge.
 - [Side effects outside the repository](docs/agents/side-effects.md): the Bambu Studio preset folder, the fetch cache, the golden files, publishing a release.
 
 ## Pointers

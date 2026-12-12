@@ -11,7 +11,8 @@ module.exports = async () => ({
   title: "Filamend",
   tagline: "Bambu Studio presets for the Bambu Lab H3C: third-party filaments and print styles on the stock parents",
   url: "https://filamend.github.io",
-  baseUrl: "/filamend/",
+  // The Pages workflow builds main for /next/ with SITE_NEXT=true (.github/workflows/pages.yml).
+  baseUrl: process.env.SITE_NEXT === "true" ? "/filamend/next/" : "/filamend/",
   organizationName: "filamend",
   projectName: "filamend",
   trailingSlash: false,
