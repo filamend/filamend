@@ -1,0 +1,8 @@
+{
+  "name": "filamend-devcontainer-pnpm",
+  "private": true,
+  "description": "Starts pnpm in the dev container: npm ci installs it from package-lock.json, pinned by hash.",
+  "dependencies": {
+    "pnpm": "12.28.0"
+  }
+}
