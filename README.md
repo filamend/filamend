@@ -31,6 +31,8 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `experiments/e2/` | Experiment E2: induced cases, test models, arms, the run and score scripts ([docs/experiments.md](docs/experiments.md)) |
 | `tests/` | pytest tests, `check.sh` (the generated output against the golden files in `tests/golden/`) |
 | `brand/` | The logo: the mark (the spliced f), the wordmark and the lockup (mark and wordmark side by side) in light, dark and one color, favicons, avatar and social preview |
+| `site/` | The docs site (Docusaurus, pnpm), built from `docs/` |
+| `.devcontainer/` | The dev container: [Dev container](#dev-container) |
 | `scripts/logo/` | Builds `brand/`: `uv run scripts/logo/generate.py` (needs `rsvg-convert` from librsvg) |
 
 ## Build your own
@@ -45,6 +47,24 @@ Linux with Python 3.12 or later, [uv](https://docs.astral.sh/uv/), `bash` and `g
 |---|---|---|
 | Bambu Studio | 02.09.01.70 | [`bambulab/BambuStudio` v02.09.01.70](https://github.com/bambulab/BambuStudio/tree/v02.09.01.70/resources/profiles) |
 
+## Dev container
+
+`.devcontainer/` holds a container with uv, Node.js 26, pnpm and git, for rootless Podman: `devcontainer up --workspace-folder . --docker-path podman --docker-compose-path podman-compose`, or VS Code Dev Containers. Its `initializeCommand`, `.devcontainer/initialize.sh`, runs on the host and writes `.devcontainer/.env` and `.devcontainer/compose.git.yaml`. The container mounts the checkout at its host path. Read-only inside it: the git directory (`git rev-parse --git-common-dir`), a worktree's `.git` file and `.devcontainer/`. It gets no host home, no credentials and no container engine socket.
+
+Commits run on the host. Review what the container changed in hook configs, install scripts, `.vscode/` or a new `.git` directory in a subfolder before the next host git command or commit: host tools run them.
+
+Use one checkout for the host and another for the container. Both would install into the same `site/node_modules` and `.venv`, whose native files and Python differ between the two.
+
+The devcontainer CLI forwards no credentials. VS Code Dev Containers can forward the host's git credentials and Docker credentials into the container, copies the host's `.gitconfig`, and forwards a running SSH agent (`SSH_AUTH_SOCK`). Turn the first three off in your VS Code user settings:
+
+```json
+"dev.containers.gitCredentialHelperConfigLocation": "none",
+"dev.containers.dockerCredentialHelper": false,
+"dev.containers.copyGitConfig": false
+```
+
+VS Code documents no setting for the SSH agent ([Sharing Git credentials](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)): start it with `SSH_AUTH_SOCK` unset to keep the agent out.
+
 ## Check
 
 The gates CI runs (one required check, `check`) need [uv](https://docs.astral.sh/uv/), which installs the pinned tools from `uv.lock`:
@@ -52,10 +72,12 @@ The gates CI runs (one required check, `check`) need [uv](https://docs.astral.sh
 ```
 uv sync --locked
 uv run ruff check && uv run ruff format --check && uv run basedpyright && uv run pytest
-uv run shellcheck scripts/*.sh tests/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint
+uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint
 ```
 
-zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set ([operating modes](https://docs.zizmor.sh/usage/#operating-modes)); CI sets `GH_TOKEN`.
+zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set ([operating modes](https://docs.zizmor.sh/usage/#operating-modes)). In CI, actionlint, zizmor, typos, dependency review, the pull request title check and CodeQL run in the shared workflows of [LandinHaus/workflows](https://github.com/LandinHaus/workflows), pinned in `.github/workflows/ci.yml`.
+
+The docs site needs Node.js 26 and pnpm, which runs the version `packageManager` in `site/package.json` pins. In `site/`: `pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm build`.
 
 `uv run python src/fetch.py` fetches the stock profiles pinned in `upstream.lock.toml` (only their JSON files, checked against the locked commit, tree and index version) into `~/.cache/filamend/upstream`. Before the rename to Filamend, the variables were `SLICER_PROFILES_BAMBU` and `SLICER_PROFILES_CACHE` and the cache was `~/.cache/slicer-profiles/upstream`: rename any you set, and delete the old cache folder. `tests/check.sh` fetches them, regenerates every preset and compares it with the readable golden files in `tests/golden/`; CI runs it, so no slicer has to be installed. After an intended change, run `tests/check.sh --update` and review `git diff tests/golden`.
 

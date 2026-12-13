@@ -18,6 +18,12 @@ updates:
     groups:
       site:
         patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
   - package-ecosystem: uv
     directory: /
     schedule:

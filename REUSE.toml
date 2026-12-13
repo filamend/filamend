@@ -29,7 +29,9 @@ path = [
     "cedarloom.json",
     "site/scripts/**",
     "site/package.json",
-    "site/package-lock.json",
+    "site/pnpm-lock.yaml",
+    "site/pnpm-workspace.yaml",
+    ".devcontainer/**",
     "site/docusaurus.config.js",
 ]
 precedence = "aggregate"

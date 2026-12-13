@@ -1,5 +1,4 @@
-import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { expect, test } from 'vitest'
 import { repoFacts } from './repo-facts.mts'
 
 const json = (body: unknown, status = 200) => Response.json(body, { status })
@@ -14,8 +13,8 @@ test('stars, forks and the latest release tag, with the token when given', async
         : json({ stargazers_count: 12, forks_count: 3 }),
     )
   })
-  assert.deepEqual(facts, { tag: 'v1.2.0', stars: 12, forks: 3 })
-  assert.equal(seen['https://api.github.com/repos/o/r'], 'Bearer t0k')
+  expect(facts).toEqual({ tag: 'v1.2.0', stars: 12, forks: 3 })
+  expect(seen['https://api.github.com/repos/o/r']).toBe('Bearer t0k')
 })
 
 test('without a release the newest tag is used', async () => {
@@ -28,13 +27,10 @@ test('without a release the newest tag is used', async () => {
           : json({ stargazers_count: 1, forks_count: 0 }),
     ),
   )
-  assert.deepEqual(facts, { tag: 'v0.3.0', stars: 1, forks: 0 })
+  expect(facts).toEqual({ tag: 'v0.3.0', stars: 1, forks: 0 })
 })
 
 test('a failing or rate-limited API leaves the facts out and does not throw', async () => {
-  assert.deepEqual(await repoFacts('o/r', undefined, () => Promise.resolve(json({}, 403))), {})
-  assert.deepEqual(
-    await repoFacts('o/r', undefined, () => Promise.reject(new Error('offline'))),
-    {},
-  )
+  expect(await repoFacts('o/r', undefined, () => Promise.resolve(json({}, 403)))).toEqual({})
+  expect(await repoFacts('o/r', undefined, () => Promise.reject(new Error('offline')))).toEqual({})
 })

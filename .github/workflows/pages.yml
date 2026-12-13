@@ -20,6 +20,20 @@ jobs:
     uses: LandinHaus/workflows/.github/workflows/pages.yml@86300b7902e7b1c58418832c4fa886993492c97f # v0.5.0
     with:
       tag-pattern: '^v[0-9]+[.][0-9]+[.][0-9]+$'
-      build-command: cd site && npm ci --ignore-scripts --no-audit --no-fund && npm run build
+      # The shared build job sets up no Node.js: the runner image has Node.js 22, nvm and no pnpm. A site with
+      # pnpm-lock.yaml needs Node.js 26 (engines in site/package.json), which nvm installs; pnpm then runs the version
+      # packageManager pins. A release up to v0.4.0 has package-lock.json and builds with npm on the runner's Node.js.
+      build-command: |
+        cd site
+        if [ -f pnpm-lock.yaml ]; then
+          . "$NVM_DIR/nvm.sh"
+          nvm install 26
+          npm install --global --no-audit --no-fund "$(node -p 'require("./package.json").packageManager')"
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm build
+        else
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+        fi
       output: site/build
       next-variable: SITE_NEXT

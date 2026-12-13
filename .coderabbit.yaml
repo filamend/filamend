@@ -12,7 +12,7 @@ reviews:
       - "dependabot[bot]"
   path_filters:
     - "!**/uv.lock"
-    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
   tools:
     # Duplicates of CI gates stay on: a triggered review comments on the diff lines.
     actionlint: { enabled: true }

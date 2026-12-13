@@ -5,3 +5,5 @@ node_modules/
 site/build/
 site/.docusaurus/
 .installed/
+# pnpm's package store: in the dev container pnpm keeps it at the root of the bind-mounted checkout.
+.pnpm-store/
