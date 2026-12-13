@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/filamend/filamend/compare/v0.4.0...v0.4.1) (2026-12-13)
+
+
+### Bug fixes
+
+* **devcontainer:** install pnpm pinned by hash ([#97](https://github.com/filamend/filamend/issues/97)) ([936b705](https://github.com/filamend/filamend/commit/936b70537f0e1dec8c89a0aeff69e3bd400f6bc9))
+* **site:** override css-what to 8.1.0 for security alerts ([#90](https://github.com/filamend/filamend/issues/90)) ([76814fd](https://github.com/filamend/filamend/commit/76814fd704f54050bcf54d5a58df7b9e47fac6cc))
+
 ## [0.4.0](https://github.com/filamend/filamend/compare/v0.3.0...v0.4.0) (2026-12-09)
 
 
