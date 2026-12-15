@@ -3,6 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    commit-message: { prefix: chore, include: scope }
     directory: /
     schedule:
       interval: weekly
@@ -13,6 +14,7 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
   - package-ecosystem: npm
+    commit-message: { prefix: chore, include: scope }
     directory: /site
     schedule:
       interval: weekly
@@ -23,6 +25,7 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
   - package-ecosystem: docker
+    commit-message: { prefix: chore, include: scope }
     directory: /.devcontainer
     schedule:
       interval: weekly
@@ -33,6 +36,7 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
   - package-ecosystem: uv
+    commit-message: { prefix: chore, include: scope }
     directory: /
     schedule:
       interval: weekly
