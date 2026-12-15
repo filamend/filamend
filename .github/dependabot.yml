@@ -1,3 +1,5 @@
+# Each group takes minor and patch updates only: a major opens its own pull request per dependency, so it gets its own
+# review and a failing major does not hold back the patches.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -9,6 +11,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /site
     schedule:
@@ -18,12 +21,17 @@ updates:
     groups:
       site:
         patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:
       interval: weekly
     cooldown:
       default-days: 3
+    groups:
+      docker:
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: uv
     directory: /
     schedule:
@@ -33,3 +41,4 @@ updates:
     groups:
       dev-tools:
         patterns: ["*"]
+        update-types: [minor, patch]
