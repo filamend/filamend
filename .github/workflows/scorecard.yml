@@ -1,8 +1,7 @@
 name: Scorecard
+# Weekly and when the branch protection changes: a run per push to main adds nothing the weekly run misses.
 on:
   branch_protection_rule:
-  push:
-    branches: [main]
   schedule:
     - cron: "41 4 * * 1"
 permissions: {}

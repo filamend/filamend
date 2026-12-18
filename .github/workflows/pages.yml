@@ -1,9 +1,8 @@
 name: Pages
 # The shared Pages workflow builds the docs site and deploys one artifact: the newest release at the root and main
 # under /next/ (SITE_NEXT=true, site/docusaurus.config.js). A run after the Release workflow, which runs on every push
-# to main, and a manual run on main deploy; a pull request only builds.
+# to main, and a manual run on main deploy; a pull request builds no site here: the `site` job of ci.yml builds it.
 on:
-  pull_request:
   # The called workflow builds main and a release tag it looks up itself, and reads nothing of the Release run.
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Release]
@@ -12,8 +11,8 @@ on:
 permissions: {}
 # A deploy is never canceled: a newer run waits, and a newer waiting run replaces an older one.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   pages:
     permissions: { contents: read, pages: write, id-token: write }
