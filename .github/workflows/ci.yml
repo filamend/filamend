@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: false
+          enable-cache: true
       - run: uv sync --locked
       - name: ruff
         run: uv run ruff check --output-format=github
@@ -75,7 +75,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: false
+          enable-cache: true
       - run: uv sync --locked
       - name: shellcheck
         run: uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh
@@ -97,7 +97,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: false
+          enable-cache: true
       - run: uv sync --locked
       - name: fetch pinned stock profiles
         run: uv run python src/fetch.py
@@ -118,14 +118,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          package-manager-cache: false
-      # pnpm in the version that packageManager of site/package.json pins
+      # pnpm in the version that packageManager of site/package.json pins; before setup-node, which caches its store
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: site/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
       - name: install
         run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: site
