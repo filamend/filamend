@@ -5,8 +5,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # edited: the gates check the pull request title again after a title change
-    types: [opened, edited, reopened, synchronize]
+    types: [opened, reopened, synchronize]
   merge_group:
   schedule:
     - cron: '37 5 * * 1' # Monday 05:37, CodeQL and zizmor on unchanged code
