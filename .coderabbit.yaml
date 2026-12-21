@@ -20,10 +20,10 @@ reviews:
     gitleaks: { enabled: true }
     osvScanner: { enabled: true }
     shellcheck: { enabled: true }
-    markdownlint: { enabled: true }
-    yamllint: { enabled: true }
     ruff: { enabled: true }
     # Off: no rule set committed, or a second linter that contradicts the repository's own.
+    markdownlint: { enabled: false }
+    yamllint: { enabled: false }
     ast-grep: { enabled: false }
     languagetool: { enabled: false }
     eslint: { enabled: false }
