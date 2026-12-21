@@ -41,9 +41,10 @@ jobs:
     with:
       languages: '["actions", "javascript-typescript", "python"]'
 
-  python:
+  # ruff, types, pytest, shellcheck, REUSE and the JSON check share one runner and one `uv sync`.
+  static:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -57,30 +58,22 @@ jobs:
       - name: ruff
         run: uv run ruff check --output-format=github
       - name: ruff format
+        if: ${{ !cancelled() }}
         run: uv run ruff format --check
       - name: basedpyright
+        if: ${{ !cancelled() }}
         run: uv run basedpyright
       - name: pytest
+        if: ${{ !cancelled() }}
         run: uv run pytest
-
-  repository:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          enable-cache: true
-      - run: uv sync --locked
       - name: shellcheck
+        if: ${{ !cancelled() }}
         run: uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh
       - name: reuse lint
+        if: ${{ !cancelled() }}
         run: uv run reuse lint
       - name: JSON is valid
+        if: ${{ !cancelled() }}
         run: for f in config/*.json; do uv run python -m json.tool "$f" >/dev/null; done
 
   # Generates every preset from the stock profile trees pinned in upstream.lock.toml (no slicer installed)
@@ -107,8 +100,44 @@ jobs:
       - name: release build
         run: scripts/release.sh v0.0.0
 
+  # The site builds only for a change to it; every other event, a merge group included, builds it. A pull request lists
+  # its files through the API, a merge group compares its base and head (a list of 300 files or none may be cut short:
+  # build then).
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      site: ${{ steps.diff.outputs.site }}
+    steps:
+      - id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.merge_group.head_sha }}
+        run: |
+          set -eu
+          case "$EVENT" in
+            pull_request) files=$(gh api --paginate "repos/$REPO/pulls/$NUMBER/files" --jq '.[] | .filename, (.previous_filename // empty)') ;;
+            merge_group)
+              resp=$(gh api "repos/$REPO/compare/$BASE...$HEAD?per_page=1")
+              if ! jq -e '(.files | type) == "array" and (.files | length) < 300' > /dev/null <<< "$resp"; then echo 'site=true' >> "$GITHUB_OUTPUT"; exit 0; fi
+              files=$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<< "$resp") ;;
+            *) echo 'site=true' >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          site=true
+          grep -qE '^(site/|docs/|\.github/workflows/ci\.yml$)' <<< "$files" || site=false
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+
   # The Docusaurus site of docs/ (deployed by pages.yml) and the tests of its build scripts.
   site:
+    needs: scope
+    if: ${{ needs.scope.outputs.site == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -139,7 +168,7 @@ jobs:
   # The one required status check: green only when every job in `needs` passed or was skipped.
   check:
     if: always()
-    needs: [gates, python, repository, generate, site]
+    needs: [gates, static, generate, scope, site]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions: {}
