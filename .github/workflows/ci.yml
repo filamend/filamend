@@ -20,7 +20,7 @@ jobs:
   gates:
     if: ${{ github.event_name != 'push' }}
     permissions: { contents: read, pull-requests: read }
-    uses: LandinHaus/workflows/.github/workflows/gates.yml@a411b164bd9182002ef5d04b684e981901f4a320 # v0.11.1
+    uses: LandinHaus/workflows/.github/workflows/gates.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
     with:
       # Permissive licenses plus MPL-2.0 and LGPL; GPL and AGPL only by a deliberate change here.
       license-allow-list: >-
@@ -41,7 +41,7 @@ jobs:
     # Not in the merge group: the code scanning rule does not gate it, and the push run scans the merged tree.
     if: ${{ github.event_name != 'merge_group' }}
     permissions: { security-events: write, contents: read, actions: read }
-    uses: LandinHaus/workflows/.github/workflows/codeql.yml@a411b164bd9182002ef5d04b684e981901f4a320 # v0.11.1
+    uses: LandinHaus/workflows/.github/workflows/codeql.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
     with:
       languages: '["actions", "javascript-typescript", "python"]'
 
@@ -187,3 +187,10 @@ jobs:
           for r in $RESULTS; do
             case "$r" in success | skipped) ;; *) echo "a gate ended with: $r"; exit 1 ;; esac
           done
+  failure-issue:
+    needs: [check, codeql]
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    permissions: { issues: write }
+    uses: LandinHaus/workflows/.github/workflows/failure-issue.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
+    with:
+      failed: ${{ contains(needs.*.result, 'failure') }}

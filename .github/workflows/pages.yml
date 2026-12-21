@@ -16,7 +16,7 @@ concurrency:
 jobs:
   pages:
     permissions: { contents: read, pages: write, id-token: write }
-    uses: LandinHaus/workflows/.github/workflows/pages.yml@a411b164bd9182002ef5d04b684e981901f4a320 # v0.11.1
+    uses: LandinHaus/workflows/.github/workflows/pages.yml@54adaf0502e1f8dc2228813b2672b05fba7ab2d7 # v0.17.0
     with:
       tag-pattern: '^v[0-9]+[.][0-9]+[.][0-9]+$'
       # The shared build job sets up no Node.js: the runner image has Node.js 22, nvm and no pnpm. A site with
