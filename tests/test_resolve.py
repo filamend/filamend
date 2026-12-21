@@ -136,3 +136,22 @@ def test_source_takes_the_pinned_tree_before_the_installed_app(monkeypatch: pyte
 def test_source_prefers_the_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     monkeypatch.setenv("FILAMEND_BAMBU", str(tmp_path))
     assert resolve.source("bambu") == tmp_path
+
+
+def test_an_empty_inherits_ends_the_chain(tmp_path: Path) -> None:
+    root = tree(tmp_path, {"V": {"base.json": {"name": "base", "inherits": "", "a": "1"}}})
+    assert resolve.resolve("base", "V", root) == {"name": "base", "inherits": "", "a": "1"}
+
+
+def test_the_command_line_prints_the_resolved_keys(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tree(
+        tmp_path, {"V": {"base.json": {"name": "base", "a": "1"}, "child.json": {"name": "child", "inherits": "base"}}}
+    )
+    monkeypatch.setenv("FILAMEND_BAMBU", str(root))
+    assert resolve.main(["V", "child", "a", "missing"]) == 0
+    assert capsys.readouterr().out == "a = 1\nmissing = None\n"
+    assert resolve.main(["V", "child"]) == 0
+    assert capsys.readouterr().out == "a = 1\ninherits = base\nname = child\n"
+    assert resolve.main(["V"]) == 64
