@@ -1,5 +1,6 @@
 """Fetch verification against the lock, on a small local git repository."""
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -51,3 +52,18 @@ def test_vendor_index_version_is_checked(checkout: Path) -> None:
     entry = lock_entry(checkout)
     entry["vendors"] = {"V": "09.09.09.09"}
     assert fetch.problems(entry, checkout) == ["V.json version 01.02.03.04, lock 09.09.09.09"]
+
+
+def test_a_stalled_git_call_ends_and_names_the_command(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    stalled = tmp_path / "git"
+    _ = stalled.write_text("#!/bin/sh\nexec sleep 30\n", encoding="utf-8")
+    stalled.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setattr(fetch, "GIT_TIMEOUT", 0.2, raising=False)
+    with pytest.raises(RuntimeError, match=r"git rev-parse HEAD timed out after 0\.2 s"):
+        _ = fetch.problems(
+            Target(
+                app="A", version="1", preset_version="1", repository="o/r", tag="v1", commit="c", tree="t", vendors={}
+            ),
+            tmp_path,
+        )

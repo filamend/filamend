@@ -20,6 +20,8 @@ from typing import cast
 from targets import NAMES, Target, load
 
 PROFILES = "resources/profiles"
+# Seconds per git call: a stalled clone or checkout would otherwise block the build without end.
+GIT_TIMEOUT: float = 600
 
 
 def cache_root() -> Path:
@@ -33,7 +35,12 @@ def tree_dir(t: Target) -> Path:
 
 
 def _git(*args: str, cwd: Path) -> str:
-    done = subprocess.run(["git", *args], cwd=cwd, check=False, capture_output=True, text=True)  # noqa: S603, S607 (git from PATH, arguments from the lock)
+    command = ["git", *args]
+    try:
+        done = subprocess.run(command, cwd=cwd, check=False, capture_output=True, text=True, timeout=GIT_TIMEOUT)  # noqa: S603 (git from PATH, arguments from the lock)
+    except subprocess.TimeoutExpired as e:
+        msg = f"{' '.join(command)} timed out after {GIT_TIMEOUT} s in {cwd}"
+        raise RuntimeError(msg) from e
     if done.returncode:
         msg = f"git {args[0]} failed in {cwd}: {done.stderr.strip()}"
         raise RuntimeError(msg)
