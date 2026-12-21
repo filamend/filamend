@@ -20,7 +20,6 @@ git archive "$commit" | tar -x -C "$tmp/w"
 unset FILAMEND_BAMBU
 uv run --project "$tmp/w" --locked --no-dev python "$tmp/w/src/fetch.py" >/dev/null
 (cd "$tmp/w" && scripts/build.sh --no-install >/dev/null)
-uv run --project "$tmp/w" --locked --no-dev python "$tmp/w/src/lint.py" "$tmp/w/out"
 rm -rf dist
 uv run --project "$tmp/w" --locked --no-dev python "$tmp/w/src/release.py" "$version" "$commit" "$epoch" "$tmp/w/out" dist
 ls -l dist

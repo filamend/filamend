@@ -3,7 +3,7 @@
   "private": true,
   "description": "Docs site of Filamend, built from ../docs",
   "license": "AGPL-3.0-or-later",
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "build": "docusaurus build",
     "start": "docusaurus start",

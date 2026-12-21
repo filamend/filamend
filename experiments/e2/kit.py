@@ -12,12 +12,12 @@ import sys
 from pathlib import Path
 from typing import Annotated, Literal, NotRequired, TypedDict
 
-from pydantic import ConfigDict, Field, TypeAdapter, ValidationError, with_config
+from pydantic import ConfigDict, Field, with_config
 
 E2 = Path(__file__).resolve().parent
 sys.path.insert(0, str(E2.parent.parent / "src"))
 
-from generate import VENDOR, fit, make  # noqa: E402 (src/ is on the path from the line above)
+from generate import VENDOR, fit, make, read_config  # noqa: E402 (src/ is on the path from the line above)
 from resolve import Preset, resolve, source  # noqa: E402
 
 CASES = E2 / "cases"
@@ -53,17 +53,9 @@ class Case(TypedDict):
     settings: Annotated[dict[str, str], Field(min_length=1)]
 
 
-def _read[T](kind: type[T], path: Path) -> T:
-    try:
-        return TypeAdapter(kind).validate_json(path.read_bytes())
-    except ValidationError as e:
-        msg = f"{path}: {e}"
-        raise ValueError(msg) from e
-
-
 def rules(path: Path = ARMS / "c.json") -> dict[str, list[Rule]]:
     """Read the rules of arm C: defect -> ordered rules. Its defects are the labels every arm uses."""
-    return _read(dict[str, list[Rule]], path)
+    return read_config(dict[str, list[Rule]], path)
 
 
 def rule_keys(table: dict[str, list[Rule]]) -> list[str]:
@@ -76,7 +68,7 @@ def cases(folder: Path = CASES) -> dict[str, Case]:
     defects = rules()
     out: dict[str, Case] = {}
     for path in sorted(folder.glob("*.json")):
-        case = _read(Case, path)
+        case = read_config(Case, path)
         if case["defect"] not in defects:
             msg = f"{path}: unknown defect {case['defect']!r} (arms/c.json names the defects)"
             raise ValueError(msg)

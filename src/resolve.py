@@ -58,7 +58,7 @@ class _Vendor:
             return
         rel = f"{vendor}/{sub_path}"
         if rel in self.seen:
-            return  # the same file listed twice (Snapmaker's index does this), harmless
+            return  # the same file listed twice is harmless: it holds one preset
         self.seen.add(rel)
         try:
             preset = _preset(_load(root / rel))
@@ -118,9 +118,9 @@ def _vendor(root: Path, vendor: str) -> _Vendor:
     return _vendors[key]
 
 
-def _find(name: str, vendor: str, root: Path) -> tuple[str, Preset]:
+def _find(name: str, vendor: str, root: Path) -> Preset:
     if (preset := _vendor(root, vendor).get(name)) is not None:
-        return vendor, preset
+        return preset
     msg = f"stock preset not found: {name!r} (searched {vendor} in {root})"
     raise ResolveError(msg)
 
@@ -142,7 +142,7 @@ def resolve(name: str, vendor: str, root: Path | str | None = None) -> Preset:
     chain: list[Preset] = []
     seen: list[str] = []
     while True:
-        vendor, preset = _find(name, vendor, base)
+        preset = _find(name, vendor, base)
         seen.append(name)
         chain.append(preset)
         parent = preset.get("inherits")

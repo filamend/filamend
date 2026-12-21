@@ -1,6 +1,6 @@
 # What the presets do
 
-The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inherits a stock H3C preset by name and stores only the values set here; everything else shows as inherited, so vendor updates still reach you. The data lives in `config/h3c.json` and `config/filaments.json`, and the tables on this page are generated from it (`src/docs.py`). Every preset is listed by name in [catalog.md](catalog.md).
+The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inherits a stock H3C preset by name and stores only the values set here; everything else shows as inherited, so vendor updates still reach you. The data lives in `config/h3c.json` and `config/filaments.json`, and `src/docs.py` generates four tables on this page from it: the zips, the stock print presets, the changed keys per style and the filament presets. The other tables are written by hand. Every preset is listed by name in [catalog.md](catalog.md).
 
 ## What the presets aim for
 
@@ -49,7 +49,7 @@ Each style changes only the keys below on the stock default print preset of its 
 
 <!-- end generated -->
 
-Names read `<layer>mm <style> @H3C <nozzle>`, for example `0.20mm Strong MM-Support @H3C 0.4`. `Strong MM-Support` applies both styles. Each value is written once per hotend slot of the stock preset (Standard, High Flow and TPU 2.85 mm), so every hotend gets it.
+Names read `<layer>mm <style> @H3C <nozzle>`, for example `0.20mm Strong MM-Support @H3C 0.4`. `Strong MM-Support` applies both styles. Each value is written once per slot of the stock preset's list for that setting, so every slot gets it: a print preset has a slot per hotend variant (Standard, High Flow and TPU 2.85 mm; no TPU slot on the 0.2 nozzle), and a filament preset holds one or two copies.
 
 The stock values below are from the stock profiles of the Bambu Studio release in the [README](https://github.com/filamend/filamend/blob/main/README.md); `uv run python src/resolve.py BBL "<preset>" <setting>` prints any of them. What a setting does is from Bambu Studio's source at that release: [`PrintConfig.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp) and [`SupportParameters.hpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/Support/SupportParameters.hpp).
 

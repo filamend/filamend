@@ -96,3 +96,14 @@ def test_committed_config_names_a_parent_for_every_filament_and_nozzle() -> None
     p = generate.printer()
     for f in generate.filaments().values():
         assert sum(len(n) for n in generate.filament_groups(p, f).values()) == len(f.get("nozzles", p["nozzles"]))
+
+
+def test_a_filament_value_of_the_wrong_type_is_refused(tmp_path: Path) -> None:
+    path = tmp_path / "filaments.json"
+    _ = path.write_text('{"X": {"material": "PLA", "notes": "", "s": {"filament_density": true}}}', encoding="utf-8")
+    with pytest.raises(ValueError, match=r"filament_density"):
+        _ = generate.filaments(path)
+
+
+def test_a_parent_key_with_an_empty_list_still_takes_one_value() -> None:
+    assert generate.fit("nozzle_temperature", 215, {"nozzle_temperature": []}, "P") == ["215"]
