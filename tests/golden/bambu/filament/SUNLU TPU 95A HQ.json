@@ -28,7 +28,7 @@
     "filament_vendor": [
         "SUNLU"
     ],
-    "filament_notes": "SUNLU TDS: 190-230 C, bed 50-60, density 1.21, retraction 0.8-1.2 mm. Engineering plate 35 C with glue, kept: Bambu plate guidance is 35-45 C with glue, the maker 50-60 C is for a heated bed. Dry 50-60 C for 6-12 h.",
+    "filament_notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/e8b9c06a-4b93-46cb-9532-d9deb185a7c8.pdf?filename=TDS): 190-230 C, bed 50-60, density 1.21, retraction 0.8-1.2 mm. Engineering plate 35 C with glue, kept: Bambu plate guidance is 35-45 C with glue, the maker 50-60 C is for a heated bed. Dry 50-60 C for 6-12 h.",
     "compatible_printers": [
         "Bambu Lab H3C 0.4 nozzle"
     ]
