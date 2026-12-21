@@ -4,7 +4,7 @@ The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inheri
 
 ## What the presets aim for
 
-The presets keep Bambu's H3C tuning and change only what a print style or a spool needs. No preset sets a speed, an acceleration, a fan value or a flow limit, so prints run as fast as with Bambu's stock presets. The presets don't slow prints down for quality.
+The presets keep Bambu's H3C tuning and change only what a print style or a spool needs. No preset sets a speed, a fan value or a flow limit, and only Strong sets an acceleration (sparse infill, below), so prints run nearly as fast as with Bambu's stock presets. The presets don't slow prints down for quality.
 
 - The filament presets replace the generic temperatures and density with the maker's numbers for that spool.
 - Strong costs print time and filament for more walls, denser infill and thicker shells, so parts take more load.
@@ -41,10 +41,10 @@ Each style changes only the keys below on the stock default print preset of its 
 
 | Style or variant | Nozzle | Changed keys |
 |---|---|---|
-| Strong | 0.2 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
-| Strong | 0.4 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
-| Strong | 0.6 | `wall_loops` 4, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
-| Strong | 0.8 | `wall_loops` 3, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.8, `bottom_shell_thickness` 1.4 |
+| Strong | 0.2 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
+| Strong | 0.4 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
+| Strong | 0.6 | `wall_loops` 4, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
+| Strong | 0.8 | `wall_loops` 3, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.8, `bottom_shell_thickness` 1.4 |
 | MM-Support | all | `enable_support` 1, `support_type` normal(auto), `support_top_z_distance` 0, `support_bottom_z_distance` 0, `support_interface_top_layers` 3, `support_interface_bottom_layers` 3, `support_interface_spacing` 0, `support_interface_pattern` rectilinear_interlaced, `support_interface_filament` 2, `support_base_pattern` rectilinear-grid, `support_object_xy_distance` 0.3, `independent_support_layer_height` 0 |
 
 <!-- end generated -->
@@ -64,8 +64,9 @@ Strong is for parts that carry load. Values are per nozzle, 0.2 / 0.4 / 0.6 / 0.
 | `sparse_infill_pattern` | grid | gyroid |
 | `top_shell_thickness` (mm) | 0.8 / 1.0 / 0.8 / 0.8 | 1.0 / 1.4 / 1.6 / 1.8 |
 | `bottom_shell_thickness` (mm) | 0 | 0.8 / 1.2 / 1.2 / 1.4 |
+| `sparse_infill_acceleration` (mm/s²) | 20000 (100% of the default acceleration) | 8000 |
 
-Bambu Studio adds top and bottom layers until a shell reaches its thickness. With the 0.4 nozzle at 0.2 mm layers, that gives 7 top layers instead of 5 and 6 bottom layers instead of 3. Expect longer prints and more filament than with the stock preset. The reason recorded for the style is load-bearing parts; no reason is recorded for the individual numbers.
+Bambu Studio adds top and bottom layers until a shell reaches its thickness. With the 0.4 nozzle at 0.2 mm layers, that gives 7 top layers instead of 5 and 6 bottom layers instead of 3. The infill acceleration is 8000, the value of Bambu's own H3C gyroid presets: Bambu Studio 2.9.2 and later warns about Gyroid and Honeycomb infill at 10000 mm/s² or more on the H3C. Infill corners are slightly slower than at stock. Expect longer prints and more filament than with the stock preset. The reason recorded for the style is load-bearing parts; no reason is recorded for the individual numbers.
 
 ### MM-Support
 
@@ -137,7 +138,7 @@ Third-party filaments without an H3C stock preset. Each preset inherits the H3C 
 
 <!-- end generated -->
 
-Each preset sets the maker's nozzle temperatures and range, the density where a source gives it, and the maker as `filament_vendor`. Compared with the Generic parents, which hold the same values on every nozzle for these settings (a dash keeps the Generic value):
+Each preset sets the maker's nozzle temperatures and range, the density where a source gives it, and the maker as `filament_vendor`. Anycubic ASA HQ also sets the textured and hot plate to 100 C, first layer included. Compared with the Generic parents, which hold the same values on every nozzle for these settings (a dash keeps the Generic value):
 
 | Filament | Generic parent | Nozzle C | First layer C | Range C | Density g/cm³ |
 |---|---|---|---|---|---|
