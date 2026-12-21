@@ -3,8 +3,9 @@
 
 Usage: generate.py OUT_DIR   (writes OUT_DIR/bambu/filament/ and OUT_DIR/bambu/process/)
 Every preset inherits a stock H3C preset by name and stores only the values set here. A value is written
-once per slot of the parent's list (the H3C keeps one slot per hotend variant: Direct Drive Standard,
-High Flow and TPU285), so every hotend gets it. A key the parent does not have stops the build, unless it
+once per slot of the parent's list for its key, so every slot gets it: a print preset has a slot per hotend
+variant (Direct Drive Standard, High Flow and TPU285; no TPU285 on the 0.2 nozzle), a filament preset has
+one or two. A key the parent does not have stops the build, unless it
 is in EXTRA_KEYS. Written keys are checked against the parent, not a key list from the app source; for the
 H3C this replaces plan item SE9 (owner, 2026-11-04).
 """
@@ -52,7 +53,7 @@ class Filament(TypedDict):
     nozzles: NotRequired[list[str]]  # the nozzles this filament is made for; default: all of the printer's
 
 
-def _read[T](kind: type[T], path: Path) -> T:
+def read_config[T](kind: type[T], path: Path) -> T:
     """Read and validate one config file; an error names the file and the field."""
     try:
         return TypeAdapter(kind).validate_json(path.read_bytes())
@@ -63,12 +64,12 @@ def _read[T](kind: type[T], path: Path) -> T:
 
 def printer(path: Path = CONFIG / "h3c.json") -> Printer:
     """Read config/h3c.json."""
-    return _read(Printer, path)
+    return read_config(Printer, path)
 
 
 def filaments(path: Path = CONFIG / "filaments.json") -> dict[str, Filament]:
     """Read config/filaments.json."""
-    return _read(dict[str, Filament], path)
+    return read_config(dict[str, Filament], path)
 
 
 def process_jobs(p: Printer) -> list[tuple[str, str, str]]:
