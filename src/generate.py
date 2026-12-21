@@ -22,7 +22,7 @@ from targets import preset_version
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 VENDOR = "BBL"
-# Keys Bambu Studio defines (src/libslic3r/PrintConfig.cpp at v02.09.01.70) that its stock files leave out;
+# Keys Bambu Studio defines (src/libslic3r/PrintConfig.cpp at v02.09.02.65) that its stock files leave out;
 # both are single values (coString, coBool), so they are written as one string.
 EXTRA_KEYS = {"filament_notes", "independent_support_layer_height"}
 # A plain alias: pydantic 2.14 drops strict mode for a `type` alias used twice in one model (a bool passes as int).

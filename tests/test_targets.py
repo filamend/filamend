@@ -19,7 +19,7 @@ def test_readme_table_matches_the_lock() -> None:
 
 
 def test_empty_vendor_table_is_refused(tmp_path: Path) -> None:
-    text = targets.LOCK.read_text(encoding="utf-8").replace('vendors = { BBL = "02.09.00.74" }', "vendors = {}")
+    text = targets.LOCK.read_text(encoding="utf-8").replace('vendors = { BBL = "02.09.00.89" }', "vendors = {}")
     lock = tmp_path / "upstream.lock.toml"
     _ = lock.write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match=r"upstream\.lock\.toml: .*\ntargets\.bambu\.vendors\n"):
@@ -27,7 +27,7 @@ def test_empty_vendor_table_is_refused(tmp_path: Path) -> None:
 
 
 def test_missing_field_is_refused(tmp_path: Path) -> None:
-    text = targets.LOCK.read_text(encoding="utf-8").replace('preset_version = "02.09.01.70"\n', "")
+    text = targets.LOCK.read_text(encoding="utf-8").replace('preset_version = "02.09.02.65"\n', "")
     lock = tmp_path / "upstream.lock.toml"
     _ = lock.write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match=r"upstream\.lock\.toml: .*\ntargets\.bambu\.preset_version\n"):
@@ -35,7 +35,7 @@ def test_missing_field_is_refused(tmp_path: Path) -> None:
 
 
 def test_wrong_type_is_refused(tmp_path: Path) -> None:
-    text = targets.LOCK.read_text(encoding="utf-8").replace('\nversion = "02.09.01.70"', "\nversion = 2.9")
+    text = targets.LOCK.read_text(encoding="utf-8").replace('\nversion = "02.09.02.65"', "\nversion = 2.9")
     lock = tmp_path / "upstream.lock.toml"
     _ = lock.write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match=r"upstream\.lock\.toml: .*\ntargets\.bambu\.version\n"):

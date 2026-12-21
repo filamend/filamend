@@ -4,7 +4,7 @@
     "name": "0.30mm MM-Support @H3C 0.6",
     "inherits": "0.30mm Standard @BBL H3C 0.6 nozzle",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "print_settings_id": "0.30mm MM-Support @H3C 0.6",
     "enable_support": "1",
     "support_type": "normal(auto)",

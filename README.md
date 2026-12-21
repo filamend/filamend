@@ -45,7 +45,7 @@ Linux with Python 3.12 or later, [uv](https://docs.astral.sh/uv/), `bash` and `g
 
 | Slicer | Version | Stock profiles |
 |---|---|---|
-| Bambu Studio | 02.09.01.70 | [`bambulab/BambuStudio` v02.09.01.70](https://github.com/bambulab/BambuStudio/tree/v02.09.01.70/resources/profiles) |
+| Bambu Studio | 02.09.02.65 | [`bambulab/BambuStudio` v02.09.02.65](https://github.com/bambulab/BambuStudio/tree/v02.09.02.65/resources/profiles) |
 
 ## Dev container
 

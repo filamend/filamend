@@ -11,10 +11,10 @@ schema_version = 1
 
 [targets.bambu]
 app = "Bambu Studio"
-version = "02.09.01.70"
-preset_version = "02.09.01.70"
+version = "02.09.02.65"
+preset_version = "02.09.02.65"
 repository = "bambulab/BambuStudio"
-tag = "v02.09.01.70"
-commit = "56a57d00a591360cf41bf21383915ee5bf357be5"
-tree = "0c67abd30c5e8135e0ff218773894473a8869858"
-vendors = { BBL = "02.09.00.74" }
+tag = "v02.09.02.65"
+commit = "7aff212e8ab491fb29065973e65de5e5fe0918b8"
+tree = "4ce8c53115c3b4ae5f069d4e0ecff26970989184"
+vendors = { BBL = "02.09.00.89" }

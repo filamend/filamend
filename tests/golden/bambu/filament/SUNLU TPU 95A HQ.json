@@ -4,7 +4,7 @@
     "name": "SUNLU TPU 95A HQ",
     "inherits": "Generic TPU @BBL H3C",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "filament_settings_id": [
         "SUNLU TPU 95A HQ"
     ],

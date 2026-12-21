@@ -51,7 +51,7 @@ Each style changes only the keys below on the stock default print preset of its 
 
 Names read `<layer>mm <style> @H3C <nozzle>`, for example `0.20mm Strong MM-Support @H3C 0.4`. `Strong MM-Support` applies both styles. Each value is written once per hotend slot of the stock preset (Standard, High Flow and TPU 2.85 mm), so every hotend gets it.
 
-The stock values below are from the stock profiles of the Bambu Studio release in the [README](https://github.com/filamend/filamend/blob/main/README.md); `uv run python src/resolve.py BBL "<preset>" <setting>` prints any of them. What a setting does is from Bambu Studio's source at that release: [`PrintConfig.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/PrintConfig.cpp) and [`SupportParameters.hpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/Support/SupportParameters.hpp).
+The stock values below are from the stock profiles of the Bambu Studio release in the [README](https://github.com/filamend/filamend/blob/main/README.md); `uv run python src/resolve.py BBL "<preset>" <setting>` prints any of them. What a setting does is from Bambu Studio's source at that release: [`PrintConfig.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp) and [`SupportParameters.hpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/Support/SupportParameters.hpp).
 
 ### Strong
 
@@ -104,7 +104,7 @@ To use it in Bambu Studio:
 3. Slice and check the preview: the interface in filament 2, the prime tower, and the estimated time and filament.
 4. When you send the job, map filament 2 to the spool that holds it.
 
-The preset can't check that the project has a second filament. With only one, Bambu Studio sets the interface filament to filament 1, because filament 2 doesn't exist ([`PrintObject.cpp` line 3637](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/PrintObject.cpp#L3637); from the source, unverified on a slice). The solid, zero-gap interface then prints in the part's own material and fuses to the part. The preview in step 3 shows which filament the interface uses.
+The preset can't check that the project has a second filament. With only one, Bambu Studio sets the interface filament to filament 1, because filament 2 doesn't exist ([`PrintObject.cpp` line 3733](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintObject.cpp#L3733); from the source, unverified on a slice). The solid, zero-gap interface then prints in the part's own material and fuses to the part. The preview in step 3 shows which filament the interface uses.
 
 Every layer that has interface needs at least one filament change. Each change adds time, and the purge and the prime tower use filament, so a part with interface on many layers takes longer and wastes more filament than with the stock preset. The slice preview shows both.
 
@@ -158,7 +158,7 @@ The temperatures and ranges come from the maker's data sheet named in each prese
 
 Some makers give one temperature band for slow printing and a hotter one for fast printing. The presets keep the stock print speeds, so the band that applies depends on how fast the stock presets actually print.
 
-The filament's flow limit (`filament_max_volumetric_speed`) caps the speed: Bambu Studio slows any line whose flow would pass it. The fastest a line can print is the flow limit divided by the line's cross-section, which Bambu Studio takes as `h × (w − 0.215 h)` for layer height `h` and line width `w` ([`Flow.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/Flow.cpp#L235-L241)). With the stock presets:
+The filament's flow limit (`filament_max_volumetric_speed`) caps the speed: Bambu Studio slows any line whose flow would pass it. The fastest a line can print is the flow limit divided by the line's cross-section, which Bambu Studio takes as `h × (w − 0.215 h)` for layer height `h` and line width `w` ([`Flow.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/Flow.cpp#L235-L241)). With the stock presets:
 
 | Nozzle | Stock print preset: layer, line width | Stock flow limit (mm³/s) | Fastest line (mm/s) |
 |---|---|---|---|

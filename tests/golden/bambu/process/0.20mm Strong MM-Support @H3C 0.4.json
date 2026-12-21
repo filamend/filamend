@@ -4,7 +4,7 @@
     "name": "0.20mm Strong MM-Support @H3C 0.4",
     "inherits": "0.20mm Standard @BBL H3C",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "print_settings_id": "0.20mm Strong MM-Support @H3C 0.4",
     "wall_loops": "5",
     "sparse_infill_density": "40%",
