@@ -144,17 +144,15 @@ def test_an_interrupted_install_still_reports_an_edit_with_a_diff(tmp_path: Path
             except Interrupted:
                 pass
         assert install.edited("orca", state) == [], f"false report after {steps} steps"
-        manifest = install.read_manifest("orca", state)
-        assert manifest is not None
-        watched = Path(manifest["dest"])
-        # what the next install overwrites is what `check` looks at
-        assert watched == target or (watched == dest and (target == dest or not presets_text(target)))
-        for name, text in presets_text(watched).items():
-            path = watched / "filament" / name
-            _ = path.write_text('{"v": "edit"}\n', encoding="utf-8")
-            [report] = install.edited("orca", state)
-            assert '+{"v": "edit"}' in report, f"no diff for {name} after {steps} steps: {report}"
-            _ = path.write_text(text, encoding="utf-8")
+        # Every preset the script put into either folder is covered, whichever folder is installed to next.
+        for folder_now in {dest, target}:
+            for name, text in presets_text(folder_now).items():
+                path = folder_now / "filament" / name
+                _ = path.write_text('{"v": "edit"}\n', encoding="utf-8")
+                reports = install.edited("orca", state)
+                assert len(reports) == 1, f"{path} unprotected after {steps} steps: {reports}"
+                assert '+{"v": "edit"}' in reports[0], f"no diff for {path} after {steps} steps: {reports}"
+                _ = path.write_text(text, encoding="utf-8")
         # Running it again finishes the job.
         assert install.install("orca", src, target, state) == 0
         assert presets_text(target) == presets_text(src)

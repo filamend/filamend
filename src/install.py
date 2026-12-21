@@ -15,6 +15,7 @@ import difflib
 import hashlib
 import json
 import sys
+from collections.abc import Container, Iterable
 from pathlib import Path
 from typing import TypedDict, cast
 
@@ -94,16 +95,33 @@ def _place_manifest(path: Path, dest: Path, files: dict[str, str]) -> None:
     _place(path, (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode())
 
 
-def _file_id(path: Path) -> tuple[int, int]:
-    stat = path.stat()
-    return stat.st_dev, stat.st_ino
+def _settled(dest: Path, copies: Path, files: dict[str, str]) -> dict[str, str]:
+    """Return FILES with the digest of each preset that holds its copy, as after an interrupted install.
+
+    Such a preset matches only the copy, which the next install replaces.
+    """
+    out = dict(files)
+    for rel in files:
+        preset, copy = dest / rel, copies / rel
+        if preset.is_file() and copy.is_file() and preset.read_bytes() == copy.read_bytes():
+            out[rel] = sha256(preset)
+    return out
+
+
+def _remove(folder: Path, rels: Iterable[str], keep: Container[str]) -> None:
+    """Remove the presets RELS from FOLDER except those in KEEP, and the .info sidecar of every one."""
+    for rel in rels:
+        if rel not in keep:
+            (folder / rel).unlink(missing_ok=True)
+        (folder / rel).with_suffix(".info").unlink(missing_ok=True)
 
 
 def install(app: str, src: Path, dest: Path, state: Path = STATE) -> int:
     """Replace the last install (and the apps' .info sidecars) with SRC.
 
     The order keeps `check` working when the install is interrupted: new copies and a manifest that lists
-    them come first, old files and copies go last. Until the end, a file may hold its old or its new content:
+    them come first, old files and copies go last. Another folder is the exception: the old one is emptied
+    first, while the manifest still names it. Until the end, a file may hold its old or its new content:
     `edited` accepts the manifest's digest or the copy.
     """
     old = read_manifest(app, state)
@@ -113,34 +131,22 @@ def install(app: str, src: Path, dest: Path, state: Path = STATE) -> int:
     manifest_path = state / f"{app}.json"
     new = {path.relative_to(src).as_posix(): path for path in sorted(src.rglob("*.json"))}
     files = {rel: sha256(path) for rel, path in new.items()}
-    # A file an interrupted install already replaced matches only its copy, which is replaced next: record it.
-    settled = {
-        rel: sha256(old_dest / rel)
-        for rel in old_files
-        if (old_dest / rel).is_file()
-        and (state / app / rel).is_file()
-        and (old_dest / rel).read_bytes() == (state / app / rel).read_bytes()
-    }
-    if any(old_files[rel] != digest for rel, digest in settled.items()):
-        old_files = old_files | settled
+    settled = _settled(old_dest, state / app, old_files)
+    if settled != old_files:
+        old_files = settled
         _place_manifest(manifest_path, old_dest, old_files)
     for rel, path in new.items():
         _place(state / app / rel, path.read_bytes())
     dest.mkdir(parents=True, exist_ok=True)
-    # Another folder gets only the new files: an old name there was never installed by this script.
-    # shortcut: an interrupted switch of folders leaves the old folder's presets behind, list them when that bites.
     same = old_dest.is_dir() and old_dest.samefile(dest)
+    if not same:
+        _remove(old_dest, old_files, keep=())
+    # Another folder gets only the new files: an old name there was never installed by this script.
     _place_manifest(manifest_path, dest, files | old_files if same else files)
-    written: set[tuple[int, int]] = set()
     for rel, path in new.items():
         _place(dest / rel, path.read_bytes())
-        written.add(_file_id(dest / rel))
-    for rel in old_files:
-        stale = old_dest / rel
-        # by file, not by name: the old folder may be the new one under another path
-        if stale.is_file() and _file_id(stale) not in written:
-            stale.unlink()
-        stale.with_suffix(".info").unlink(missing_ok=True)
+    if same:
+        _remove(dest, old_files, keep=new)
     _place_manifest(manifest_path, dest, files)
     (state / f"{app}.txt").unlink(missing_ok=True)
     for copy in (state / app).rglob("*"):
