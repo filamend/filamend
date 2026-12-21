@@ -20,9 +20,11 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 If the import refuses the zip, close Bambu Studio, unzip into its user preset folder and start it again. The zip holds `process/` and `filament/`; both must land directly in the preset folder, `~/.config/BambuStudio/user/default/` on Linux (tested). When you are logged in, use the folder `user/<account id>/` that the app loads (`preset_folder` in `~/.config/BambuStudio/BambuStudio.conf`) instead of `default`; presets there may sync to Bambu's cloud. Windows and macOS keep the same folder in the app's data directory (unverified: `%APPDATA%\BambuStudio\` and `~/Library/Application Support/BambuStudio/`).
 
+Set `version` to the release you downloaded:
+
 ```
 cd ~/.config/BambuStudio/user/default
-version=v0.4.1   # the release you downloaded
+version=v0.4.1
 unzip -o ~/Downloads/filamend-bambu-$version.zip
 ```
 
