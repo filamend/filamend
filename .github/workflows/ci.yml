@@ -38,6 +38,8 @@ jobs:
 
   # The ruleset's code scanning rule enforces its result, so it stays out of `needs` of `check`.
   codeql:
+    # Not in the merge group: the code scanning rule does not gate it, and the push run scans the merged tree.
+    if: ${{ github.event_name != 'merge_group' }}
     permissions: { security-events: write, contents: read, actions: read }
     uses: LandinHaus/workflows/.github/workflows/codeql.yml@a411b164bd9182002ef5d04b684e981901f4a320 # v0.11.1
     with:
