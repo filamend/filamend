@@ -4,7 +4,7 @@ The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inheri
 
 ## What the presets aim for
 
-The presets keep Bambu's H3C tuning and change only what a print style or a spool needs. No preset sets a speed, an acceleration, a fan value or a flow limit, so prints run as fast as with Bambu's stock presets. The presets don't slow prints down for quality.
+The presets keep Bambu's H3C tuning and change only what a print style or a spool needs. No preset sets a speed, a fan value or a flow limit, and only Strong sets an acceleration (sparse infill, below), so prints run nearly as fast as with Bambu's stock presets. The presets don't slow prints down for quality.
 
 - The filament presets replace the generic temperatures and density with the maker's numbers for that spool.
 - Strong costs print time and filament for more walls, denser infill and thicker shells, so parts take more load.
@@ -41,17 +41,17 @@ Each style changes only the keys below on the stock default print preset of its 
 
 | Style or variant | Nozzle | Changed keys |
 |---|---|---|
-| Strong | 0.2 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
-| Strong | 0.4 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
-| Strong | 0.6 | `wall_loops` 4, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
-| Strong | 0.8 | `wall_loops` 3, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `top_shell_thickness` 1.8, `bottom_shell_thickness` 1.4 |
+| Strong | 0.2 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
+| Strong | 0.4 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
+| Strong | 0.6 | `wall_loops` 4, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
+| Strong | 0.8 | `wall_loops` 3, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.8, `bottom_shell_thickness` 1.4 |
 | MM-Support | all | `enable_support` 1, `support_type` normal(auto), `support_top_z_distance` 0, `support_bottom_z_distance` 0, `support_interface_top_layers` 3, `support_interface_bottom_layers` 3, `support_interface_spacing` 0, `support_interface_pattern` rectilinear_interlaced, `support_interface_filament` 2, `support_base_pattern` rectilinear-grid, `support_object_xy_distance` 0.3, `independent_support_layer_height` 0 |
 
 <!-- end generated -->
 
 Names read `<layer>mm <style> @H3C <nozzle>`, for example `0.20mm Strong MM-Support @H3C 0.4`. `Strong MM-Support` applies both styles. Each value is written once per hotend slot of the stock preset (Standard, High Flow and TPU 2.85 mm), so every hotend gets it.
 
-The stock values below are from the stock profiles of the Bambu Studio release in the [README](https://github.com/filamend/filamend/blob/main/README.md); `uv run python src/resolve.py BBL "<preset>" <setting>` prints any of them. What a setting does is from Bambu Studio's source at that release: [`PrintConfig.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/PrintConfig.cpp) and [`SupportParameters.hpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/Support/SupportParameters.hpp).
+The stock values below are from the stock profiles of the Bambu Studio release in the [README](https://github.com/filamend/filamend/blob/main/README.md); `uv run python src/resolve.py BBL "<preset>" <setting>` prints any of them. What a setting does is from Bambu Studio's source at that release: [`PrintConfig.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp) and [`SupportParameters.hpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/Support/SupportParameters.hpp).
 
 ### Strong
 
@@ -64,8 +64,9 @@ Strong is for parts that carry load. Values are per nozzle, 0.2 / 0.4 / 0.6 / 0.
 | `sparse_infill_pattern` | grid | gyroid |
 | `top_shell_thickness` (mm) | 0.8 / 1.0 / 0.8 / 0.8 | 1.0 / 1.4 / 1.6 / 1.8 |
 | `bottom_shell_thickness` (mm) | 0 | 0.8 / 1.2 / 1.2 / 1.4 |
+| `sparse_infill_acceleration` (mm/s²) | 20000 (100% of the default acceleration) | 8000 |
 
-Bambu Studio adds top and bottom layers until a shell reaches its thickness. With the 0.4 nozzle at 0.2 mm layers, that gives 7 top layers instead of 5 and 6 bottom layers instead of 3. Expect longer prints and more filament than with the stock preset. The reason recorded for the style is load-bearing parts; no reason is recorded for the individual numbers.
+Bambu Studio adds top and bottom layers until a shell reaches its thickness. With the 0.4 nozzle at 0.2 mm layers, that gives 7 top layers instead of 5 and 6 bottom layers instead of 3. The infill acceleration is 8000, the value of Bambu's own H3C gyroid presets: Bambu Studio 2.9.2 and later warns about Gyroid and Honeycomb infill at 10000 mm/s² or more on the H3C. Infill corners are slightly slower than at stock. Expect longer prints and more filament than with the stock preset. The reason recorded for the style is load-bearing parts; no reason is recorded for the individual numbers.
 
 ### MM-Support
 
@@ -103,7 +104,7 @@ To use it in Bambu Studio:
 3. Slice and check the preview: the interface in filament 2, the prime tower, and the estimated time and filament.
 4. When you send the job, map filament 2 to the spool that holds it.
 
-The preset can't check that the project has a second filament. With only one, Bambu Studio sets the interface filament to filament 1, because filament 2 doesn't exist ([`PrintObject.cpp` line 3637](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/PrintObject.cpp#L3637); from the source, unverified on a slice). The solid, zero-gap interface then prints in the part's own material and fuses to the part. The preview in step 3 shows which filament the interface uses.
+The preset can't check that the project has a second filament. With only one, Bambu Studio sets the interface filament to filament 1, because filament 2 doesn't exist ([`PrintObject.cpp` line 3733](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintObject.cpp#L3733); from the source, unverified on a slice). The solid, zero-gap interface then prints in the part's own material and fuses to the part. The preview in step 3 shows which filament the interface uses.
 
 Every layer that has interface needs at least one filament change. Each change adds time, and the purge and the prime tower use filament, so a part with interface on many layers takes longer and wastes more filament than with the stock preset. The slice preview shows both.
 
@@ -137,7 +138,7 @@ Third-party filaments without an H3C stock preset. Each preset inherits the H3C 
 
 <!-- end generated -->
 
-Each preset sets the maker's nozzle temperatures and range, the density where a source gives it, and the maker as `filament_vendor`. Compared with the Generic parents, which hold the same values on every nozzle for these settings (a dash keeps the Generic value):
+Each preset sets the maker's nozzle temperatures and range, the density where a source gives it, and the maker as `filament_vendor`. Anycubic ASA HQ also sets the textured and hot plate to 100 C, first layer included. Compared with the Generic parents, which hold the same values on every nozzle for these settings (a dash keeps the Generic value):
 
 | Filament | Generic parent | Nozzle C | First layer C | Range C | Density g/cm³ |
 |---|---|---|---|---|---|
@@ -157,7 +158,7 @@ The temperatures and ranges come from the maker's data sheet named in each prese
 
 Some makers give one temperature band for slow printing and a hotter one for fast printing. The presets keep the stock print speeds, so the band that applies depends on how fast the stock presets actually print.
 
-The filament's flow limit (`filament_max_volumetric_speed`) caps the speed: Bambu Studio slows any line whose flow would pass it. The fastest a line can print is the flow limit divided by the line's cross-section, which Bambu Studio takes as `h × (w − 0.215 h)` for layer height `h` and line width `w` ([`Flow.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.01.70/src/libslic3r/Flow.cpp#L235-L241)). With the stock presets:
+The filament's flow limit (`filament_max_volumetric_speed`) caps the speed: Bambu Studio slows any line whose flow would pass it. The fastest a line can print is the flow limit divided by the line's cross-section, which Bambu Studio takes as `h × (w − 0.215 h)` for layer height `h` and line width `w` ([`Flow.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/Flow.cpp#L235-L241)). With the stock presets:
 
 | Nozzle | Stock print preset: layer, line width | Stock flow limit (mm³/s) | Fastest line (mm/s) |
 |---|---|---|---|

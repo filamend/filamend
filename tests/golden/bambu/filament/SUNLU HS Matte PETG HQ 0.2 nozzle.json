@@ -4,7 +4,7 @@
     "name": "SUNLU HS Matte PETG HQ 0.2 nozzle",
     "inherits": "Generic PETG HF @BBL H3C 0.2 nozzle",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "filament_settings_id": [
         "SUNLU HS Matte PETG HQ 0.2 nozzle"
     ],

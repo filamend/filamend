@@ -4,7 +4,7 @@
     "name": "SUNLU PLA+ 2.0 HQ 0.2 nozzle",
     "inherits": "Generic PLA @BBL H3C 0.2 nozzle",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "filament_settings_id": [
         "SUNLU PLA+ 2.0 HQ 0.2 nozzle"
     ],
@@ -28,7 +28,7 @@
     "filament_vendor": [
         "SUNLU"
     ],
-    "filament_notes": "SUNLU TDS: 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-200), bed 50-60, HDT 56, Vicat 54. Dry 45-50 C for 8-12 h (never 55). Density 1.21: OrcaFilamentLibrary SUNLU PLA+ 2.0 @base (OrcaSlicer 2.4.2).",
+    "filament_notes": "SUNLU TDS (https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS): 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-200), bed 50-60, HDT 56, Vicat 54. Dry 45-50 C for 8-12 h (never 55). Density 1.21: SUNLU TDS p1, ISO 1183 (OrcaFilamentLibrary SUNLU PLA+ 2.0 @base, OrcaSlicer 2.4.2, has the same value).",
     "compatible_printers": [
         "Bambu Lab H3C 0.2 nozzle"
     ]

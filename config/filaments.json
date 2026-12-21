@@ -1,7 +1,7 @@
 {
   "SUNLU PLA+ 2.0 HQ": {
     "material": "PLA",
-    "notes": "SUNLU TDS: 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-200), bed 50-60, HDT 56, Vicat 54. Dry 45-50 C for 8-12 h (never 55). Density 1.21: OrcaFilamentLibrary SUNLU PLA+ 2.0 @base (OrcaSlicer 2.4.2).",
+    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS): 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-200), bed 50-60, HDT 56, Vicat 54. Dry 45-50 C for 8-12 h (never 55). Density 1.21: SUNLU TDS p1, ISO 1183 (OrcaFilamentLibrary SUNLU PLA+ 2.0 @base, OrcaSlicer 2.4.2, has the same value).",
     "s": {
       "nozzle_temperature": 215,
       "nozzle_temperature_initial_layer": 220,
@@ -72,19 +72,23 @@
   },
   "Anycubic ASA HQ": {
     "material": "ASA",
-    "notes": "Anycubic newer spec (spool checked 2026-11-04; Anycubic EU shop page): 260-280 C, density 1.09. Older spec, TDS V3.0: 255-275 C, bed 80-100 with glue, density 1.07, dry 70-80 C for 8-12 h. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
+    "notes": "Anycubic TDS V3.0 (https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0_2.pdf): 260-280 C, bed 100-110, density 1.09 (ISO 1183), dry 80-85 C for 6-8 h. The spool label (checked 2026-11-04) and the Anycubic EU shop page agree on 260-280 C and 1.09. Textured and hot plate 100 C: inside both the TDS range and the Bambu plate range of 90-100. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
     "s": {
       "nozzle_temperature": 265,
       "nozzle_temperature_initial_layer": 265,
       "nozzle_temperature_range_low": 260,
       "nozzle_temperature_range_high": 280,
       "filament_density": 1.09,
+      "textured_plate_temp": 100,
+      "textured_plate_temp_initial_layer": 100,
+      "hot_plate_temp": 100,
+      "hot_plate_temp_initial_layer": 100,
       "filament_vendor": "Anycubic"
     }
   },
   "SUNLU ASA HQ": {
     "material": "ASA",
-    "notes": "SUNLU TDS: 250-260 C at 50-100 mm/s, 260-280 at 100-200, bed 90-110 (thin glue on textured PEI), density 1.04, HDT 101. Dry 80 C for 8 h. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
+    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/7d61617c-7540-4ae2-88d3-a0d206e5d801.pdf?filename=TDS): 250-260 C at 50-100 mm/s, 260-280 at 100-200, bed 80-100 on textured PEI with glue (TDS p2), density 1.04, HDT 101. Dry 80 C for 8 h. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
     "s": {
       "nozzle_temperature": 260,
       "nozzle_temperature_initial_layer": 260,
@@ -96,7 +100,7 @@
   },
   "SUNLU TPU 95A HQ": {
     "material": "TPU",
-    "notes": "SUNLU TDS: 190-230 C, bed 50-60, density 1.21, retraction 0.8-1.2 mm. Engineering plate 35 C with glue. Dry 50-60 C for 6-12 h.",
+    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/e8b9c06a-4b93-46cb-9532-d9deb185a7c8.pdf?filename=TDS): 190-230 C, bed 50-60, density 1.21, retraction 0.8-1.2 mm. Engineering plate 35 C with glue, kept: Bambu plate guidance is 35-45 C with glue, the maker 50-60 C is for a heated bed. Dry 50-60 C for 6-12 h.",
     "s": {
       "nozzle_temperature": 220,
       "nozzle_temperature_initial_layer": 225,

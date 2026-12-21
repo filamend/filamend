@@ -4,11 +4,15 @@
     "name": "0.10mm Strong MM-Support @H3C 0.2",
     "inherits": "0.10mm Standard @BBL H3C 0.2 nozzle",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "print_settings_id": "0.10mm Strong MM-Support @H3C 0.2",
     "wall_loops": "5",
     "sparse_infill_density": "40%",
     "sparse_infill_pattern": "gyroid",
+    "sparse_infill_acceleration": [
+        "8000",
+        "8000"
+    ],
     "top_shell_thickness": "1.0",
     "bottom_shell_thickness": "0.8",
     "enable_support": "1",

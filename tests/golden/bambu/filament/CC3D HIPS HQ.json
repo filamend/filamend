@@ -4,7 +4,7 @@
     "name": "CC3D HIPS HQ",
     "inherits": "Generic HIPS @BBL H3C 0.4 nozzle",
     "is_custom_defined": "0",
-    "version": "02.09.01.70",
+    "version": "02.09.02.65",
     "filament_settings_id": [
         "CC3D HIPS HQ"
     ],
