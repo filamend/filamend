@@ -103,7 +103,8 @@ def install(app: str, src: Path, dest: Path, state: Path = STATE) -> int:
     """Replace the last install (and the apps' .info sidecars) with SRC.
 
     The order keeps `check` working when the install is interrupted: new copies and a manifest that lists
-    them come first, old files and copies go last.
+    them come first, old files and copies go last. Until the end, a file may hold its old or its new content:
+    `edited` accepts the manifest's digest or the copy.
     """
     old = read_manifest(app, state)
     old_files = old["files"] if old else {}
@@ -112,13 +113,24 @@ def install(app: str, src: Path, dest: Path, state: Path = STATE) -> int:
     manifest_path = state / f"{app}.json"
     new = {path.relative_to(src).as_posix(): path for path in sorted(src.rglob("*.json"))}
     files = {rel: sha256(path) for rel, path in new.items()}
+    # A file an interrupted install already replaced matches only its copy, which is replaced next: record it.
+    settled = {
+        rel: sha256(old_dest / rel)
+        for rel in old_files
+        if (old_dest / rel).is_file()
+        and (state / app / rel).is_file()
+        and (old_dest / rel).read_bytes() == (state / app / rel).read_bytes()
+    }
+    if any(old_files[rel] != digest for rel, digest in settled.items()):
+        old_files = old_files | settled
+        _place_manifest(manifest_path, old_dest, old_files)
     for rel, path in new.items():
         _place(state / app / rel, path.read_bytes())
     dest.mkdir(parents=True, exist_ok=True)
-    # Until the end, a file may hold its old or its new content: `edited` accepts the digest or the copy.
-    # Another folder keeps the old manifest, which must not list files of the new folder under the old one.
-    if old_dest.is_dir() and old_dest.samefile(dest):
-        _place_manifest(manifest_path, dest, files | old_files)
+    # Another folder gets only the new files: an old name there was never installed by this script.
+    # shortcut: an interrupted switch of folders leaves the old folder's presets behind, list them when that bites.
+    same = old_dest.is_dir() and old_dest.samefile(dest)
+    _place_manifest(manifest_path, dest, files | old_files if same else files)
     written: set[tuple[int, int]] = set()
     for rel, path in new.items():
         _place(dest / rel, path.read_bytes())

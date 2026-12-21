@@ -120,7 +120,8 @@ def presets_text(folder: Path) -> dict[str, str]:
     return {p.name: p.read_text(encoding="utf-8") for p in (folder / "filament").glob("*.json")}
 
 
-def test_an_interrupted_install_still_reports_an_edit_with_a_diff(tmp_path: Path) -> None:
+@pytest.mark.parametrize("folder", ["default", "123"])
+def test_an_interrupted_install_still_reports_an_edit_with_a_diff(tmp_path: Path, folder: str) -> None:
     finished = False
     steps = 0
     while not finished:
@@ -131,26 +132,32 @@ def test_an_interrupted_install_still_reports_an_edit_with_a_diff(tmp_path: Path
         for name in ("Changed", "Gone", "Kept"):
             _ = (src / "filament" / f"{name}.json").write_text(f'{{"v": "old {name}"}}\n', encoding="utf-8")
         _ = install.install("orca", src, dest, state)
+        target = run / folder  # the same folder, or the folder of another account
         (src / "filament" / "Gone.json").unlink()
         _ = (src / "filament" / "Changed.json").write_text('{"v": "new"}\n', encoding="utf-8")
         _ = (src / "filament" / "Added.json").write_text('{"v": "added"}\n', encoding="utf-8")
         with pytest.MonkeyPatch.context() as monkeypatch:
             interrupt_after(monkeypatch, steps)
             try:
-                _ = install.install("orca", src, dest, state)
+                _ = install.install("orca", src, target, state)
                 finished = True
             except Interrupted:
                 pass
         assert install.edited("orca", state) == [], f"false report after {steps} steps"
-        for name, text in presets_text(dest).items():
-            path = dest / "filament" / name
+        manifest = install.read_manifest("orca", state)
+        assert manifest is not None
+        watched = Path(manifest["dest"])
+        # what the next install overwrites is what `check` looks at
+        assert watched == target or (watched == dest and (target == dest or not presets_text(target)))
+        for name, text in presets_text(watched).items():
+            path = watched / "filament" / name
             _ = path.write_text('{"v": "edit"}\n', encoding="utf-8")
             [report] = install.edited("orca", state)
             assert '+{"v": "edit"}' in report, f"no diff for {name} after {steps} steps: {report}"
             _ = path.write_text(text, encoding="utf-8")
         # Running it again finishes the job.
-        assert install.install("orca", src, dest, state) == 0
-        assert presets_text(dest) == presets_text(src)
+        assert install.install("orca", src, target, state) == 0
+        assert presets_text(target) == presets_text(src)
         assert presets_text(state / "orca") == presets_text(src)
         steps += 1
     assert steps > 5
@@ -172,3 +179,20 @@ def test_a_new_account_folder_empties_the_old_one(dirs: tuple[Path, Path, Path])
     _ = install.install("orca", src, account, state)
     assert list((dest / "filament").iterdir()) == []
     assert (account / "filament" / "PLA.json").is_file()
+
+
+def test_two_interrupted_installs_report_no_edit(
+    dirs: tuple[Path, Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src, dest, state = dirs
+    preset = src / "filament" / "PLA.json"
+    _ = install.install("orca", src, dest, state)
+    # The first stops after the preset is written, the second before it is.
+    for text, steps in (('{"v": 2}', 6), ('{"v": 3}', 4)):
+        _ = preset.write_text(text, encoding="utf-8")
+        with monkeypatch.context() as patched:
+            interrupt_after(patched, steps)
+            with pytest.raises(Interrupted):
+                _ = install.install("orca", src, dest, state)
+        assert (dest / "filament" / "PLA.json").read_text(encoding="utf-8") == '{"v": 2}'
+        assert install.edited("orca", state) == []
