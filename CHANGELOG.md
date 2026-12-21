@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/filamend/filamend/compare/v0.4.1...v0.5.0) (2026-12-21)
+
+
+### Features
+
+* slow Strong infill to 8000 mm/s2, Anycubic ASA plate 100 C, pin Bambu Studio 02.09.02.65 ([#122](https://github.com/filamend/filamend/issues/122)) ([cabd17f](https://github.com/filamend/filamend/commit/cabd17fdf3eb31cf7677d1b4e75a81a35a95094e))
+
 ## [0.4.1](https://github.com/filamend/filamend/compare/v0.4.0...v0.4.1) (2026-12-13)
 
 
