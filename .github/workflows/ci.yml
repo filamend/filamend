@@ -2,13 +2,14 @@ name: CI
 # Gates, CodeQL and dependency review come from the shared workflows of LandinHaus/workflows (handbook decision 0015),
 # pinned by the commit of an immutable release; the jobs after them are this repository's own checks.
 on:
+  # CodeQL only: the merge queue has tested the merged tree.
   push:
     branches: [main]
   pull_request:
     types: [opened, reopened, synchronize]
   merge_group:
   schedule:
-    - cron: '37 5 * * 1' # Monday 05:37, CodeQL and zizmor on unchanged code
+    - cron: '43 3 * * 1' # Monday 03:43, CodeQL and zizmor on unchanged code
       timezone: Europe/Berlin
 permissions: {}
 concurrency:
@@ -17,6 +18,7 @@ concurrency:
 jobs:
   # actionlint and zizmor on the workflows, typos on the text, dependency review, Conventional Commits titles
   gates:
+    if: ${{ github.event_name != 'push' }}
     permissions: { contents: read, pull-requests: read }
     uses: LandinHaus/workflows/.github/workflows/gates.yml@a411b164bd9182002ef5d04b684e981901f4a320 # v0.11.1
     with:
@@ -43,6 +45,7 @@ jobs:
 
   # ruff, types, pytest, shellcheck, REUSE and the JSON check share one runner and one `uv sync`.
   static:
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -79,6 +82,7 @@ jobs:
   # Generates every preset from the stock profile trees pinned in upstream.lock.toml (no slicer installed)
   # and compares them with tests/golden; then builds the release files, which lints them for release.
   generate:
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -104,6 +108,7 @@ jobs:
   # its files through the API, a merge group compares its base and head (a list of 300 files or none may be cut short:
   # build then).
   scope:
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -137,7 +142,7 @@ jobs:
   # The Docusaurus site of docs/ (deployed by pages.yml) and the tests of its build scripts.
   site:
     needs: scope
-    if: ${{ needs.scope.outputs.site == 'true' }}
+    if: ${{ github.event_name != 'push' && needs.scope.outputs.site == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -167,7 +172,7 @@ jobs:
 
   # The one required status check: green only when every job in `needs` passed or was skipped.
   check:
-    if: always()
+    if: ${{ always() && github.event_name != 'push' }}
     needs: [gates, static, generate, scope, site]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
