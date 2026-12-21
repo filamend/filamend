@@ -14,7 +14,6 @@ which is why `check` runs before the build removes out/.
 import difflib
 import hashlib
 import json
-import shutil
 import sys
 from pathlib import Path
 from typing import TypedDict, cast
@@ -82,25 +81,59 @@ def edited(app: str, state: Path = STATE, last_build: Path = LAST_BUILD) -> list
     return found
 
 
-def install(app: str, src: Path, dest: Path, state: Path = STATE) -> int:
-    """Remove the files of the last install (and the apps' .info sidecars), copy SRC, write the manifest."""
-    old = read_manifest(app, state)
-    if old is not None:
-        old_dest = Path(old["dest"]) if old["dest"] else dest  # a manifest without a folder: the old bash default
-        for rel in old["files"]:
-            for path in (old_dest / rel, (old_dest / rel).with_suffix(".info")):
-                path.unlink(missing_ok=True)
-    shutil.rmtree(state / app, ignore_errors=True)
-    files: dict[str, str] = {}
-    for path in sorted(src.rglob("*.json")):
-        rel = path.relative_to(src).as_posix()
-        for target in (dest / rel, state / app / rel):
-            target.parent.mkdir(parents=True, exist_ok=True)
-            _ = shutil.copyfile(path, target)
-        files[rel] = sha256(path)
+def _place(target: Path, data: bytes) -> None:
+    """Write DATA to TARGET through a temp name, so TARGET never holds half a file."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp = target.with_name(f"{target.name}.tmp")
+    _ = temp.write_bytes(data)
+    _ = temp.replace(target)
+
+
+def _place_manifest(path: Path, dest: Path, files: dict[str, str]) -> None:
     manifest = Manifest(format="filamend-install", schema_version=1, dest=str(dest), files=files)
-    _ = (state / f"{app}.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    _place(path, (json.dumps(manifest, indent=1, sort_keys=True) + "\n").encode())
+
+
+def _file_id(path: Path) -> tuple[int, int]:
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino
+
+
+def install(app: str, src: Path, dest: Path, state: Path = STATE) -> int:
+    """Replace the last install (and the apps' .info sidecars) with SRC.
+
+    The order keeps `check` working when the install is interrupted: new copies and a manifest that lists
+    them come first, old files and copies go last.
+    """
+    old = read_manifest(app, state)
+    old_files = old["files"] if old else {}
+    # a manifest without a folder: the old bash default
+    old_dest = Path(old["dest"]) if old and old["dest"] else dest
+    manifest_path = state / f"{app}.json"
+    new = {path.relative_to(src).as_posix(): path for path in sorted(src.rglob("*.json"))}
+    files = {rel: sha256(path) for rel, path in new.items()}
+    for rel, path in new.items():
+        _place(state / app / rel, path.read_bytes())
+    dest.mkdir(parents=True, exist_ok=True)
+    # Until the end, a file may hold its old or its new content: `edited` accepts the digest or the copy.
+    # Another folder keeps the old manifest, which must not list files of the new folder under the old one.
+    if old_dest.is_dir() and old_dest.samefile(dest):
+        _place_manifest(manifest_path, dest, files | old_files)
+    written: set[tuple[int, int]] = set()
+    for rel, path in new.items():
+        _place(dest / rel, path.read_bytes())
+        written.add(_file_id(dest / rel))
+    for rel in old_files:
+        stale = old_dest / rel
+        # by file, not by name: the old folder may be the new one under another path
+        if stale.is_file() and _file_id(stale) not in written:
+            stale.unlink()
+        stale.with_suffix(".info").unlink(missing_ok=True)
+    _place_manifest(manifest_path, dest, files)
     (state / f"{app}.txt").unlink(missing_ok=True)
+    for copy in (state / app).rglob("*"):
+        if copy.is_file() and copy.relative_to(state / app).as_posix() not in files:
+            copy.unlink()
     if dest.name != "default":
         note = "the app may sync these presets to the vendor's cloud"
         print(f"warning: {dest} is the folder of a logged-in account; {note}", file=sys.stderr)
