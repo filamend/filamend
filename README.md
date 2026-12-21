@@ -75,7 +75,7 @@ uv run ruff check && uv run ruff format --check && uv run basedpyright && uv run
 uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint
 ```
 
-zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set ([operating modes](https://docs.zizmor.sh/usage/#operating-modes)). In CI, actionlint, zizmor, typos, dependency review, the pull request title check and CodeQL run in the shared workflows of [LandinHaus/workflows](https://github.com/LandinHaus/workflows), pinned in `.github/workflows/ci.yml`.
+zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set ([operating modes](https://docs.zizmor.sh/usage/#operating-modes)). In CI, actionlint, zizmor, dependency review, the pull request title check and CodeQL run in the shared workflows of [LandinHaus/workflows](https://github.com/LandinHaus/workflows), pinned in `.github/workflows/ci.yml`.
 
 The docs site needs Node.js 26 and pnpm, which runs the version `packageManager` in `site/package.json` pins. In `site/`: `pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm build`.
 
