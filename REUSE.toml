@@ -28,6 +28,7 @@ path = [
     ".coderabbit.yaml",
     "cedarloom.json",
     "site/scripts/**",
+    "site/patches/**",
     "site/package.json",
     "site/pnpm-lock.yaml",
     "site/pnpm-workspace.yaml",
