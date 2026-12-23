@@ -1,41 +1,29 @@
+# AGENTS.md
+
 ## Commands
 
-- Python 3.12 or later and uv on `PATH` (`requires-python` in `pyproject.toml`): the scripts run the generators with `uv run --locked --no-dev`. Install the pinned Python tools: `uv sync --locked`. Site: Node.js 26 and pnpm (it runs the version `packageManager` in `site/package.json` pins), `pnpm install --frozen-lockfile --ignore-scripts` in `site/`.
-- Lint and types: `uv run ruff check`, `uv run ruff format --check` (apply: `uv run ruff format`), `uv run basedpyright`.
-- Tests: `uv run pytest`. Generated presets against `tests/golden/`: `tests/check.sh` (fetches the pinned stock profiles itself); after an intended output change, `tests/check.sh --update` and review `git diff tests/golden`.
-- Repository checks: `uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh`, `uv run actionlint`, `uv run zizmor --format=github .github` (zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set, [modes](https://docs.zizmor.sh/usage/#operating-modes); CI sets `GH_TOKEN`), `uv run typos`, `uv run reuse lint`.
-- Regenerate the docs tables after a data change: `uv run python src/docs.py` (`tests/test_docs.py` fails while they are stale).
-- Generate presets into `out/` without installing: `uv run python src/fetch.py` first (without it `scripts/build.sh --no-install` falls back to the installed Bambu Studio in `/opt/bambustudio-bin`, `source()` in `src/resolve.py`), then `scripts/build.sh --no-install`. Release files into `dist/`: commit first, `scripts/release.sh vX.Y.Z` builds from `git archive HEAD`, not the working tree. Docs site: `pnpm test && pnpm build` in `site/`.
-- Agents never run the install form of `scripts/build.sh` (without `--no-install` it writes into the Bambu Studio preset folder): that stays with the owner. A release publishes when the owner merges the release pull request (`.github/workflows/release.yml`); agents never merge it and never create a release or a `v*` tag. Agents never add the `cl:ready-for-agent` label themselves.
-- Changed-files check, run before every push (the CI jobs `static`, `generate` and the shared `gates`, which pins its own actionlint and zizmor versions; add `pnpm test && pnpm build` in `site/` when `site/` or `docs/` changed):
-  `uv run ruff check && uv run ruff format --check && uv run basedpyright && uv run pytest && uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint && uv run python -c 'import json, sys; [json.load(open(f)) for f in sys.argv[1:]]' config/*.json && tests/check.sh && scripts/release.sh v0.0.0`
-- When a check fails, fix the cause. Skip, delete or loosen a check only when the user asks.
+- Setup: `uv sync --locked`, and for the docs site `pnpm install --frozen-lockfile --ignore-scripts` in `site/`.
+- Changed-files check, before every push. Commit first: its last step builds from `git archive HEAD`, not the working tree. Without its first step the E2 tests skip.
+  `uv run python src/fetch.py && uv run ruff check && uv run ruff format --check && uv run basedpyright && uv run pytest && uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint && tests/check.sh && scripts/release.sh v0.0.0`
+- When `site/` or `docs/` changed, also run `pnpm test && pnpm build` in `site/`.
+- After a data change, `uv run python src/docs.py` rewrites the docs tables.
+- After an intended preset change, run `tests/check.sh --update` and review `git diff tests/golden`.
+- To generate presets into `out/`, run `uv run python src/fetch.py`, then `scripts/build.sh --no-install`. Without the fetch, the build reads the installed Bambu Studio instead of the pinned profiles.
 
-## Repo rules
+## Limits
 
-- Before changing this repository, working on its issues or pull requests, or researching two or more items: load `cedarloom:workflow` when the cedarloom plugin is installed.
-- The risk class of a change sets the workflow depth, the review loop and the model; the workflow skill holds the mapping. Beyond its generic classes, a change under a `riskyPaths` entry of [orchestration.json](docs/agents/orchestration.json) is elevated or critical here.
-- Open questions go, with your recommendations, where the task brief sends them, else into one issue per task in the issue tracker the project names, else the report. Only while the user allows terminal questions, ask with the question tool (Claude Code: `AskUserQuestion`) instead: one decision per question, related ones in one call.
-- Before every push, after your last edit: run the changed-files check that Commands names. Never use `--no-verify`.
-- main stays releasable. A red main is fixed before anything else merges.
-- Name in one line of the report what you left out as speculative.
-- A new dependency needs recent releases and a size that fits, and the pull request names it and why; a few own lines beat one.
-- Code your change writes keeps the repository's layers (imports point down, never up), clear module boundaries and interfaces, one source of truth, and names and structure a reader follows without the history. Code that gets a test takes the time, randomness and I/O it uses as parameters.
-- Dead code or a structural problem found outside the task becomes, only where the task brief allows issues, an issue whose text holds "maintenance pass", in the tracker the project names unless an open issue there already names it; otherwise a line in the report.
-- Every change considers the targets under Every change considers. Before changing an area with a footgun doc, read that doc.
+- Never run `scripts/build.sh` without `--no-install`: it writes into the owner's Bambu Studio presets.
+- Never merge the release pull request, create or publish a release, re-run a release job or push a `v*` tag. Publishing is the owner's step.
+- Never add the label `cl:ready-for-agent`: it starts agent work.
+- Fix a failing check at its cause. Skip or loosen one only when the user asks. Never use `--no-verify`.
+- A red `main` is fixed before anything else merges.
 
 ## Every change considers
 
-- The Bambu Studio release and stock profile tree pinned in `upstream.lock.toml`, and every nozzle, print style and filament in `config/h3c.json` and `config/filaments.json`.
-- Generating, checking and releasing on Linux and macOS; installing (`scripts/build.sh` without `--no-install`) on Linux only.
-- The release files: the preset zips, `manifest.json` (`schemas/manifest.schema.json`), `NOTICE.md` and `SHA256SUMS`, identical across two runs on one commit.
-- The docs site built from `docs/` (`site/`), including the tables `src/docs.py` generates.
-- [Side effects outside the repository](docs/agents/side-effects.md): the Bambu Studio preset folder, the fetch cache, the golden files, publishing a release, deploying the docs site.
+- Generating, checking and releasing work on Linux and macOS, but CI runs only Linux. Installing is Linux only.
+- A change under a `riskyPaths` entry of [orchestration.json](docs/agents/orchestration.json) is at least elevated risk.
+- [Side effects](docs/agents/side-effects.md): read before you set `FILAMEND_BAMBU`, update the golden files, or change the build, fetch, release or Pages scripts and workflows.
 
 ## Pointers
 
-- `docs/agents/`: the coordinator policy (`orchestration.json`), the bot setup (`bots.md`) and footgun docs. The site build excludes this folder (`site/docusaurus.config.js`).
-- Issue tracker: GitHub Issues of filamend/filamend. The `cl:*` labels steer agent work; `gh label list` shows what each means.
-- Code and data layout: the Layout table in `README.md`. User docs: `docs/install.md`, `docs/profiles.md`, `docs/catalog.md`, `docs/experiments.md`.
-- Every new file needs a license entry in `REUSE.toml` (`uv run reuse lint`).
-- Commit subjects and pull request titles follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), as the history does.
+- [Principles](https://github.com/LandinHaus/handbook/blob/main/docs/principles.md) for code and new dependencies, and the [test policy](https://github.com/LandinHaus/handbook/blob/main/docs/testing.md).
