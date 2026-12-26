@@ -130,7 +130,7 @@ jobs:
   # 0020), after `publish` published it. A job of its own, so a failed rename reruns alone and holds back nothing else.
   finish:
     needs: [release-please, publish]
-    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    if: ${{ !cancelled() && needs.release-please.outputs.release_created == 'true' && needs.publish.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
