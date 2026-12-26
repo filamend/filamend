@@ -12,6 +12,8 @@ test('a spool and one result are still there after a reload', async ({ page }) =
   await page.getByRole('button', { name: 'Save the result' }).first().click()
   await expect(page.getByText(/^Saved\. Enter 225 °C/)).toBeFocused()
 
+  // what an early version of the page left behind must not stop it
+  await page.evaluate(() => localStorage.setItem('filamend-tuning-exported', '2026-12-26T09:00:00.000Z'))
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Red, first spool' })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: 'The best block was printed at 225 °C' })).toBeVisible()

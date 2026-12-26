@@ -79,10 +79,10 @@ export function counting(log: Log, spool: string, what: What, place: Place | nul
   return results(log, spool, what, place).findLast((e) => !taken.has(e.id))
 }
 
-/** A new line, always after the spool's other `lines`: a clock that was ahead once must not hide later results. */
+/** A new line, always after the spool's other `lines` (the oldest first): a clock that was ahead once must not hide later results. */
 export const line = (rest: Omit<Entry, 'id' | 'at' | 'takes'> & { takes?: string }, lines: Entry[]): Entry => ({
   id: crypto.randomUUID(),
-  at: new Date(Math.max(Date.now(), ...lines.map(({ at }) => Date.parse(at) + 1))).toISOString(),
+  at: new Date(Math.max(Date.now(), lines.length > 0 ? Date.parse(lines.at(-1)!.at) + 1 : 0)).toISOString(),
   ...rest,
   takes: rest.takes ?? null,
 })
@@ -119,7 +119,8 @@ function text(value: unknown, form = /^[^]{0,1000}$/): string {
 
 function time(value: unknown): string {
   const at = text(value, TIME)
-  if (Number.isNaN(Date.parse(at))) throw broken()
+  // the year 9999: the line after it would need a fifth digit
+  if (Number.isNaN(Date.parse(at)) || at.startsWith('9999')) throw broken()
   return at
 }
 

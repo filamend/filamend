@@ -5,5 +5,7 @@ export async function keep(script: string) {
   const files = [location.origin + location.pathname, ...loaded].filter((name) => name.startsWith(`${location.origin}/`))
   await navigator.serviceWorker.register(script)
   const { active } = await navigator.serviceWorker.ready
-  active?.postMessage([...new Set(files)])
+  // on the first visit after an update the old worker still answers. The first one took a bare list and would drop its copy
+  // of the check for it; an object makes it fail before it deletes anything
+  active?.postMessage({ files: [...new Set(files)] })
 }

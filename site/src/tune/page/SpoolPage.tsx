@@ -3,7 +3,7 @@ import { settings, shown } from '../../check/data/settings.ts'
 import checked from '../../check/page/check.module.css'
 import { before, HIGH_FLOW, hotend, layers, nozzles, plates, rangeOf, STANDARD, stockFor, stockOf, usualLayer } from '../data.ts'
 import { counting, type Entry, line, linesOf, type Log, type Place, type Spool, takeBack, takenBack, type Tuned, TUNED, type What } from '../log.ts'
-import { add } from '../store.ts'
+import { add, outdated } from '../store.ts'
 import { allowed, missing, OPTIONAL, ORDER, STUDIO, testOf, tidy } from '../tests.ts'
 import { today } from './AddSpool.tsx'
 import FootTest from './FootTest.tsx'
@@ -74,16 +74,16 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
   const save = async (entry: Entry, text: string) => {
     if (busy) return false
     setBusy(true)
-    let stored = true
+    let failure = ''
     try {
       await add({ entries: [entry] })
-    } catch {
-      stored = false
+    } catch (error) {
+      failure = outdated(error) ? 'Nothing was stored. Reload this window first.' : 'The browser could not save this. Nothing was stored. Is it out of space?'
     }
     await changed()
-    setSaid(stored ? { text } : { failed: true, text: 'The browser could not save this. Nothing was stored. Is it out of space?' })
+    setSaid(failure ? { failed: true, text: failure } : { text })
     setBusy(false)
-    return stored
+    return !failure
   }
   const result = (what: Tuned) => (found: Result) =>
     save(

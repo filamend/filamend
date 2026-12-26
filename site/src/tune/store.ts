@@ -71,5 +71,11 @@ export function watch(changed: () => void): () => void {
 
 const EXPORTED = 'filamend-tuning-exported'
 /** The ids of the lines that are in a file. Not the time of the export: a clock can be wrong. */
-export const exported = (): Set<string> => new Set(JSON.parse(localStorage.getItem(EXPORTED) ?? '[]') as string[])
+export function exported(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(EXPORTED) ?? '[]') as string[])
+  } catch {
+    return new Set() // unreadable: one reminder too many, but the page opens
+  }
+}
 export const markExported = (entries: Entry[]): void => localStorage.setItem(EXPORTED, JSON.stringify([...new Set([...exported(), ...entries.map(({ id }) => id)])]))

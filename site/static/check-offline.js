@@ -11,7 +11,7 @@ async function keep(files) {
   for (const request of await kept.keys()) if (!files.includes(request.url)) await kept.delete(request)
 }
 
-self.addEventListener('message', (event) => event.waitUntil(keep(event.data)))
+self.addEventListener('message', (event) => event.waitUntil(keep(event.data.files)))
 
 self.addEventListener('fetch', (event) => {
   const { request } = event
