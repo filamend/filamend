@@ -10,6 +10,10 @@ Filamend generates Bambu Studio user presets for the Bambu Lab H3C from a few ta
 
 v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; those printers are no longer maintained, and their release stays available as history. OrcaSlicer returns as a target once a stable release ships H3C profiles.
 
+## Check a sliced file
+
+[Drop a sliced file on this page](https://filamend.github.io/filamend/check) before you print it: it shows what is likely to go wrong and which setting fixes it, for the H3C. It runs in the browser and sends nothing.
+
 ## Download
 
 The zip is attached to each [release](https://github.com/filamend/filamend/releases/latest): [docs/install.md](docs/install.md). What the presets set, how they differ from Bambu's stock presets and how to print supports with a second filament: [docs/profiles.md](docs/profiles.md). Every preset: [docs/catalog.md](docs/catalog.md).
@@ -24,7 +28,7 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `src/generate.py` | Builds the presets into `out/bambu/` |
 | `src/resolve.py` | Resolves stock preset inheritance; shows the value of any stock setting |
 | `src/fetch.py`, `src/targets.py` | Fetch and read the pinned stock profiles |
-| `src/lint.py`, `src/install.py`, `src/release.py`, `src/docs.py` | lint (no G-code, post-processing or printer address in a preset), install guard, release files, generated docs |
+| `src/lint.py`, `src/install.py`, `src/release.py`, `src/docs.py`, `src/page_data.py` | lint (no G-code, post-processing or printer address in a preset), install guard, release files, generated docs, data of the sliced file check |
 | `scripts/build.sh` | Generate into `out/` and install into Bambu Studio |
 | `scripts/release.sh` | Build the release files into `dist/` |
 | `release-please-config.json`, `.release-please-manifest.json`, `.github/workflows/release.yml` | Releases: [Release](#release) |
@@ -32,6 +36,7 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `tests/` | pytest tests, `check.sh` (the generated output against the golden files in `tests/golden/`) |
 | `brand/` | The logo: the mark (the spliced f), the wordmark and the lockup (mark and wordmark side by side) in light, dark and one color, favicons, avatar and social preview |
 | `site/` | The docs site (Docusaurus, pnpm), built from `docs/` |
+| `site/src/check/` | The sliced file check: `read/` reads the file, `rules/` finds what is wrong, `data/` holds the stock values and makers' ranges (`src/page_data.py` writes them), `page/` shows the result |
 | `.devcontainer/` | The dev container: [Dev container](#dev-container) |
 | `scripts/logo/` | Builds `brand/`: `uv run scripts/logo/generate.py` (needs `rsvg-convert` from librsvg) |
 
@@ -77,7 +82,7 @@ uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlin
 
 zizmor runs its online audits only when `GH_TOKEN`, `GITHUB_TOKEN` or `ZIZMOR_GITHUB_TOKEN` is set ([operating modes](https://docs.zizmor.sh/usage/#operating-modes)). In CI, actionlint, zizmor, dependency review, the pull request title check and CodeQL run in the shared workflows of [LandinHaus/workflows](https://github.com/LandinHaus/workflows), pinned in `.github/workflows/ci.yml`.
 
-The docs site needs Node.js 26 and pnpm, which runs the version `packageManager` in `site/package.json` pins. In `site/`: `pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm build`.
+The docs site needs Node.js 26 and pnpm, which runs the version `packageManager` in `site/package.json` pins. In `site/`: `pnpm install --frozen-lockfile --ignore-scripts && pnpm test && pnpm typecheck && pnpm build && pnpm test:browser`. The last one opens the built site in Chromium. If Playwright's Chromium is missing, `pnpm exec playwright install --no-remove chromium` downloads it.
 
 `uv run python src/fetch.py` fetches the stock profiles pinned in `upstream.lock.toml` (only their JSON files, checked against the locked commit, tree and index version) into `~/.cache/filamend/upstream`. Before the rename to Filamend, the variables were `SLICER_PROFILES_BAMBU` and `SLICER_PROFILES_CACHE` and the cache was `~/.cache/slicer-profiles/upstream`: rename any you set, and delete the old cache folder. `tests/check.sh` fetches them, regenerates every preset and compares it with the readable golden files in `tests/golden/`; CI runs it, so no slicer has to be installed. After an intended change, run `tests/check.sh --update` and review `git diff tests/golden`.
 

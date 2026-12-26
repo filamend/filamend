@@ -34,6 +34,8 @@ path = [
     "site/pnpm-workspace.yaml",
     ".devcontainer/**",
     "site/docusaurus.config.js",
+    "site/playwright.config.ts",
+    "site/tsconfig.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 eikelandin"

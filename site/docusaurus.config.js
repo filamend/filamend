@@ -49,6 +49,7 @@ module.exports = async () => ({
       // empty alt: the title beside it names the site
       logo: { alt: "", src: "mark-light.svg", srcDark: "mark-dark.svg" },
       items: [
+        { to: "/check", label: "Check a sliced file", position: "left" },
         { to: "/docs/install", label: "Install", position: "left" },
         { to: "/docs/profiles", label: "What the presets do", position: "left" },
         { to: "/docs/catalog", label: "Catalog", position: "left" },

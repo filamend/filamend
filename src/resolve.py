@@ -27,6 +27,8 @@ type Preset = dict[str, Value]
 # Profile folders of the installed slicers, the last choice of source(): FILAMEND_<TARGET> and the
 # trees src/fetch.py pins come first.
 INSTALLED = {"bambu": "/opt/bambustudio-bin/resources/profiles"}
+# What a template says about itself, not a setting of the preset that includes it.
+TEMPLATE_META = {"type", "name", "from", "instantiation"}
 INDEX_LISTS = ("machine_model_list", "process_list", "filament_list", "machine_list")
 
 
@@ -154,8 +156,17 @@ def resolve(name: str, vendor: str, root: Path | str | None = None) -> Preset:
         name = parent
     out: Preset = {}
     for preset in reversed(chain):
+        # as PresetBundle::load_vendor_configs_from_json: the parent, then the included templates, then the preset
+        includes = preset.get("include", [])
+        for template in [includes] if isinstance(includes, str) else includes:
+            out.update({k: v for k, v in _find(template, vendor, base).items() if k not in TEMPLATE_META})
         out.update(preset)
     return out
+
+
+def names(vendor: str, root: Path | None = None) -> list[str]:
+    """Names of every preset the vendor index lists."""
+    return sorted(_vendor(root or source("bambu"), vendor).presets)
 
 
 def main(argv: list[str]) -> int:

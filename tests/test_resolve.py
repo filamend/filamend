@@ -43,6 +43,22 @@ def test_child_overrides_parent(tmp_path: Path) -> None:
     assert resolve.resolve("child", "V", root) == {"name": "child", "inherits": "base", "a": "9", "b": ["2", "2"]}
 
 
+def test_included_template_overrides_the_parent_and_not_the_preset(tmp_path: Path) -> None:
+    root = tree(
+        tmp_path,
+        {
+            "V": {
+                "base.json": {"name": "base", "a": "1", "b": "1", "c": "1"},
+                "template.json": {"name": "template", "instantiation": "false", "b": "2", "c": "2"},
+                "child.json": {"name": "child", "inherits": "base", "include": ["template"], "c": "3"},
+            }
+        },
+    )
+    found = resolve.resolve("child", "V", root)
+    assert (found["name"], found["a"], found["b"], found["c"]) == ("child", "1", "2", "3")
+    assert "instantiation" not in found
+
+
 def test_file_with_byte_order_mark_loads(tmp_path: Path) -> None:
     root = tree(tmp_path, {"V": {"bom.json": '﻿{"name": "bom", "a": "1"}'}})
     assert resolve.resolve("bom", "V", root)["a"] == "1"
