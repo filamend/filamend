@@ -2,9 +2,11 @@
 // network always goes first, so an old copy never hides a new one. src/offline.ts starts it and names the files to keep,
 // the page itself first: each page has its own copy.
 async function keep(files) {
-  await caches.delete(self.registration.scope) // the one copy that earlier versions had
   const kept = await caches.open(files[0])
   await kept.addAll(files)
+  // the first version had one copy, of the check, named by the scope: it goes only once the check has its new one
+  const first = self.registration.scope
+  if (await caches.match(files[0], { cacheName: first, ignoreVary: true })) await caches.delete(first)
   // the files of earlier versions
   for (const request of await kept.keys()) if (!files.includes(request.url)) await kept.delete(request)
 }

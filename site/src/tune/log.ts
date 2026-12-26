@@ -79,10 +79,10 @@ export function counting(log: Log, spool: string, what: What, place: Place | nul
   return results(log, spool, what, place).findLast((e) => !taken.has(e.id))
 }
 
-/** A new line. */
-export const line = (rest: Omit<Entry, 'id' | 'at' | 'takes'> & { takes?: string }): Entry => ({
+/** A new line, always after the spool's other `lines`: a clock that was ahead once must not hide later results. */
+export const line = (rest: Omit<Entry, 'id' | 'at' | 'takes'> & { takes?: string }, lines: Entry[]): Entry => ({
   id: crypto.randomUUID(),
-  at: new Date().toISOString(),
+  at: new Date(Math.max(Date.now(), ...lines.map(({ at }) => Date.parse(at) + 1))).toISOString(),
   ...rest,
   takes: rest.takes ?? null,
 })
@@ -91,7 +91,7 @@ export const line = (rest: Omit<Entry, 'id' | 'at' | 'takes'> & { takes?: string
 export function takeBack(log: Log, entry: Entry): Entry {
   const { spool, what, place, studio } = entry
   const now = counting(log, spool, what, place)
-  const back = line({ spool, what, place, studio, old: now?.new ?? null, new: null, reason: 'Taken back', photo: null, takes: entry.id })
+  const back = line({ spool, what, place, studio, old: now?.new ?? null, new: null, reason: 'Taken back', photo: null, takes: entry.id }, linesOf(log, spool))
   const after = counting({ ...log, entries: [...log.entries, back] }, spool, what, place)
   // nothing tested is left: the value from before the first test
   return { ...back, new: after ? after.new : results(log, spool, what, place)[0]!.old }
@@ -117,6 +117,12 @@ function text(value: unknown, form = /^[^]{0,1000}$/): string {
   return value
 }
 
+function time(value: unknown): string {
+  const at = text(value, TIME)
+  if (Number.isNaN(Date.parse(at))) throw broken()
+  return at
+}
+
 const orNull = <T>(value: unknown, read: (value: unknown) => T): T | null => (value === null || value === undefined ? null : read(value))
 
 const ID = /^[\w-]{1,64}$/
@@ -135,7 +141,7 @@ function spoolOf(value: unknown): Spool {
     preset: text(v.preset),
     color: text(v.color, /^#[0-9a-f]{6}$/i),
     name: text(v.name),
-    added: text(v.added, TIME),
+    added: time(v.added),
   }
 }
 
@@ -152,7 +158,7 @@ function entryOf(value: unknown): Entry {
   return {
     id: text(v.id, ID),
     spool: text(v.spool, ID),
-    at: text(v.at, TIME),
+    at: time(v.at),
     what,
     old: orNull(v.old, read),
     new: orNull(v.new, read),
@@ -172,7 +178,7 @@ export function read(file: string): Log {
   try {
     value = JSON.parse(file)
   } catch {
-    throw new LogError('This is not a Filamend tuning log.')
+    throw new LogError('This file is damaged or is not a Filamend tuning log. Nothing was imported.')
   }
   const v = record(value)
   if (v.filamend !== KIND || typeof v.version !== 'number') throw new LogError('This is not a Filamend tuning log.')

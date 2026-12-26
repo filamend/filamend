@@ -48,6 +48,8 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
   const [photo, setPhoto] = useState<string | null>(null)
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
+  // a new number empties the file field, which only the browser can fill
+  const [round, setRound] = useState(0)
   const found = outcome && 'value' in outcome ? outcome : undefined
 
   const choose = async (file: File | undefined) => {
@@ -67,7 +69,11 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
     setBusy(true)
     const done = await save({ value: found.value, reason: [note.trim(), found.sum].filter(Boolean).join('. '), photo })
     setBusy(false)
-    if (done) clear()
+    if (!done) return
+    setNote('')
+    setPhoto(null)
+    setRound(round + 1)
+    clear()
   }
   return (
     <>
@@ -90,7 +96,7 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
         </label>
         <label>
           Photo (if you like)
-          <input type="file" accept="image/*" onChange={(event) => void choose(event.target.files?.[0])} />
+          <input key={round} type="file" accept="image/*" onChange={(event) => void choose(event.target.files?.[0])} />
           <span className={checked.menu}>It is made smaller, and its location data is removed.</span>
         </label>
         {problem && (
@@ -126,10 +132,11 @@ const UNITS: Partial<Record<Test['what'], string>> = { nozzle_temperature: '°C'
 
 /** One test of Bambu Studio: how to start it, what to look for, what was read, and the value. */
 export default function TestForm({ test, save, first, again }: { test: Test; save: (found: Result) => Promise<boolean>; first: boolean; again: boolean }): ReactNode {
-  const start = Object.fromEntries([...test.used, ...test.read].map(({ id, value }) => [id, value ?? '']))
-  const [values, setValues] = useState<Values>(start)
+  // only what was typed: the defaults may change when another window saves a result
+  const [typed, setTyped] = useState<Values>({})
+  const values: Values = { ...Object.fromEntries([...test.used, ...test.read].map(({ id, value }) => [id, value ?? ''])), ...typed }
   const inputs = (fields: Field[]) =>
-    fields.map((field) => <Input key={field.id} field={field} value={values[field.id]!} change={(value) => setValues({ ...values, [field.id]: value })} />)
+    fields.map((field) => <Input key={field.id} field={field} value={values[field.id]!} change={(value) => setTyped({ ...typed, [field.id]: value })} />)
   return (
     <Card title={test.title} why={test.why} first={first} again={again}>
       <ol>
@@ -140,15 +147,17 @@ export default function TestForm({ test, save, first, again }: { test: Test; sav
       <p>
         <strong>What to look for:</strong> {test.look}
       </p>
-      <fieldset className={styles.form}>
-        <legend>The test was started with</legend>
-        {inputs(test.used)}
-      </fieldset>
+      {test.used.length > 0 && (
+        <fieldset className={styles.form}>
+          <legend>The test was started with</legend>
+          {inputs(test.used)}
+        </fieldset>
+      )}
       <fieldset className={styles.form}>
         <legend>What you read</legend>
         {inputs(test.read)}
       </fieldset>
-      <Finish outcome={test.work(values)} unit={UNITS[test.what] ?? ''} save={save} clear={() => setValues(start)} />
+      <Finish outcome={test.work(values)} unit={UNITS[test.what] ?? ''} save={save} clear={() => setTyped({})} />
       <Sources of={test.sources} />
     </Card>
   )

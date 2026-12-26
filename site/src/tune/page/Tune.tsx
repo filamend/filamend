@@ -3,7 +3,7 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import checked from '../../check/page/check.module.css'
 import { keep } from '../../offline.ts'
 import type { Log } from '../log.ts'
-import { add, load, watch } from '../store.ts'
+import { add, load, outdated, watch } from '../store.ts'
 import AddSpool from './AddSpool.tsx'
 import Safe from './Safe.tsx'
 import SpoolPage from './SpoolPage.tsx'
@@ -14,7 +14,7 @@ const chosen = () => location.hash.slice(1)
 /** The whole page: spools, their tests and the log. Everything stays in this browser. */
 export default function Tune(): ReactNode {
   const [log, setLog] = useState<Log>()
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'blocked' | 'outdated'>()
   const [adding, setAdding] = useState(false)
   // the spool is in the address, so that a reload and the back button work
   const [open, setOpen] = useState('')
@@ -25,9 +25,9 @@ export default function Tune(): ReactNode {
       load().then(
         (now) => {
           setLog(now)
-          setFailed(false)
+          setFailed(undefined)
         },
-        () => setFailed(true),
+        (error: unknown) => setFailed(outdated(error) ? 'outdated' : 'blocked'),
       ),
     [],
   )
@@ -46,9 +46,17 @@ export default function Tune(): ReactNode {
 
   const spool = log?.spools.find(({ id }) => id === open)
   const empty = log?.spools.length === 0
+  const problem = failed && (
+    <p role="alert">
+      {failed === 'outdated'
+        ? 'A newer version of this page is in use. Reload this window, or it cannot save anything.'
+        : 'This browser does not let the page store anything, so results would be lost. A private window can be the reason. Try a normal window or another browser.'}
+    </p>
+  )
   if (log && spool) {
     return (
       <main className={checked.page}>
+        {problem}
         <SpoolPage key={spool.id} spool={spool} log={log} changed={refresh} />
         <Safe log={log} changed={refresh} />
       </main>
@@ -58,11 +66,7 @@ export default function Tune(): ReactNode {
     <main className={checked.page}>
       <h1>Tune a filament</h1>
       <p className={styles.lead}>Find the values for a spool with a few small prints, and keep them. For the Bambu Lab H3C and Bambu Studio 2.9.2.</p>
-      {failed && (
-        <p role="alert">
-          This browser does not let the page store anything, so results would be lost. A private window can be the reason. Try a normal window or another browser.
-        </p>
-      )}
+      {problem}
       {log && (
         <>
           {empty ? (
@@ -71,8 +75,8 @@ export default function Tune(): ReactNode {
             <>
               <h2>Your spools</h2>
               <ul className={styles.spools}>
-                {log.spools
-                  .toSorted((a, b) => (a.added < b.added ? 1 : -1))
+                {[...log.spools]
+                  .sort((a, b) => (a.added < b.added ? 1 : -1))
                   .map(({ id, color, name, maker, product }) => {
                     const lines = log.entries.filter((entry) => entry.spool === id).length
                     return (
@@ -97,8 +101,6 @@ export default function Tune(): ReactNode {
               cancel={empty ? undefined : () => setAdding(false)}
               save={async (spool, entries) => {
                 await add({ spools: [spool], entries })
-                // asks the browser not to delete the log when it needs space; it may say no
-                void navigator.storage?.persist?.()
                 await refresh()
                 setAdding(false)
                 location.hash = spool.id

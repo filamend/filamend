@@ -35,7 +35,7 @@ export default function AddSpool({ save, cancel }: { save: (spool: Spool, entrie
     }
     const dried = text('dried')
     try {
-      await save(spool, dried ? [line({ spool: spool.id, what: 'dried', old: null, new: dried, reason: 'Entered with the spool', place: null, studio: STUDIO, photo: null })] : [])
+      await save(spool, dried ? [line({ spool: spool.id, what: 'dried', old: null, new: dried, reason: 'Entered with the spool', place: null, studio: STUDIO, photo: null }, [])] : [])
     } catch {
       setFailed(true)
     }

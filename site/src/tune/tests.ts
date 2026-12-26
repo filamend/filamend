@@ -59,8 +59,24 @@ export function missing(log: Log, spool: Spool, place: Place): { what: Tuned; ag
   })
 }
 
-/** One of the tests that Bambu Studio has. `now` is the value that counts for a setting: tested, else stock. */
-export function testOf(what: Exclude<Tuned, 'elefant_foot_compensation'>, preset: string, place: Place, now: (what: Tuned) => string | undefined): Test {
+/**
+ * Start, end and step of the flow test for a stock limit, in mm³/s: from half of it to two and a half times, about 30 mm
+ * high. Good spools go far above Bambu's Generic value: it allows 21 to 22 for filaments whose H3C preset says 12. The
+ * window takes any number, but no result above 60. Filamend's choice, not proven by prints.
+ */
+export function flowTest(limit: number): { start: string; end: string; step: string } {
+  const [start, end] = [limit / 2, Math.min(60, limit * 2.5)]
+  const step = (end - start) / 30
+  return { start: tidy(start, 2), end: tidy(end, 2), step: tidy(step, step < 0.1 ? 2 : 1) }
+}
+
+/** One of the tests that Bambu Studio has. `now` is the value that counts for a setting: tested, else the one before. */
+export function testOf(
+  what: Exclude<Tuned, 'elefant_foot_compensation'>,
+  { maker, product, preset }: Pick<Spool, 'maker' | 'product' | 'preset'>,
+  place: Place,
+  now: (what: Tuned) => string | undefined,
+): Test {
   const usual = stockFor(what, preset, place)
   const prepare = [
     'Open the menu Calibration. It is only there when Developer Mode is ticked in Preferences.',
@@ -79,52 +95,60 @@ export function testOf(what: Exclude<Tuned, 'elefant_foot_compensation'>, preset
       title: 'Temperature',
       why: 'First, because flow, strings and strength all depend on it.',
       how: [...prepare, `Calibration > Temperature. Filament type Custom, Start temp ${start}, End temp ${end}. That is the range of ${range?.of ?? 'the maker'}.`, 'Slice and print the tower.', leave],
-      look: 'Find the cleanest block: few strings, sharp edges. Then try to break it there, the layers must hold. Count the blocks from the plate up.',
-      used: [{ id: 'start', label: 'Start temp', unit: '°C', value: String(start) }],
-      read: [{ id: 'block', label: 'Best block, counted from the plate' }],
+      look: 'Find the cleanest block: few strings, sharp edges. Then try to break it there, the layers must hold. The number on the block is its temperature.',
+      used: [],
+      read: [{ id: 'block', label: 'Number on the best block', unit: '°C' }],
       work: (values) => {
         if (!range) return { problem: 'No range is known for this filament, so the page gives no temperature.' }
-        const [from] = numbers(values, ['start']) ?? []
-        if (from === undefined) return undefined
-        if (from > range.high) return { problem: `${tidy(from)} °C is above the highest temperature of ${range.of}, ${range.high} °C.` }
         const [block] = numbers(values, ['block']) ?? []
         if (block === undefined) return undefined
-        if (!Number.isInteger(block) || block < 1) return { problem: 'Count whole blocks, the one on the plate is 1.' }
-        const value = from - (block - 1) * 5
-        if (value < range.low) return { problem: `Block ${block} was printed at ${tidy(value)} °C, below the lowest temperature of ${range.of}, ${range.low} °C.` }
-        return { value: tidy(value), sum: `${tidy(from)} − ${block - 1} × 5 = ${tidy(value)} °C` }
+        if (block > range.high) return { problem: `${tidy(block)} °C is above the highest temperature of ${range.of}, ${range.high} °C.` }
+        if (block < range.low) return { problem: `${tidy(block)} °C is below the lowest temperature of ${range.of}, ${range.low} °C.` }
+        if (block % 5 !== 0) return { problem: 'The numbers on the blocks go in steps of 5.' }
+        return { value: tidy(block), sum: `The best block was printed at ${tidy(block)} °C` }
       },
-      sources: [guide, { text: 'Bambu Studio source: 5 °C less every 10 mm', url: source('libslic3r/GCode.cpp', 5135, 5138) }],
+      sources: [
+        guide,
+        { text: 'Bambu Studio source: 5 °C less every 10 mm', url: source('libslic3r/GCode.cpp', 5135, 5138) },
+        { text: 'the model with the numbers', url: 'https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/resources/calib/temperature_tower/temperature_tower.stl' },
+      ],
     }
   }
 
   if (what === 'filament_max_volumetric_speed') {
-    const above = Number(usual ?? 0)
+    // every stock preset has a limit; 8 gives about the numbers the window opens with
+    const stockLimit = Number(usual ?? 8)
+    const { start: from, end: to, step: by } = flowTest(stockLimit)
     return {
       what,
       title: 'Flow limit',
       why: 'How much plastic the hotend can melt per second. Too high makes weak, rough walls. Too low only costs time.',
       how: [
         ...prepare,
-        `Calibration > More... > Max flowrate. Start volumetric speed 5, End volumetric speed ${above < 20 ? 20 : `above ${above}`}, step 0.5.`,
+        `Calibration > More... > Max flowrate. Start volumetric speed ${from}, End volumetric speed ${to}, step ${by}.`,
         'Slice and print the wall.',
         leave,
       ],
-      look: 'Go up the wall to where it first turns rough, thin or dull. Measure the height from the plate to there. If it is good to the top, print again with a higher end value.',
+      look: 'Go up the wall to where it first turns rough, thin or dull. Measure the height from the plate to there. Rough from the plate on? Then type 0. If it is good to the top, print again with a higher end value.',
       used: [
-        { id: 'start', label: 'Start volumetric speed', unit: 'mm³/s', value: '5' },
-        { id: 'step', label: 'Step', unit: 'mm³/s', value: '0.5' },
+        { id: 'start', label: 'Start volumetric speed', unit: 'mm³/s', value: from },
+        { id: 'step', label: 'Step', unit: 'mm³/s', value: by },
       ],
       read: [{ id: 'height', label: 'Height where it gets worse', unit: 'mm' }],
       work: (values) => {
         const all = numbers(values, ['start', 'step', 'height'])
         if (!all) return undefined
         const [start, step, height] = all as [number, number, number]
-        if (start <= 0 || step <= 0 || height <= 0) return { problem: 'All three numbers must be above 0.' }
+        if (start <= 0 || step <= 0 || height < 0) return { problem: 'Start and step must be above 0, the height not below 0.' }
+        // bad within the first step: nothing good was seen, so there is no value to give
+        if (height < 1) return { problem: `Rough from the plate on: ${tidy(start)} mm³/s is already too much. Print again and start lower, for example at ${tidy(start / 2)}.` }
         const worst = start + height * step
         if (worst > 60) return { problem: `That would be ${tidy(worst)} mm³/s. Bambu Studio takes at most 60 as a result: check height and step.` }
         const value = tidy(down(worst * 0.9, 0.1), 1)
-        return { value, sum: `${tidy(start)} + ${tidy(height)} × ${tidy(step)} = ${tidy(worst)} mm³/s, less 10 % = ${value} mm³/s`, note: 'Bambu advises to stay 5 to 10 % below the point where it fails.' }
+        return { value, sum: `${tidy(start)} + ${tidy(height)} × ${tidy(step)} = ${tidy(worst)} mm³/s, less 10 % = ${value} mm³/s`, note: [
+          'Bambu advises to stay 5 to 10 % below the point where it fails.',
+          Number(value) > stockLimit && `This is above Bambu's ${stockLimit} mm³/s, and no range is known for it. The test is one single wall: go up in small steps, and test a real part for strength.`,
+        ].filter(Boolean).join(' ') }
       },
       sources: [guide, { text: 'Bambu Studio source: the flow grows by one step per mm', url: source('libslic3r/GCode.cpp', 5139, 5142) }],
     }
@@ -140,7 +164,7 @@ export function testOf(what: Exclude<Tuned, 'elefant_foot_compensation'>, preset
         'Open the tab Calibration, Flow Rate, and choose Manual Calibration, then Complete Calibration.',
         `Choose the ${place.nozzle} mm nozzle, ${hotend(place.variant)}, your plate and the preset you print this spool with.`,
         'Print the first plate and choose its best tile. Bambu Studio then prints a second, finer one.',
-        'At the end it offers to save the result to a filament preset. Say yes, under a new name.',
+        `At the end it offers to save the result to a filament preset. Say yes, and call it "${maker} ${product} @tuned": by the part before the @ the sliced file check finds this spool.`,
       ],
       look: 'Put a lamp low beside the plate and feel with a fingertip. The best tile is smooth, without gaps and without ridges.',
       used: [{ id: 'ratio', label: 'Flow ratio before the test', value: now(what) ?? '' }],
@@ -166,11 +190,12 @@ export function testOf(what: Exclude<Tuned, 'elefant_foot_compensation'>, preset
   }
 
   const most = Math.max(2, Number(usual ?? 0))
+  const more = most > 2 ? ` Bambu's guide on strings says not more than 2 mm, but its own value for this nozzle is ${most} mm, so the test goes that far.` : ''
   return {
     what,
     title: 'Retraction',
     why: 'Only if it still strings with a dry spool and the right temperature.',
-    how: [...prepare, `Calibration > Retraction test. Start retraction length 0, End retraction length ${most}, step 0.1.`, 'Slice and print the two towers.', leave],
+    how: [...prepare, `Calibration > Retraction test. Start retraction length 0, End retraction length ${most}, step 0.1.${more}`, 'Slice and print the two towers.', leave],
     look: 'Go up to the first height without strings and measure it from the plate. The shortest length that prints clean is the best one.',
     used: [
       { id: 'start', label: 'Start retraction length', unit: 'mm', value: '0' },

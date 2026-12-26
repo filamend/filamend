@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { settings, shown } from '../../check/data/settings.ts'
 import checked from '../../check/page/check.module.css'
-import { HIGH_FLOW, hotend, layers, nozzles, plates, rangeOf, STANDARD, stockFor, stockOf, usualLayer } from '../data.ts'
+import { before, HIGH_FLOW, hotend, layers, nozzles, plates, rangeOf, STANDARD, stockFor, stockOf, usualLayer } from '../data.ts'
 import { counting, type Entry, line, linesOf, type Log, type Place, type Spool, takeBack, takenBack, type Tuned, TUNED, type What } from '../log.ts'
 import { add } from '../store.ts'
 import { allowed, missing, OPTIONAL, ORDER, STUDIO, testOf, tidy } from '../tests.ts'
@@ -45,6 +45,8 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
     () => lines.findLast((entry) => entry.place)?.place ?? { variant: STANDARD, nozzle: '0.4', plate: 'Textured PEI Plate', layer: usualLayer('0.4') },
   )
   const [said, setSaid] = useState<{ text: string; failed?: boolean }>()
+  // a second click before the page has changed must not write a second line
+  const [busy, setBusy] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const answer = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
@@ -58,7 +60,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
 
   const stock = (what: Tuned) => stockFor(what, spool.preset, place)
   const tested = (what: Tuned) => counting(log, spool.id, what, place)
-  const now = (what: Tuned) => tested(what)?.new ?? stock(what)
+  const now = (what: Tuned) => tested(what)?.new ?? before(what, spool.preset, place)
   const known = stockOf(spool.preset, place.nozzle)
   const range = rangeOf(spool.preset, place.nozzle)
   const good = counting(log, spool.id, 'good', place)
@@ -70,19 +72,22 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
 
   /** Adds a line; false when the browser refused, so that a form keeps what was typed. */
   const save = async (entry: Entry, text: string) => {
+    if (busy) return false
+    setBusy(true)
+    let stored = true
     try {
       await add({ entries: [entry] })
     } catch {
-      setSaid({ failed: true, text: 'The browser could not save this. Nothing was stored. Is it out of space?' })
-      return false
+      stored = false
     }
     await changed()
-    setSaid({ text })
-    return true
+    setSaid(stored ? { text } : { failed: true, text: 'The browser could not save this. Nothing was stored. Is it out of space?' })
+    setBusy(false)
+    return stored
   }
   const result = (what: Tuned) => (found: Result) =>
     save(
-      line({ spool: spool.id, what, old: now(what) ?? null, new: found.value, reason: found.reason, place, studio: STUDIO, photo: found.photo }),
+      line({ spool: spool.id, what, old: now(what) ?? null, new: found.value, reason: found.reason, place, studio: STUDIO, photo: found.photo }, lines),
       `Saved. Enter ${shown(what, found.value)} in Bambu Studio: ${settings[what]!.menu}.` +
         (what === 'nozzle_temperature' && !/TPU/.test(spool.preset) ? ' For the next print, set Flow Dynamics to On.' : ''),
     )
@@ -95,7 +100,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
     const props = { place, save: result(what), first: what === main[0]?.what, again }
     if (what === 'elefant_foot_compensation') return <FootTest key={what} {...props} preset={spool.preset} />
     // a new form when the test itself changes: other numbers to type in Bambu Studio
-    return <TestForm key={`${what} ${place.nozzle} ${place.variant} ${now(what)}`} {...props} test={testOf(what, spool.preset, place, now)} />
+    return <TestForm key={`${what} ${place.nozzle} ${place.variant}`} {...props} test={testOf(what, spool, place, now)} />
   }
   return (
     <>
@@ -130,7 +135,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
           <h3 className={styles.flat}>The print is good. Stop here.</h3>
           <p>You decided that on {day(good.at)}. More tests would only cost filament.</p>
           <div className={styles.row}>
-            <button type="button" onClick={() => void back(good)}>
+            <button type="button" disabled={busy} onClick={() => void back(good)}>
               Go on testing
             </button>
           </div>
@@ -153,13 +158,16 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
                   onSubmit={(event) => {
                     event.preventDefault()
                     const date = String(new FormData(event.currentTarget).get('dried'))
-                    void save(line({ spool: spool.id, what: 'dried', old: dried?.new ?? null, new: date, reason: 'Dried', place: null, studio: STUDIO, photo: null }), `Saved. Dried on ${day(date)}.`)
+                    if (date === dried?.new) return setSaid({ text: `Dried on ${day(date)}: that is already in the log.` })
+                    void save(line({ spool: spool.id, what: 'dried', old: dried?.new ?? null, new: date, reason: 'Dried', place: null, studio: STUDIO, photo: null }, lines), `Saved. Dried on ${day(date)}.`)
                   }}
                 >
                   <label>
                     Dried on <input name="dried" type="date" required max={today()} defaultValue={today()} />
                   </label>
-                  <button type="submit">Save the date</button>
+                  <button type="submit" disabled={busy}>
+                    Save the date
+                  </button>
                 </form>
               </li>
               <li>Wash the plate with warm water and dish soap, and do not touch it afterwards.</li>
@@ -169,8 +177,9 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
             </ul>
             <button
               type="button"
+              disabled={busy}
               onClick={() =>
-                void save(line({ spool: spool.id, what: 'good', old: null, new: 'yes', reason: 'The print is good', place, studio: STUDIO, photo: null }), 'Saved. The print is good, stop here.')
+                void save(line({ spool: spool.id, what: 'good', old: null, new: 'yes', reason: 'The print is good', place, studio: STUDIO, photo: null }, lines), 'Saved. The print is good, stop here.')
               }
             >
               The print is good, stop here
@@ -252,7 +261,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
         <p>Nothing yet. Every result becomes a line here. Lines are never deleted.</p>
       ) : (
         <ol className={styles.log}>
-          {lines.toReversed().map((entry) => (
+          {[...lines].reverse().map((entry) => (
             <li key={entry.id} className={taken.has(entry.id) ? styles.taken : undefined}>
               <p className={styles.change}>
                 <strong>{title(entry.what)}</strong>{' '}
@@ -275,7 +284,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
                 </details>
               )}
               {!entry.takes && !taken.has(entry.id) && (
-                <button type="button" onClick={() => void back(entry)} aria-label={`Take back: ${title(entry.what)}, ${value(entry.what, entry.new)}`}>
+                <button type="button" disabled={busy} onClick={() => void back(entry)} aria-label={`Take back: ${title(entry.what)}, ${value(entry.what, entry.new)}`}>
                   Take back
                 </button>
               )}

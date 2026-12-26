@@ -18,7 +18,15 @@ function open(): Promise<IDBDatabase> {
       request.result.createObjectStore('spools', { keyPath: 'id' })
       request.result.createObjectStore('entries', { keyPath: 'id' })
     }
-    request.onsuccess = () => resolve(request.result)
+    request.onsuccess = () => {
+      const database = request.result
+      // a later version of this page may change the store: this window must not block it, and can only be reloaded then
+      database.onversionchange = () => {
+        database.close()
+        opened = undefined
+      }
+      resolve(database)
+    }
     request.onerror = () => reject(request.error)
   }).catch((error) => {
     opened = undefined // the next try asks the browser again
@@ -33,6 +41,12 @@ export async function load(): Promise<Log> {
   return { spools, entries }
 }
 
+/** Whether a later version of this page changed the store, so that this one cannot open it any more. */
+export const outdated = (error: unknown): boolean => error instanceof DOMException && error.name === 'VersionError'
+
+/** Asks the browser once per visit not to delete the log when it needs space; it may say no. */
+let asked: Promise<boolean> | undefined
+
 /** Adds spools and lines, all or none, and tells the other windows. */
 export async function add({ spools = [], entries = [] }: Partial<Log>): Promise<void> {
   const change = (await open()).transaction(['spools', 'entries'], 'readwrite')
@@ -42,6 +56,7 @@ export async function add({ spools = [], entries = [] }: Partial<Log>): Promise<
     change.oncomplete = () => resolve()
     change.onabort = () => reject(change.error)
   })
+  asked ??= navigator.storage?.persist?.().catch(() => false)
   const channel = new BroadcastChannel(NAME)
   channel.postMessage('changed')
   channel.close()
@@ -55,6 +70,6 @@ export function watch(changed: () => void): () => void {
 }
 
 const EXPORTED = 'filamend-tuning-exported'
-/** When the log was last exported here, as ISO time; empty: never. */
-export const exported = (): string => localStorage.getItem(EXPORTED) ?? ''
-export const markExported = (at: string): void => localStorage.setItem(EXPORTED, at)
+/** The ids of the lines that are in a file. Not the time of the export: a clock can be wrong. */
+export const exported = (): Set<string> => new Set(JSON.parse(localStorage.getItem(EXPORTED) ?? '[]') as string[])
+export const markExported = (entries: Entry[]): void => localStorage.setItem(EXPORTED, JSON.stringify([...new Set([...exported(), ...entries.map(({ id }) => id)])]))

@@ -61,7 +61,7 @@ export const settings: Record<string, Setting> = {
   },
   filament_retraction_length: {
     name: 'Retraction length',
-    menu: 'Filament > Setting Overrides > Retraction > Length',
+    menu: 'Filament > Setting Overrides > Retraction > Length (tick the box before it)',
     unit: 'mm',
     options: { nil: "the printer's" },
   },

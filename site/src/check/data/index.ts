@@ -11,6 +11,8 @@ export interface Maker {
   material: string
   nozzle: [number, number]
   bed: [number, number]
+  /** What the preset of this repository prints with after the first layer. */
+  temperature: string
   /** Bed temperatures the preset of this repository sets on purpose, by setting. */
   plates: Record<string, number>
   /** Nozzle size -> the stock preset it is based on. */

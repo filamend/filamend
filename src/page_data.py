@@ -90,6 +90,7 @@ def maker(name: str, filament: Filament) -> dict[str, object]:
         "material": filament["material"],
         "nozzle": [s["nozzle_temperature_range_low"], s["nozzle_temperature_range_high"]],
         "bed": [int(bed[1]), int(bed[2])],
+        "temperature": str(s["nozzle_temperature"]),
         "plates": {k: v for k, v in s.items() if "plate_temp" in k},
         "parents": {nozzle: parent for parent, nozzles in groups.items() for nozzle in nozzles},
         "source": _URL.sub("", said).replace(" ()", ""),

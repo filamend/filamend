@@ -73,7 +73,7 @@ export default function FootTest({
         </li>
         <li>
           Under Process, switch to <em>Objects</em> and click each cube. Quality must show Elephant foot compensation {COMPENSATIONS.join(', ')} mm, for the cubes with 1 to 5
-          grooves. If a value is missing, type it in there. Brim type is No-brim for all.
+          grooves. If the setting itself is missing, turn on <em>Advance</em> beside Process. If a value is missing, type it in there. Brim type is No-brim for all.
         </li>
         <li>Print. Let the bed cool down before you take the cubes off.</li>
       </ol>
@@ -98,7 +98,10 @@ export default function FootTest({
         outcome={pick(rows)}
         unit="mm"
         save={(found) => save(high ? { ...found, reason: `${found.reason}. The bulge is higher than the first layer` } : found)}
-        clear={() => setRows(EMPTY)}
+        clear={() => {
+          setRows(EMPTY)
+          setHigh(false)
+        }}
       />
       {high && <Higher preset={preset} place={place} />}
       <Sources

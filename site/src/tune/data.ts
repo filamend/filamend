@@ -43,6 +43,10 @@ export function stockFor(what: Tuned, preset: string, place: Place): string | un
   return value === 'nil' ? stock.retraction[printer(place.nozzle)] : value
 }
 
+/** The value people print with before any test: this repository's preset sets its own temperature, the rest is stock. */
+export const before = (what: Tuned, preset: string, place: Place): string | undefined =>
+  (what === 'nozzle_temperature' ? stock.makers[preset]?.temperature : undefined) ?? stockFor(what, preset, place)
+
 /** The bed temperature after the first layer; "0" where Bambu does not allow the plate. */
 export const bedFor = (preset: string, place: Place): string | undefined => {
   const key = stock.plateKeys[place.plate] ?? ''

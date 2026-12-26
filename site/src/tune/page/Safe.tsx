@@ -23,20 +23,20 @@ export function save(file: Blob, name: string) {
 export default function Safe({ log, changed }: { log: Log; changed: () => Promise<void> }): ReactNode {
   const input = useRef<HTMLInputElement>(null)
   const [said, setSaid] = useState<{ text: string; failed?: boolean }>()
-  const last = exported()
-  const open = log.entries.filter((entry) => entry.at > last).length
+  const filed = exported()
+  const open = log.entries.filter(({ id }) => !filed.has(id)).length
 
   const exportAll = () => {
     const at = new Date().toISOString()
     save(new Blob([write(log)], { type: 'application/json' }), `filamend-tuning-${at.slice(0, 10)}.json`)
-    // the newest line that is in the file: one that another window adds now must still count as open
-    markExported(log.entries.reduce((most, entry) => (entry.at > most ? entry.at : most), last))
+    markExported(log.entries)
     setSaid({ text: 'Exported. Keep the file somewhere safe.' })
   }
   const importFile = async (file: File) => {
     try {
       const { add: fresh, same, differ } = merge(log, read(await file.text()))
       await add(fresh)
+      markExported(fresh.entries)
       await changed()
       setSaid({
         text:
@@ -53,7 +53,7 @@ export default function Safe({ log, changed }: { log: Log; changed: () => Promis
       <h2 id="safe">{open >= REMIND ? `${open} lines are only in this browser` : 'Keep your log safe'}</h2>
       <p>
         The log stays in this browser and is sent nowhere. <strong>Clearing the browser's data deletes it,</strong> and some browsers do that by themselves when a
-        page is not opened for a while. Export it to a file now and then. An import adds what is missing and deletes nothing.
+        page is not opened for a while. A private window forgets it when you close it. Export it to a file now and then. An import adds what is missing and deletes nothing.
       </p>
       <div className={styles.row}>
         <button type="button" onClick={exportAll} disabled={log.spools.length === 0}>

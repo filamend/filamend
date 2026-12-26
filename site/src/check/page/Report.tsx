@@ -76,8 +76,13 @@ function Tested({ sliced }: { sliced: Sliced }) {
   return (
     <>
       <h2>Your tuning log</h2>
-      {matches.map(({ filament, spool, different }) => (
+      {matches.map(({ filament, spool, different }, i) => (
         <div key={`${filament} ${spool.id}`} className={styles.note}>
+          {matches[i - 1]?.filament !== filament && matches[i + 1]?.filament === filament && (
+            <p>
+              <strong>Filament {filament}: which of these spools is it?</strong> The file names only the product, {spool.maker} {spool.product}.
+            </p>
+          )}
           <h3>
             {filament}. <Away to={`${tune}#${spool.id}`}>{spool.name}</Away>
           </h3>

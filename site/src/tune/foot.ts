@@ -6,26 +6,40 @@ import { tidy } from './tests.ts'
 export const COMPENSATIONS = ['0', '0.1', '0.15', '0.2', '0.3']
 /** What Filamend aims at, in mm. A starting value, not proven by prints. */
 const GOOD = 0.05
+/** Two readings of the same width differ by this much with a good caliper. An estimate, not measured. */
+const NOISE = 0.02
 
 export interface Widths {
   bottom: string
   middle: string
 }
 
-/** The compensation with the smallest foot that does not make the bottom too narrow. */
+/**
+ * The smallest compensation that leaves no foot worth caring about, else the one with the smallest foot. Not simply the
+ * smallest foot: the jaws of a caliper are higher than one layer, so with too much compensation they probably rest on the wall
+ * above and every such cube reads about 0.
+ */
 export function pick(rows: Widths[]): Outcome {
   const cubes = rows.flatMap(({ bottom, middle }, i) =>
     bottom.trim() && middle.trim() ? [{ compensation: COMPENSATIONS[i]!, foot: Number(tidy(Number(bottom) - Number(middle))), sizes: [Number(bottom), Number(middle)] }] : [],
   )
   if (cubes.length < COMPENSATIONS.length) return undefined
   if (cubes.some(({ sizes }) => sizes.some((size) => !(size > 18 && size < 22)))) return { problem: 'The cubes are 20 mm wide. One of the numbers is far from that.' }
-  // a tie goes to the smaller compensation: it shrinks the part less
-  const [best] = cubes.filter(({ foot }) => foot >= 0).sort((a, b) => a.foot - b.foot || Number(a.compensation) - Number(b.compensation))
-  if (!best) return { problem: 'Every cube is narrower at the bottom, also the one without compensation. Measure again, away from the corners.' }
+  if (cubes[0]!.foot < -NOISE) return { problem: 'The cube without compensation is narrower at the bottom. Measure again, away from the corners.' }
+  // under size by more than the noise is no choice; the cube without compensation always is one
+  const fit = cubes.filter(({ foot }) => foot >= -NOISE)
+  const [smallest] = [...fit].sort((a, b) => a.foot - b.foot)
+  const best = fit.find(({ foot }) => foot <= GOOD) ?? smallest!
+  const why =
+    best.foot > GOOD
+      ? `${tidy(best.foot)} mm of foot are left. Filamend aims at ${GOOD} mm or less.`
+      : best.compensation === '0'
+        ? `Without compensation the foot is not more than ${GOOD} mm, so none is needed.`
+        : `This is the smallest compensation with a foot of not more than ${GOOD} mm. More would only make the bottom narrower, and a caliper may not show that: its jaws can rest on the wall above.`
   return {
     value: best.compensation,
     sum: `Foot with ${cubes.map(({ compensation, foot }) => `${compensation}: ${tidy(foot).replace('-', '−')}`).join(', ')} mm`,
-    note: best.foot > GOOD ? `${tidy(best.foot)} mm of foot are left. Filamend aims at ${GOOD} mm or less.` : undefined,
+    note: why,
   }
 }
 
