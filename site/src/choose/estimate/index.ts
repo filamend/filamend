@@ -11,8 +11,8 @@ export interface Estimate {
 }
 
 /**
- * Fitted to 56 slices of 14 parts with Generic PLA in Bambu Studio 2.9.2, not to prints. On 10 other parts the times were
- * 8 % off on average and 20 % at worst, the weights 6 % and 12 %. The page says so: change both together.
+ * Fitted to 56 slices of 14 parts with Generic PLA in Bambu Studio 2.9.2, not to prints. On 41 other parts the times were
+ * 9 % off on average and 40 % at worst, the weights 5 % and 12 %. The page says so: change both together.
  */
 export const FIT = {
   /** Mean speed of gyroid in mm/s: `gyroid[0] - gyroid[1] * density`. Its short arcs never reach the set speed. */
