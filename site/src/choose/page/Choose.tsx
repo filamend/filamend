@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import styles from '../../check/page/check.module.css'
 import { Away } from '../../check/page/Report.tsx'
-import { data, levelNames, type Material, materialNames } from '../data/index.ts'
+import { data, levelNames, type Material, materialNames, value } from '../data/index.ts'
 import type { Estimate } from '../estimate/index.ts'
 import type { Model } from '../index.ts'
 import { choose, type Note, type Purpose } from '../rules/index.ts'
@@ -108,14 +108,14 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
           </thead>
           <tbody>
             {levelNames.map((name) => {
-              const { layer_height, wall_loops, sparse_infill_density } = data.levels[name].values
+              const { layer_height, wall_loops } = data.levels[name].values
               return (
                 <tr key={name} className={name === level ? styles.chosen : undefined}>
                   <th scope="row">
                     {name}
                     {name === level && ' (suggested)'}
                     <span className={styles.menu}>
-                      {layer_height} mm layers, {wall_loops} walls, {sparse_infill_density!.replace('%', ' %')} infill
+                      {layer_height} mm layers, {wall_loops} walls, {value(data.levels[name], 'sparse_infill_density')} % infill
                     </span>
                   </th>
                   {estimates && (

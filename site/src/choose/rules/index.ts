@@ -128,7 +128,7 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
   const now = part.stands[0]!
   if (easy(now)) return []
   const next = better(part)
-  const warning = { text: 'Bambu Studio warns after slicing when something starts in the air or a ledge is longer than 6 mm (PrintObject.cpp)', url: studioSource('PrintObject.cpp', 6789) }
+  const limits = { text: 'Limits of Bambu Studio: 6 mm for a ledge (PrintObject.cpp), 30° for slopes ("Threshold angle")', url: studioSource('PrintObject.cpp', 6789) }
   if (next) {
     const [trouble, gain] = !placed(now.size)
       ? ['it is too long or too tall for the printer', 'it fits']
@@ -143,7 +143,7 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
         title: DOWN[next.side],
         text: `As it lies now, ${trouble}. Turned, ${gain}.${purpose === 'load' ? ' Check that the pull then runs along the layers, not across them.' : ''}`,
         fix: { name: 'Rotate, or Lay on face', menu: 'Prepare, the tools above the plate. Left and right as you see the part from the front' },
-        source: hangs(now) ? warning : { text: 'Measured on this part', url: null },
+        source: hangs(now) ? limits : { text: 'Measured on this part', url: null },
         ...(!hangs(now) && { unproven: OWN }),
       },
     ]
@@ -167,7 +167,7 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
       title: 'It needs supports',
       text: `${ledge(now).replace(/^./, (c) => c.toUpperCase())}. No side of the part prints well without them.`,
       fix: { name: `${settings.enable_support!.name}: on`, menu: settings.enable_support!.menu },
-      source: warning,
+      source: limits,
     },
   ]
 }
