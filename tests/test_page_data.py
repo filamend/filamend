@@ -1,4 +1,6 @@
-"""The data of the sliced file check (site/src/check/data/stock.json) matches the tables and the stock profiles."""
+"""The data of the site's tools (stock.json, levels.json) matches the tables and the stock profiles."""
+
+from pathlib import Path
 
 import pytest
 
@@ -8,5 +10,6 @@ from targets import load
 
 
 @pytest.mark.skipif(not (tree_dir(load()["bambu"]) / PROFILES).is_dir(), reason="needs src/fetch.py run first")
-def test_committed_data_is_current() -> None:
-    assert page_data.OUT.read_text(encoding="utf-8") == page_data.render(), "run src/page_data.py"
+@pytest.mark.parametrize("path", page_data.FILES, ids=str)
+def test_committed_data_is_current(path: Path) -> None:
+    assert path.read_text(encoding="utf-8") == page_data.FILES[path](), "run src/page_data.py"

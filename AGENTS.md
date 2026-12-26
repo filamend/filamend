@@ -6,7 +6,7 @@
 - Changed-files check, before every push. Commit first: its last step builds from `git archive HEAD`, not the working tree. Without its first step the E2 tests skip.
   `uv run python src/fetch.py && uv run ruff check && uv run ruff format --check && uv run basedpyright && uv run pytest && uv run shellcheck scripts/*.sh tests/*.sh .devcontainer/*.sh && uv run actionlint && uv run zizmor --format=github .github && uv run typos && uv run reuse lint && tests/check.sh && scripts/release.sh v0.0.0`
 - When `site/` or `docs/` changed, also run `pnpm test && pnpm typecheck && pnpm build && pnpm test:browser` in `site/`.
-- After a data change, `uv run python src/docs.py` rewrites the docs tables. After a data or `upstream.lock.toml` change, `uv run python src/page_data.py` (after `src/fetch.py`) rewrites the data of the sliced file check and the tuning log.
+- After a data change, `uv run python src/docs.py` rewrites the docs tables. After a data or `upstream.lock.toml` change, `uv run python src/page_data.py` (after `src/fetch.py`) rewrites the data of the choice of a preset, the sliced file check and the tuning log.
 - After an intended preset change, run `tests/check.sh --update` and review `git diff tests/golden`.
 - To generate presets into `out/`, run `uv run python src/fetch.py`, then `scripts/build.sh --no-install`. Without the fetch, the build reads the installed Bambu Studio instead of the pinned profiles.
 

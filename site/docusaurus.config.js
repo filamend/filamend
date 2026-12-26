@@ -7,7 +7,7 @@ const repo = "filamend/filamend";
 
 // The Pages workflow builds main for /next/ with SITE_NEXT=true (.github/workflows/pages.yml).
 const next = process.env.SITE_NEXT === "true";
-// Everybody who uses the sliced file check is under /next/: its menu leads to the docs of the release, which describe
+// Everybody who chooses a preset or checks a sliced file is under /next/: its menu leads to the docs of the release, which describe
 // the presets people can download.
 /** @param {string} path */
 const released = (path) => (next ? { href: `/filamend${path}`, autoAddBaseUrl: false, target: "_top" } : { to: path });
@@ -56,7 +56,7 @@ module.exports = async () => ({
       logo: { alt: "", src: "mark-light.svg", srcDark: "mark-dark.svg", ...(next && { href: "https://filamend.github.io/filamend/", target: "_top" }) },
       items: [
         // _top loads the page anew: in the release's site /check and /tune lead to the ones of main (.github/workflows/pages.yml)
-        { to: "/check", target: "_top", label: "Check a sliced file", position: "left" },
+        { to: "/check", target: "_top", label: "Preset and slice check", position: "left" },
         { to: "/tune", target: "_top", label: "Tune a filament", position: "left" },
         { ...released("/docs/install"), label: "Install", position: "left" },
         { ...released("/docs/profiles"), label: "What the presets do", position: "left" },

@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["node", "@docusaurus/module-type-aliases", "@docusaurus/preset-classic"]
   },
-  "include": ["src/check", "src/tune", "src/offline.ts", "src/pages/*.tsx"]
+  "include": ["src/check", "src/choose", "src/tune", "src/offline.ts", "src/pages/*.tsx"]
 }
