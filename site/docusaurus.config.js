@@ -19,10 +19,10 @@ module.exports = async () => ({
   // The logo files are served from the repository's brand/ folder, which scripts/logo/generate.py writes.
   staticDirectories: ["../brand"],
   favicon: "favicon.svg",
-  // No link check: explicit, since Docusaurus defaults broken links (and from v4 anchors) to throw
-  onBrokenLinks: "warn",
-  onBrokenAnchors: "warn",
-  markdown: { format: "detect", hooks: { onBrokenMarkdownLinks: "warn" } },
+  // A broken link, anchor or Markdown link inside the site fails the build; external URLs are not checked.
+  onBrokenLinks: "throw",
+  onBrokenAnchors: "throw",
+  markdown: { format: "detect", hooks: { onBrokenMarkdownLinks: "throw" } },
   i18n: { defaultLocale: "en", locales: ["en"] },
   presets: [
     [
