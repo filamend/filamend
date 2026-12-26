@@ -50,9 +50,9 @@ SPDX-FileCopyrightText = ["2026 eikelandin", "2026 GitHub Inc."]
 SPDX-License-Identifier = "AGPL-3.0-or-later AND MIT"
 
 # Stock values of Bambu Studio (https://github.com/bambulab/BambuStudio, AGPL-3.0), read from its profiles by
-# src/page_data.py, with the makers' ranges of config/.
+# src/page_data.py, with the makers' ranges and the presets of config/.
 [[annotations]]
-path = "site/src/check/data/stock.json"
+path = ["site/src/check/data/stock.json", "site/src/choose/data/levels.json"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2026 eikelandin", "Bambu Lab and the Bambu Studio contributors"]
 SPDX-License-Identifier = "AGPL-3.0-or-later"

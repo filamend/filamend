@@ -132,6 +132,61 @@
   text-align: center;
 }
 
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0 2rem;
+}
+
+.ways h2 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+/* the preset for a model */
+.questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin-top: 1rem;
+}
+
+.question {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.question label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-right: 1.25rem;
+  cursor: pointer;
+}
+
+.question input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--ink);
+}
+
+.chosen {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.next {
+  margin: 2rem 0 0;
+  font-weight: 600;
+}
+
 /* the report */
 .head {
   display: flex;
@@ -153,6 +208,7 @@
 }
 
 .plates select {
+  max-width: 100%;
   min-height: 44px;
   padding: 0 0.75rem;
   font: inherit;

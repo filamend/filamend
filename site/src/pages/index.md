@@ -2,7 +2,7 @@
 
 Bambu Studio user presets for the Bambu Lab H3C: the owner's third-party filaments on the H3C Generic parents for each nozzle, and four print styles (Draft, Default, High Quality and Strong) on the stock print presets, generated from a few tables so a change is made once and reaches every nozzle.
 
-- <a href="check" target="_top">Check a sliced file before you print</a>
+- <a href="check" target="_top">Choose a preset for a model, check the sliced file before you print</a>
 - <a href="tune" target="_top">Tune a filament with a few small prints</a>
 - [Install the presets](/docs/install)
 - [Which preset for what, and what the presets do](/docs/profiles)

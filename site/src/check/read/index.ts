@@ -6,7 +6,7 @@ export type { Layer, Sliced, Step, Walls } from './gcode.ts'
 export { type Config, changedKeys, type Filament, filamentValues, processValue, texts, variantValue } from './settings.ts'
 export { ReadError } from './zip.ts'
 
-const PLATE = /^Metadata\/plate_(\d+)\.gcode$/
+export const PLATE = /^Metadata\/plate_(\d+)\.gcode$/
 
 export interface Read {
   sliced: Sliced

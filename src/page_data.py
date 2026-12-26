@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Generate the data of the sliced file check and the tuning log: Bambu's stock values and the makers' ranges.
+"""Generate the data of the site's tools: Bambu's stock values and the makers' ranges, and the four print levels.
 
-Usage: page_data.py           rewrite site/src/check/data/stock.json
-       page_data.py --check   exit 1 when the committed file differs (the drift test runs this too)
-Reads the pinned stock profiles (src/fetch.py) and config/. It writes single values of the keys the page
-compares or shows, never a whole preset. A maker's nozzle range is the table's; the bed range and the source
-are read from the filament's notes, the one place that records them.
+Usage: page_data.py           rewrite site/src/check/data/stock.json and site/src/choose/data/levels.json
+       page_data.py --check   exit 1 when a committed file differs (the drift test runs this too)
+Reads the pinned stock profiles (src/fetch.py) and config/. It writes single values of the keys the pages
+compare, show or calculate with, never a whole preset. A maker's nozzle range is the table's; the bed range
+and the source are read from the filament's notes, the one place that records them.
 """
 
 import json
@@ -13,12 +13,12 @@ import re
 import sys
 from pathlib import Path
 
-from generate import PLATE_KEYS, VENDOR, Filament, filament_groups, filaments, printer
+from generate import PLATE_KEYS, VENDOR, Filament, filament_groups, filaments, presets, printer, process_name
 from resolve import Preset, Value, names, resolve, source
 from targets import load
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "site" / "src" / "check" / "data" / "stock.json"
+SITE = ROOT / "site" / "src"
 
 PROCESS_KEYS = (
     "layer_height",
@@ -52,6 +52,47 @@ FILAMENT_KEYS = (
     "no_slow_down_for_cooling_on_outwalls",
     "fan_min_speed",
     "fan_max_speed",
+)
+# What the choice of a preset shows, and what its estimate of time and filament calculates with
+LEVEL_NOZZLE = "0.4"  # the only one with four levels
+LEVEL_KEYS = (
+    "layer_height",
+    "initial_layer_print_height",
+    "wall_loops",
+    "top_shell_layers",
+    "top_shell_thickness",
+    "bottom_shell_layers",
+    "bottom_shell_thickness",
+    "sparse_infill_density",
+    "sparse_infill_pattern",
+    "outer_wall_line_width",
+    "inner_wall_line_width",
+    "sparse_infill_line_width",
+    "internal_solid_infill_line_width",
+    "top_surface_line_width",
+    "initial_layer_speed",
+    "outer_wall_speed",
+    "inner_wall_speed",
+    "sparse_infill_speed",
+    "internal_solid_infill_speed",
+    "top_surface_speed",
+    "bridge_speed",
+    "overhang_1_4_speed",
+    "overhang_2_4_speed",
+    "overhang_3_4_speed",
+    "overhang_4_4_speed",
+    "default_acceleration",
+    "outer_wall_acceleration",
+    "inner_wall_acceleration",
+    "sparse_infill_acceleration",
+    "top_surface_acceleration",
+)
+MATERIAL_KEYS = (
+    "filament_max_volumetric_speed",
+    "filament_flow_ratio",
+    "filament_density",
+    "slow_down_layer_time",
+    "slow_down_min_speed",
 )
 _BED = re.compile(r"\bbed (\d+)-(\d+)")
 _URL = re.compile(r"https://[^\s)]+")
@@ -122,18 +163,46 @@ def render() -> str:
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
+def _first(preset: Preset, keys: tuple[str, ...]) -> dict[str, str]:
+    """Return the preset's values of KEYS for the first hotend variant, the standard one."""
+    return {k: v if isinstance(v := preset[k], str) else v[0] for k in keys}
+
+
+def render_levels() -> str:
+    """Return the full text of the levels' data file."""
+    p = printer()
+    machine = resolve(f"{p['printer']} {LEVEL_NOZZLE} nozzle", VENDOR)
+    corner = machine["printable_area"][2]  # the plate's corners: 0x0, 330x0, 330x320, 0x320
+    built = presets(source("bambu"))
+    levels: dict[str, object] = {}
+    for style, by_nozzle in p["styles"].items():
+        name = process_name(p, LEVEL_NOZZLE, style)
+        whole = resolve(by_nozzle[LEVEL_NOZZLE]["parent"], VENDOR) | built[f"bambu/process/{name}.json"]
+        levels[style] = {"preset": name, "values": _first(whole, LEVEL_KEYS)}
+    generic = {m: resolve(p["materials"][m][LEVEL_NOZZLE], VENDOR) for m in ("PLA", "PETG", "ASA", "TPU")}
+    data = {
+        "bed": [*(int(side) for side in corner.split("x")), int(str(machine["printable_height"]))],
+        "levels": levels,
+        "materials": {m: {"preset": f["name"], "values": _first(f, MATERIAL_KEYS)} for m, f in generic.items()},
+    }
+    return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+
+
+FILES = {SITE / "check" / "data" / "stock.json": render, SITE / "choose" / "data" / "levels.json": render_levels}
+
+
 def main(argv: list[str]) -> int:
-    """Write the data file, or with --check report that it is stale."""
-    text = render()
-    if "--check" in argv:
-        if OUT.is_file() and OUT.read_text(encoding="utf-8") == text:
-            return 0
-        print(f"{OUT.relative_to(ROOT)} is out of date: run src/page_data.py", file=sys.stderr)
-        return 1
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    _ = OUT.write_text(text, encoding="utf-8")
-    print(f"{OUT.relative_to(ROOT)} from {source('bambu')}")
-    return 0
+    """Write the data files, or with --check report the stale ones."""
+    stale = 0
+    for path, text in ((path, make()) for path, make in FILES.items()):
+        if "--check" not in argv:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            _ = path.write_text(text, encoding="utf-8")
+            print(f"{path.relative_to(ROOT)} from {source('bambu')}")
+        elif not path.is_file() or path.read_text(encoding="utf-8") != text:
+            print(f"{path.relative_to(ROOT)} is out of date: run src/page_data.py", file=sys.stderr)
+            stale = 1
+    return stale
 
 
 if __name__ == "__main__":

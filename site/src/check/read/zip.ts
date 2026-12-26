@@ -11,7 +11,7 @@ const MAX_DIRECTORY = 4 * 1024 * 1024
 /** A file the page cannot read, with a message for the person who dropped it. */
 export class ReadError extends Error {}
 
-const damaged = () => new ReadError('This file is damaged. Export it again from Bambu Studio.')
+const damaged = () => new ReadError('This file is damaged. Export it again.')
 
 export interface Entry {
   name: string
@@ -34,7 +34,7 @@ export async function entries(file: Blob): Promise<Entry[]> {
   const count = tail.getUint16(end + 10, true)
   const size = tail.getUint32(end + 12, true)
   const start = tail.getUint32(end + 16, true)
-  if (count > MAX_ENTRIES || size > MAX_DIRECTORY) throw new ReadError('This package holds too many files to be a sliced plate.')
+  if (count > MAX_ENTRIES || size > MAX_DIRECTORY) throw new ReadError('This package holds too many files.')
   const directory = await view(file, start, start + size)
   const out: Entry[] = []
   for (let at = 0, i = 0; i < count; i++) {

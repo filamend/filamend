@@ -279,7 +279,7 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
     finish() {
       if (!ended) closeLayer()
       if (layers.length === 0 || !config.filament_settings_id) {
-        throw new ReadError('No sliced plate from Bambu Studio found in this file. Slice the plate, then use File > Export > Export plate sliced file.')
+        throw new ReadError('No model and no sliced plate from Bambu Studio found in this file. Export the model again, or the sliced plate with File > Export > Export plate sliced file.')
       }
       if (!app) {
         throw new ReadError('This file does not come from Bambu Studio. The page reads files from Bambu Studio only, because other slicers name their settings differently.')
