@@ -1,7 +1,7 @@
 {
   "SUNLU PLA+ 2.0 HQ": {
     "material": "PLA",
-    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS): 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-200), bed 50-60, HDT 56, Vicat 54. Dry 45-50 C for 8-12 h (never 55). Density 1.21: SUNLU TDS p1, ISO 1183 (OrcaFilamentLibrary SUNLU PLA+ 2.0 @base, OrcaSlicer 2.4.2, has the same value).",
+    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260327/81b1d361-0bd9-4783-ba0f-283a311c6870.pdf?filename=TDS): 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-200), bed 50-60, HDT 56, Vicat 54. Dry at 50 C (TDS); the usual 8-12 h has no recorded source. Density 1.21: SUNLU TDS p1, ISO 1183 (OrcaFilamentLibrary SUNLU PLA+ 2.0 @base, OrcaSlicer 2.4.2, has the same value).",
     "s": {
       "nozzle_temperature": 215,
       "nozzle_temperature_initial_layer": 220,
@@ -13,7 +13,7 @@
   },
   "SUNLU PLA Matte HQ": {
     "material": "PLA",
-    "notes": "SUNLU TDS: 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-230), bed 50-60, density 1.31. Decorative or light-duty (39 MPa). Dry 50 C for 6-8 h.",
+    "notes": "SUNLU TDS: 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-230), bed 50-60, density 1.31. Decorative or light-duty (39 MPa). Dry at 50 C (TDS); the usual 6-8 h has no recorded source.",
     "s": {
       "nozzle_temperature": 215,
       "nozzle_temperature_initial_layer": 220,
@@ -25,7 +25,7 @@
   },
   "SUNLU PETG 2.0 HQ": {
     "material": "PETG",
-    "notes": "SUNLU TDS: 230-270 C (230-240 at 50-100 mm/s, 240-270 at 100-200), bed 70-80, density 1.22, HDT 71, retraction 0.8-1.2 mm. Glue as release agent on smooth PEI. Dry 65 C for 10-12 h, new spools too.",
+    "notes": "SUNLU TDS: 230-270 C (230-240 at 50-100 mm/s, 240-270 at 100-200), bed 70-80, density 1.22, HDT 71, retraction 0.8-1.2 mm. Dry at 65 C (TDS), new spools too; the usual 10-12 h has no recorded source.",
     "s": {
       "nozzle_temperature": 240,
       "nozzle_temperature_initial_layer": 245,
@@ -37,18 +37,22 @@
   },
   "eSUN PETG HQ": {
     "material": "PETG",
-    "notes": "eSUN TDS v2.0: 230-260 C, bed 75-90, density 1.27, HDT 64. The TDS fan 100% is a test condition; moderate cooling here for layer bonding. Dry 60 C for 8-12 h.",
+    "notes": "eSUN TDS v2.0: 230-260 C, bed 75-90, density 1.27, HDT 64. The maker's PDF is no longer online (2026-12-26); a third-party copy (https://plahunter.pages.dev/data-sheets/esun/petg-petg) gives the same bed range and 230-250 C. Textured and engineering plate 75 C: the low end of that range, and inside the Bambu plate range for PETG of 60-80. The TDS fan 100% is a test condition; moderate cooling here for layer bonding. Dry 60 C for 8-12 h.",
     "s": {
       "nozzle_temperature": 245,
       "nozzle_temperature_initial_layer": 245,
       "nozzle_temperature_range_low": 230,
       "nozzle_temperature_range_high": 260,
+      "textured_plate_temp": 75,
+      "textured_plate_temp_initial_layer": 75,
+      "eng_plate_temp": 75,
+      "eng_plate_temp_initial_layer": 75,
       "filament_vendor": "eSUN"
     }
   },
   "SUNLU HS Matte PETG HQ": {
     "material": "PETG HF",
-    "notes": "SUNLU TDS 2026: 240-260 C, bed 60-70 on textured PEI, density 1.28, HDT 70. Calibrate flow and pressure advance (older PETG community values do not apply). Prefer PETG 2.0 or eSUN for strength-critical parts. Dry 60-65 C for 6-8 h, store below 20 % RH.",
+    "notes": "SUNLU TDS 2026: 240-260 C, bed 60-70 on textured PEI, density 1.28, HDT 70. Calibrate flow and pressure advance (older PETG community values do not apply). Prefer PETG 2.0 or eSUN for strength-critical parts. Dry at 60-65 C (TDS); the usual 6-8 h has no recorded source. Store below 20 % RH.",
     "s": {
       "nozzle_temperature": 245,
       "nozzle_temperature_initial_layer": 250,
@@ -60,7 +64,7 @@
   },
   "CC3D HIPS HQ": {
     "material": "HIPS",
-    "notes": "CC3D: 240-260 C, bed about 100, enclosure required. Breakaway interface for ASA at 0 mm gap; drop toward 245 C if it fuses to ASA. Dry 60-65 C only if exposed. Density 1.04: Open Filament Database, CC3D Matte HIPS (240-260 C, as above); no CC3D data sheet gives one. Chamber off: the H3C stock value (Generic HIPS @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found. A job heats the chamber to the highest target among its filaments, so 60 C with ASA.",
+    "notes": "240-260 C, bed 80-100: Open Filament Database, CC3D Matte HIPS; no CC3D data sheet found. Bed 90 C: the H3C stock value, inside that range. Enclosure required. Breakaway interface for ASA at 0 mm gap; drop toward 245 C if it fuses to ASA. Dry 60-65 C only if exposed (no recorded source). Density 1.04: the same database entry. Chamber off: the H3C stock value (Generic HIPS @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found. A job heats the chamber to the highest target among its filaments, so 60 C with ASA.",
     "s": {
       "nozzle_temperature": 250,
       "nozzle_temperature_initial_layer": 250,
@@ -72,7 +76,7 @@
   },
   "Anycubic ASA HQ": {
     "material": "ASA",
-    "notes": "Anycubic TDS V3.0 (https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0_2.pdf): 260-280 C, bed 100-110, density 1.09 (ISO 1183), dry 80-85 C for 6-8 h. The spool label (checked 2026-11-04) and the Anycubic EU shop page agree on 260-280 C and 1.09. Textured and hot plate 100 C: inside both the TDS range and the Bambu plate range of 90-100. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
+    "notes": "Anycubic TDS V3.0 (https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0_2.pdf): 260-280 C, bed 100-110, density 1.09 (ISO 1183), dry 80-85 C for 6-8 h. The spool label (checked 2026-11-04) and the Anycubic EU shop page agree on 260-280 C and 1.09. Textured and engineering plate 100 C: inside both the TDS range and the Bambu plate range of 90-100. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
     "s": {
       "nozzle_temperature": 265,
       "nozzle_temperature_initial_layer": 265,
@@ -81,14 +85,14 @@
       "filament_density": 1.09,
       "textured_plate_temp": 100,
       "textured_plate_temp_initial_layer": 100,
-      "hot_plate_temp": 100,
-      "hot_plate_temp_initial_layer": 100,
+      "eng_plate_temp": 100,
+      "eng_plate_temp_initial_layer": 100,
       "filament_vendor": "Anycubic"
     }
   },
   "SUNLU ASA HQ": {
     "material": "ASA",
-    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/7d61617c-7540-4ae2-88d3-a0d206e5d801.pdf?filename=TDS): 250-260 C at 50-100 mm/s, 260-280 at 100-200, bed 80-100 on textured PEI with glue (TDS p2), density 1.04, HDT 101. Dry 80 C for 8 h. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
+    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/7d61617c-7540-4ae2-88d3-a0d206e5d801.pdf?filename=TDS): 250-260 C at 50-100 mm/s, 260-280 at 100-200, bed 80-100 on textured PEI with glue (TDS p2), density 1.04, HDT 101. Dry at 80 C (TDS); the usual 8 h has no recorded source. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
     "s": {
       "nozzle_temperature": 260,
       "nozzle_temperature_initial_layer": 260,
@@ -100,7 +104,7 @@
   },
   "SUNLU TPU 95A HQ": {
     "material": "TPU",
-    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/e8b9c06a-4b93-46cb-9532-d9deb185a7c8.pdf?filename=TDS): 190-230 C, bed 50-60, density 1.21, retraction 0.8-1.2 mm. Engineering plate 35 C with glue, kept: Bambu plate guidance is 35-45 C with glue, the maker 50-60 C is for a heated bed. Dry 50-60 C for 6-12 h.",
+    "notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/e8b9c06a-4b93-46cb-9532-d9deb185a7c8.pdf?filename=TDS): 190-230 C, bed 50-60, density 1.21, retraction 0.8-1.2 mm. Engineering plate 35 C with glue, kept: Bambu plate guidance is 35-45 C with glue, the maker 50-60 C is for a heated bed. Dry at 50-60 C (TDS); the usual 6-12 h has no recorded source.",
     "s": {
       "nozzle_temperature": 220,
       "nozzle_temperature_initial_layer": 225,

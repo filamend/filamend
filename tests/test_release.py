@@ -18,11 +18,7 @@ COMMIT = "a" * 40
 @pytest.fixture
 def out(tmp_path: Path) -> Path:
     presets = {
-        "bambu/process/0.20mm Strong MM-Support @H3C 0.4.json": {
-            "type": "process",
-            "name": "0.20mm Strong MM-Support @H3C 0.4",
-        },
-        "bambu/process/0.30mm MM-Support @H3C 0.6.json": {"type": "process", "name": "0.30mm MM-Support @H3C 0.6"},
+        "bambu/process/0.20mm Strong @H3C 0.4.json": {"type": "process", "name": "0.20mm Strong @H3C 0.4"},
         "bambu/filament/SUNLU PLA+ 2.0 HQ.json": {"type": "filament", "name": "SUNLU PLA+ 2.0 HQ"},
     }
     for rel, preset in presets.items():
@@ -64,16 +60,9 @@ def test_manifest_validates_and_describes_presets(out: Path, tmp_path: Path) -> 
     schema = cast("dict[str, object]", json.loads(release.SCHEMA.read_text(encoding="utf-8")))
     jsonschema.validate(manifest, schema)
     presets = {str(p["id"]): p for p in cast("list[release.Entry]", manifest["presets"])}
-    strong = presets["bambu/process/0.20mm Strong MM-Support @H3C 0.4.json"]
-    assert (strong["printer"], strong["nozzle"], strong["style"], strong["variant"]) == (
-        "H3C",
-        "0.4",
-        "Strong",
-        "MM-Support",
-    )
+    strong = presets["bambu/process/0.20mm Strong @H3C 0.4.json"]
+    assert (strong["printer"], strong["nozzle"], strong["style"], strong["variant"]) == ("H3C", "0.4", "Strong", None)
     assert strong["license"] == "CC0-1.0"
-    support = presets["bambu/process/0.30mm MM-Support @H3C 0.6.json"]
-    assert (support["style"], support["variant"]) == (None, "MM-Support")
     assert presets["bambu/filament/SUNLU PLA+ 2.0 HQ.json"]["printer"] == "H3C"
     assert manifest["printers"] == ["H3C"]
 

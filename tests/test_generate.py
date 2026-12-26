@@ -18,23 +18,11 @@ PRINTER = generate.Printer(
     processes={"0.2": "0.10mm Standard @BBL H3C 0.2 nozzle", "0.4": "0.20mm Standard @BBL H3C"},
     materials={"PLA": {"0.2": "Generic PLA 0.2", "0.4": "Generic PLA", "0.6": "Generic PLA"}, "TPU": {}},
     styles={"Strong": {"0.4": {"wall_loops": 5}}},
-    variants={"MM-Support": {"enable_support": "1"}},
 )
 
 
-def test_jobs_skip_the_bare_stock_preset() -> None:
-    jobs = generate.process_jobs(PRINTER)
-    assert ("0.4", "", "") not in jobs
-    assert [j for j in jobs if j[0] == "0.4"] == [
-        ("0.4", "", "MM-Support"),
-        ("0.4", "Strong", ""),
-        ("0.4", "Strong", "MM-Support"),
-    ]
-
-
 def test_process_name_takes_the_parent_layer_height() -> None:
-    assert generate.process_name(PRINTER, "0.4", "Strong", "MM-Support") == "0.20mm Strong MM-Support @H3C 0.4"
-    assert generate.process_name(PRINTER, "0.2", "", "MM-Support") == "0.10mm MM-Support @H3C 0.2"
+    assert generate.process_name(PRINTER, "0.4", "Strong") == "0.20mm Strong @H3C 0.4"
 
 
 def test_nozzles_that_share_a_parent_share_a_preset() -> None:
@@ -63,7 +51,6 @@ def test_values_fill_every_slot_of_the_parent() -> None:
     assert generate.fit("nozzle_temperature", 215, parent, "P") == ["215", "215", "215"]
     assert generate.fit("wall_loops", 5, parent, "P") == "5"
     assert generate.fit("filament_notes", "dry first", parent, "P") == "dry first"
-    assert generate.fit("independent_support_layer_height", 0, parent, "P") == "0"
 
 
 def test_a_key_the_parent_lacks_stops_the_build() -> None:
@@ -76,6 +63,14 @@ def test_parent_must_serve_every_claimed_printer() -> None:
     generate.compatible(parent, "P", ["Bambu Lab H3C 0.4 nozzle"])
     with pytest.raises(ValueError, match=r"not compatible with \['Bambu Lab H3C 0.2 nozzle'\]"):
         generate.compatible(parent, "P", ["Bambu Lab H3C 0.4 nozzle", "Bambu Lab H3C 0.2 nozzle"])
+
+
+def test_a_plate_the_printer_does_not_support_stops_the_build() -> None:
+    model: Preset = {"name": "H3C", "not_support_bed_type": "Cool Plate;Smooth PEI Plate / High Temp Plate"}
+    generate.check_plates("ASA", {"eng_plate_temp": 100, "textured_plate_temp_initial_layer": 100}, model)
+    for key in ("hot_plate_temp", "hot_plate_temp_initial_layer", "cool_plate_temp"):
+        with pytest.raises(ValueError, match=rf"'ASA' sets \['{key}'\], but the H3C does not support that plate"):
+            generate.check_plates("ASA", {key: 100}, model)
 
 
 def test_printer_field_of_the_wrong_type_is_refused(tmp_path: Path) -> None:

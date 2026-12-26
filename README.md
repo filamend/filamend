@@ -6,19 +6,19 @@
 [![License: AGPL-3.0 code, CC0-1.0 data tables and presets](https://img.shields.io/badge/license-AGPL--3.0%20code%20%2B%20CC0--1.0%20data-blue)](REUSE.toml)
 [![Release](https://img.shields.io/github/v/release/filamend/filamend?sort=semver)](https://github.com/filamend/filamend/releases/latest)
 
-Filamend generates Bambu Studio user presets for the Bambu Lab H3C from a few tables: third-party filaments on the H3C Generic parents for each nozzle, and print styles (Strong, MM-Support) on the stock print presets, so a change is made once in data and reaches every nozzle. Download the ready-made zip or generate your own.
+Filamend generates Bambu Studio user presets for the Bambu Lab H3C from a few tables: third-party filaments on the H3C Generic parents for each nozzle, and a print style (Strong) on the stock print presets, so a change is made once in data and reaches every nozzle. Download the ready-made zip or generate your own.
 
 v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; those printers are no longer maintained, and their release stays available as history. OrcaSlicer returns as a target once a stable release ships H3C profiles.
 
 ## Download
 
-The zip is attached to each [release](https://github.com/filamend/filamend/releases/latest): [docs/install.md](docs/install.md). What the presets set, how they differ from Bambu's stock presets and when to use MM-Support: [docs/profiles.md](docs/profiles.md). Every preset: [docs/catalog.md](docs/catalog.md).
+The zip is attached to each [release](https://github.com/filamend/filamend/releases/latest): [docs/install.md](docs/install.md). What the presets set, how they differ from Bambu's stock presets and how to print supports with a second filament: [docs/profiles.md](docs/profiles.md). Every preset: [docs/catalog.md](docs/catalog.md).
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `config/h3c.json` | The printer: nozzles, the stock print preset per nozzle, the stock Generic filament preset per material and nozzle, print styles and variants |
+| `config/h3c.json` | The printer: nozzles, the stock print preset per nozzle, the stock Generic filament preset per material and nozzle, print styles |
 | `config/filaments.json` | One entry per filament: material, maker notes, the maker's values |
 | `upstream.lock.toml` | The Bambu Studio release the presets are built for and its stock profile tree |
 | `src/generate.py` | Builds the presets into `out/bambu/` |

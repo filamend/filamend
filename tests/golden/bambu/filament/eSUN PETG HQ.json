@@ -22,10 +22,22 @@
     "nozzle_temperature_range_high": [
         "260"
     ],
+    "textured_plate_temp": [
+        "75"
+    ],
+    "textured_plate_temp_initial_layer": [
+        "75"
+    ],
+    "eng_plate_temp": [
+        "75"
+    ],
+    "eng_plate_temp_initial_layer": [
+        "75"
+    ],
     "filament_vendor": [
         "eSUN"
     ],
-    "filament_notes": "eSUN TDS v2.0: 230-260 C, bed 75-90, density 1.27, HDT 64. The TDS fan 100% is a test condition; moderate cooling here for layer bonding. Dry 60 C for 8-12 h.",
+    "filament_notes": "eSUN TDS v2.0: 230-260 C, bed 75-90, density 1.27, HDT 64. The maker's PDF is no longer online (2026-12-26); a third-party copy (https://plahunter.pages.dev/data-sheets/esun/petg-petg) gives the same bed range and 230-250 C. Textured and engineering plate 75 C: the low end of that range, and inside the Bambu plate range for PETG of 60-80. The TDS fan 100% is a test condition; moderate cooling here for layer bonding. Dry 60 C for 8-12 h.",
     "compatible_printers": [
         "Bambu Lab H3C 0.4 nozzle",
         "Bambu Lab H3C 0.6 nozzle",

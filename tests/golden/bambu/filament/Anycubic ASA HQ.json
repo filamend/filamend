@@ -31,16 +31,16 @@
     "textured_plate_temp_initial_layer": [
         "100"
     ],
-    "hot_plate_temp": [
+    "eng_plate_temp": [
         "100"
     ],
-    "hot_plate_temp_initial_layer": [
+    "eng_plate_temp_initial_layer": [
         "100"
     ],
     "filament_vendor": [
         "Anycubic"
     ],
-    "filament_notes": "Anycubic TDS V3.0 (https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0_2.pdf): 260-280 C, bed 100-110, density 1.09 (ISO 1183), dry 80-85 C for 6-8 h. The spool label (checked 2026-11-04) and the Anycubic EU shop page agree on 260-280 C and 1.09. Textured and hot plate 100 C: inside both the TDS range and the Bambu plate range of 90-100. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
+    "filament_notes": "Anycubic TDS V3.0 (https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0_2.pdf): 260-280 C, bed 100-110, density 1.09 (ISO 1183), dry 80-85 C for 6-8 h. The spool label (checked 2026-11-04) and the Anycubic EU shop page agree on 260-280 C and 1.09. Textured and engineering plate 100 C: inside both the TDS range and the Bambu plate range of 90-100. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
     "compatible_printers": [
         "Bambu Lab H3C 0.4 nozzle",
         "Bambu Lab H3C 0.6 nozzle",
