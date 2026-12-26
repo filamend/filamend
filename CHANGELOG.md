@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/filamend/filamend/compare/v0.5.1...v0.5.2) (2026-12-26)
+
+
+### Documentation
+
+* fail the site build on broken links ([#143](https://github.com/filamend/filamend/issues/143)) ([279b672](https://github.com/filamend/filamend/commit/279b6727930d976e7fdb730fe29bcc2b9207e3e5))
+
 ## [0.5.1](https://github.com/filamend/filamend/compare/v0.5.0...v0.5.1) (2026-12-26)
 
 
