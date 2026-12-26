@@ -28,7 +28,7 @@
     "filament_vendor": [
         "SUNLU"
     ],
-    "filament_notes": "SUNLU TDS 2026: 240-260 C, bed 60-70 on textured PEI, density 1.28, HDT 70. Calibrate flow and pressure advance (older PETG community values do not apply). Prefer PETG 2.0 or eSUN for strength-critical parts. Dry at 60-65 C (TDS); the usual 6-8 h has no recorded source. Store below 20 % RH.",
+    "filament_notes": "SUNLU data sheet for HS Matte PETG (https://media.sunlu.com/prod/20260330/ccf53a55-5b58-49fa-b1d9-08f94c0a4b28.pdf?filename=TDS). TDS 2026: 240-260 C, bed 60-70 on textured PEI, density 1.28, HDT 70. Calibrate flow and pressure advance (older PETG community values do not apply). Prefer PETG 2.0 or eSUN for strength-critical parts. Dry at 60-65 C (TDS); the usual 6-8 h has no recorded source. Store below 20 % RH.",
     "compatible_printers": [
         "Bambu Lab H3C 0.2 nozzle"
     ]

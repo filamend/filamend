@@ -80,14 +80,14 @@ function Tested({ sliced }: { sliced: Sliced }) {
         <div key={`${filament} ${spool.id}`} className={styles.note}>
           {matches[i - 1]?.filament !== filament && matches[i + 1]?.filament === filament && (
             <p>
-              <strong>Filament {filament}: which of these spools is it?</strong> The file names only the product, {spool.maker} {spool.product}.
+              <strong>Filament {filament}: which spool is it?</strong> The file only says {spool.maker} {spool.product}.
             </p>
           )}
           <h3>
             {filament}. <Away to={`${tune}#${spool.id}`}>{spool.name}</Away>
           </h3>
           {different.length === 0 ? (
-            <p>The file uses the values you tested.</p>
+            <p>The file uses your tested values.</p>
           ) : (
             <ul>
               {different.map(({ name, menu, file, tested }) => (

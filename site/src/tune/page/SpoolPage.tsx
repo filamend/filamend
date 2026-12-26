@@ -3,8 +3,8 @@ import { settings, shown } from '../../check/data/settings.ts'
 import checked from '../../check/page/check.module.css'
 import { before, HIGH_FLOW, hotend, layers, nozzles, plates, rangeOf, STANDARD, stockFor, stockOf, usualLayer } from '../data.ts'
 import { counting, type Entry, line, linesOf, type Log, type Place, type Spool, takeBack, takenBack, type Tuned, TUNED, type What } from '../log.ts'
-import { add, outdated } from '../store.ts'
-import { allowed, missing, OPTIONAL, ORDER, STUDIO, testOf, tidy } from '../tests.ts'
+import { add, notSaved } from '../store.ts'
+import { allowed, isTpu, missing, OPTIONAL, ORDER, STUDIO, testOf, tidy, tunedName } from '../tests.ts'
 import { today } from './AddSpool.tsx'
 import FootTest from './FootTest.tsx'
 import RangeText from './RangeText.tsx'
@@ -14,8 +14,13 @@ import styles from './tune.module.css'
 const day = (date: string) => new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 const title = (what: What) => (what === 'dried' ? 'Dried' : what === 'good' ? 'Print is good' : TUNED[what])
 const value = (what: What, of: string | null) =>
-  of === null ? 'none' : what === 'dried' ? day(of) : what === 'good' ? 'stop here' : shown(what, of)
+  of === null ? 'none' : what === 'dried' ? day(of) : what === 'good' ? '' : shown(what, of)
+/** Reasons in the log that only repeat the title of their line. */
+const SAID = ['Dried', 'The print is good']
 const placeText = ({ nozzle, variant, plate, layer }: Place) => `${nozzle} mm ${hotend(variant)}, ${plate}, ${layer} mm layers`
+
+/** The H3C has no High Flow hotend with a 0.2 mm nozzle: https://wiki.bambulab.com/en/h3c/manual/faq */
+const variantsOf = (nozzle: string) => (nozzle === '0.2' ? [STANDARD] : [STANDARD, HIGH_FLOW])
 
 /** What one test found, on its way into the log. */
 export interface Result {
@@ -41,9 +46,10 @@ function Choice({ label, value, options, choose }: { label: string; value: strin
 
 export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: Log; changed: () => Promise<void> }): ReactNode {
   const lines = linesOf(log, spool.id)
-  const [place, setPlace] = useState<Place>(
-    () => lines.findLast((entry) => entry.place)?.place ?? { variant: STANDARD, nozzle: '0.4', plate: 'Textured PEI Plate', layer: usualLayer('0.4') },
-  )
+  const [place, setPlace] = useState<Place>(() => {
+    const last = lines.findLast((entry) => entry.place)?.place ?? { variant: STANDARD, nozzle: '0.4', plate: 'Textured PEI Plate', layer: usualLayer('0.4') }
+    return { ...last, variant: variantsOf(last.nozzle).includes(last.variant) ? last.variant : STANDARD }
+  })
   const [said, setSaid] = useState<{ text: string; failed?: boolean }>()
   // a second click before the page has changed must not write a second line
   const [busy, setBusy] = useState(false)
@@ -69,6 +75,8 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
   const main = open.filter(({ what }) => !OPTIONAL.includes(what))
   const done = ORDER.filter((what) => !open.some((one) => one.what === what))
   const taken = takenBack(log)
+  // until then the page asks for a normal print, so no test stands open
+  const begun = lines.some(({ what }) => Object.hasOwn(TUNED, what))
 
   /** Adds a line; false when the browser refused, so that a form keeps what was typed. */
   const save = async (entry: Entry, text: string) => {
@@ -78,26 +86,35 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
     try {
       await add({ entries: [entry] })
     } catch (error) {
-      failure = outdated(error) ? 'Nothing was stored. Reload this window first.' : 'The browser could not save this. Nothing was stored. Is it out of space?'
+      failure = notSaved(error)
     }
     await changed()
     setSaid(failure ? { failed: true, text: failure } : { text })
     setBusy(false)
     return !failure
   }
+  /** Where a saved result goes. A test's last step throws away every value that is in no preset. */
+  const nextStep = (what: Tuned, of: string) => {
+    const [now, { menu }] = [shown(what, of), settings[what]!]
+    if (what === 'filament_flow_ratio') return `Saved. Your preset must now show ${now}: ${menu}.`
+    if (what === 'elefant_foot_compensation') return `Saved. Now enter ${now} in Bambu Studio: ${menu}. Save the process preset.`
+    const both = what === 'nozzle_temperature' ? ', for Initial layer and Other layers' : ''
+    return `Saved. Now enter ${now} in Bambu Studio${both}: ${menu}, under Direct Drive: ${hotend(place.variant)}. Save the preset as "${tunedName(spool, place)}" and use it from now on.`
+  }
   const result = (what: Tuned) => (found: Result) =>
     save(
       line({ spool: spool.id, what, old: now(what) ?? null, new: found.value, reason: found.reason, place, studio: STUDIO, photo: found.photo }, lines),
-      `Saved. Enter ${shown(what, found.value)} in Bambu Studio: ${settings[what]!.menu}.` +
-        (what === 'nozzle_temperature' && !/TPU/.test(spool.preset) ? ' For the next print, set Flow Dynamics to On.' : ''),
+      nextStep(what, found.value),
     )
   const back = (entry: Entry) => {
     const added = takeBack(log, entry)
-    return save(added, `Taken back. ${title(entry.what)} now: ${value(entry.what, added.new)}.`)
+    // taking back a line that no longer counted changes no value
+    const again = added.new !== null && added.new !== added.old && entry.what !== 'good'
+    return save(added, `Taken back.${again ? ` ${value(entry.what, added.new)} counts again.${entry.what === 'dried' ? '' : ' Change it in Bambu Studio too.'}` : ''}`)
   }
 
   const card = ({ what, again }: { what: Tuned; again: boolean }) => {
-    const props = { place, save: result(what), first: what === main[0]?.what, again }
+    const props = { place, save: result(what), first: begun && what === main[0]?.what, again }
     if (what === 'elefant_foot_compensation') return <FootTest key={what} {...props} preset={spool.preset} />
     // a new form when the test itself changes: other numbers to type in Bambu Studio
     return <TestForm key={`${what} ${place.nozzle} ${place.variant}`} {...props} test={testOf(what, spool, place, now)} />
@@ -116,24 +133,27 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
       {range && <RangeText range={range} />}
 
       <div className={styles.places}>
-        <Choice label="Hotend" value={place.variant} options={[STANDARD, HIGH_FLOW].map((v) => [v, hotend(v)])} choose={(variant) => setPlace({ ...place, variant })} />
-        <Choice label="Nozzle" value={place.nozzle} options={nozzles.map((n) => [n, `${n} mm`])} choose={(nozzle) => setPlace({ ...place, nozzle, layer: usualLayer(nozzle) })} />
+        <Choice label="Hotend" value={place.variant} options={variantsOf(place.nozzle).map((v) => [v, hotend(v)])} choose={(variant) => setPlace({ ...place, variant })} />
+        <Choice label="Nozzle" value={place.nozzle} options={nozzles.map((n) => [n, `${n} mm`])} choose={(nozzle) => setPlace({ ...place, nozzle, layer: usualLayer(nozzle), variant: variantsOf(nozzle).includes(place.variant) ? place.variant : STANDARD })} />
         <Choice label="Plate" value={place.plate} options={plates.map((p) => [p, p])} choose={(plate) => setPlace({ ...place, plate })} />
         <Choice label="Layer height" value={place.layer} options={layers(place.nozzle).map((l) => [l, `${l} mm`])} choose={(layer) => setPlace({ ...place, layer })} />
       </div>
-      <p className={checked.menu}>Results belong to hotend and nozzle. The elephant foot also belongs to plate and layer height.</p>
+      <p className={checked.menu}>Results count for this hotend and nozzle only.</p>
+      {known && !allowed(spool.preset, place) && (
+        <p role="note">
+          <strong>Do not use this filament on the {/^Bambu /.test(place.plate) ? place.plate : `Bambu ${place.plate}`}.</strong>
+        </p>
+      )}
 
       <p ref={answer} tabIndex={-1} className={styles.said}>
         {said?.text}
       </p>
 
-      <h2>Which test next</h2>
       {!known ? (
-        <p>Bambu Studio has no preset for this filament with the {place.nozzle} mm nozzle, so there is nothing to start from. Choose another nozzle.</p>
+        <p>Bambu Studio has no preset for this filament and nozzle. Choose another nozzle.</p>
       ) : good ? (
         <div className={checked.clean}>
-          <h3 className={styles.flat}>The print is good. Stop here.</h3>
-          <p>You decided that on {day(good.at)}. More tests would only cost filament.</p>
+          <h2 className={styles.flat}>The print is good. You are done.</h2>
           <div className={styles.row}>
             <button type="button" disabled={busy} onClick={() => void back(good)}>
               Go on testing
@@ -142,69 +162,79 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
         </div>
       ) : (
         <>
-          {!allowed(spool.preset, place) && (
-            <p role="note">
-              <strong>Bambu's preset sets the bed to 0 °C on the {place.plate}.</strong> That means: do not use this filament on this plate.
-            </p>
-          )}
-          <div className={`${checked.note} ${styles.before}`}>
-            <h3>Before any test</h3>
-            <ul>
-              <li>
-                {dried?.new ? `Dried on ${day(dried.new)}. ` : 'No drying date yet. '}
-                Wet filament strings and bubbles, and no setting cures that. Dry it as the label says.
-                <form
-                  className={styles.row}
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    const date = String(new FormData(event.currentTarget).get('dried'))
-                    if (date === dried?.new) return setSaid({ text: `Dried on ${day(date)}: that is already in the log.` })
-                    void save(line({ spool: spool.id, what: 'dried', old: dried?.new ?? null, new: date, reason: 'Dried', place: null, studio: STUDIO, photo: null }, lines), `Saved. Dried on ${day(date)}.`)
-                  }}
-                >
-                  <label>
-                    Dried on <input name="dried" type="date" required max={today()} defaultValue={today()} />
-                  </label>
-                  <button type="submit" disabled={busy}>
-                    Save the date
-                  </button>
-                </form>
-              </li>
-              <li>Wash the plate with warm water and dish soap, and do not touch it afterwards.</li>
-              <li>
-                Print a part with the preset as it is. <strong>Is it good? Then stop, you are done.</strong>
-              </li>
-            </ul>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() =>
-                void save(line({ spool: spool.id, what: 'good', old: null, new: 'yes', reason: 'The print is good', place, studio: STUDIO, photo: null }, lines), 'Saved. The print is good, stop here.')
-              }
-            >
-              The print is good, stop here
-            </button>
-          </div>
-          {main.length > 0 ? (
-            <p>Stop as soon as a print is good. Most spools need the first tests only.</p>
-          ) : (
-            <p>The main tests are done. Print a part with the new values. If it is good, stop here.</p>
-          )}
           <div className={styles.tests}>
-            {main.filter(({ what }) => what !== 'filament_flow_ratio').map(card)}
-            {main.length > 0 && (
-              <p className={styles.reminder}>
-                <strong>Flow Dynamics: the printer does this.</strong>{' '}
-                {/TPU/.test(spool.preset)
-                  ? 'For TPU, Bambu Studio blocks the automatic calibration: leave it Off in the print dialog.'
-                  : 'After a new temperature, set Flow Dynamics to On in the print dialog. There is nothing to enter here.'}
-              </p>
-            )}
-            {main.filter(({ what }) => what === 'filament_flow_ratio').map(card)}
+            <details className={styles.test} open={!begun}>
+              <summary>
+                <h2>First</h2>
+              </summary>
+              <ol>
+                <li>
+                  Dry the spool as its maker says. Settings rarely cure damp filament.
+                  <form
+                    className={styles.row}
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      const date = String(new FormData(event.currentTarget).get('dried'))
+                      if (date === dried?.new) return setSaid({ text: 'This date is already in the log.' })
+                      void save(line({ spool: spool.id, what: 'dried', old: dried?.new ?? null, new: date, reason: 'Dried', place: null, studio: STUDIO, photo: null }, lines), 'Saved.')
+                    }}
+                  >
+                    <span>{dried?.new ? `Last dried on ${day(dried.new)}` : 'No drying date yet'}</span>
+                    <input name="dried" type="date" aria-label="Dried on" required max={today()} defaultValue={today()} />
+                    <button type="submit" disabled={busy}>
+                      Save the date
+                    </button>
+                  </form>
+                </li>
+                <li>
+                  Wash the plate with warm water and dish soap. Dry it, hold it by the edges.
+                  {place.plate === 'Engineering Plate' && ' Then put on glue.'}
+                </li>
+                <li>
+                  Print a part with the preset as it is. Good? Then you are done.
+                  <div className={styles.row}>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void save(line({ spool: spool.id, what: 'good', old: null, new: 'yes', reason: 'The print is good', place, studio: STUDIO, photo: null }, lines), 'Saved.')
+                      }
+                    >
+                      The print is good
+                    </button>
+                  </div>
+                </li>
+              </ol>
+            </details>
+            <details className={styles.test} open={!begun}>
+              <summary>
+                <h2>The same for every test</h2>
+              </summary>
+              <ol>
+                <li>Once: tick Develop mode under Preferences &gt; Other. That gives you the menu Calibration.</li>
+                <li>
+                  In Prepare, choose the H3C, {place.nozzle} mm {hotend(place.variant)}, your plate and your newest preset for this spool. Start the test from that menu, slice, print.
+                </li>
+              </ol>
+            </details>
+          </div>
+          <p className={styles.untried}>From Bambu's guide and source code. Nobody has tried it on an H3C yet.</p>
+          {main.length > 0 && <h2>Next test</h2>}
+          <div className={styles.tests}>
+            {main.map(card)}
+            <p className={styles.reminder}>
+              <strong>Then print a part.</strong>{' '}
+              {isTpu(spool)
+                ? 'Leave Flow Dynamics Calibration Off. The automatic one does not work for TPU.'
+                : place.nozzle === '0.2'
+                  ? 'The automatic Flow Dynamics often fails at 0.2 mm. Use tab Calibration > Flow Dynamics > Manual Calibration.'
+                  : 'In the print dialog, set Flow Dynamics Calibration to On, afterwards back to Auto.'}{' '}
+              Good? You are done.
+            </p>
           </div>
           {open.length > main.length && (
             <>
-              <h3>Only if you need it</h3>
+              <h2>Only if you need it</h2>
               <div className={styles.tests}>{open.filter(({ what }) => OPTIONAL.includes(what)).map(card)}</div>
             </>
           )}
@@ -214,21 +244,18 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
               <div className={styles.tests}>{done.map((what) => card({ what, again: false }))}</div>
             </details>
           )}
-          <p className={checked.source}>
-            Menu names, defaults and sums are read in the source of Bambu Studio 2.9.2. No test was run on an H3C for this page yet.
-          </p>
         </>
       )}
 
-      <h2>Values that count now</h2>
+      <h2>Your values</h2>
       <p className={checked.menu}>{placeText(place)}</p>
-      <div className={checked.scroll} tabIndex={0} role="region" aria-label="Values that count now">
+      <div className={checked.scroll} tabIndex={0} role="region" aria-label="Your values">
         <table>
           <thead>
             <tr>
-              <th scope="col">Enter in Bambu Studio</th>
-              <th scope="col">Value</th>
-              <th scope="col">Bambu's value</th>
+              <th scope="col">Setting</th>
+              <th scope="col">Yours</th>
+              <th scope="col">Bambu's</th>
               <th scope="col">Difference</th>
             </tr>
           </thead>
@@ -245,9 +272,9 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
                   </th>
                   <td>
                     {mine ? <strong>{shown(what, mine)}</strong> : 'not tested'}
-                    {outside && <span className={checked.menu}>Outside the range of {range.of}. Do not use it.</span>}
+                    {outside && <span className={checked.menu}>Outside the range. Do not use it.</span>}
                   </td>
-                  <td>{theirs ? shown(what, theirs) : 'not in the data'}</td>
+                  <td>{theirs ? shown(what, theirs) : 'unknown'}</td>
                   <td>{!mine || !theirs ? '' : by === 0 ? 'none' : `${by > 0 ? '+' : '−'}${shown(what, tidy(Math.abs(by)))}`}</td>
                 </tr>
               )
@@ -258,7 +285,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
 
       <h2>Log</h2>
       {lines.length === 0 ? (
-        <p>Nothing yet. Every result becomes a line here. Lines are never deleted.</p>
+        <p>Nothing here yet. No line is ever deleted.</p>
       ) : (
         <ol className={styles.log}>
           {[...lines].reverse().map((entry) => (
@@ -266,11 +293,11 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
               <p className={styles.change}>
                 <strong>{title(entry.what)}</strong>{' '}
                 <span>
-                  {entry.what === 'good' ? (entry.new ? 'stop here' : 'go on testing') : `${value(entry.what, entry.old)} → ${value(entry.what, entry.new)}`}
+                  {entry.what === 'good' ? (entry.new ? '' : 'go on testing') : `${value(entry.what, entry.old)} → ${value(entry.what, entry.new)}`}
                 </span>
               </p>
               <p>
-                {entry.reason}
+                {!SAID.includes(entry.reason) && entry.reason}
                 {taken.has(entry.id) && ' (taken back)'}
               </p>
               <p className={checked.menu}>
@@ -284,7 +311,7 @@ export default function SpoolPage({ spool, log, changed }: { spool: Spool; log: 
                 </details>
               )}
               {!entry.takes && !taken.has(entry.id) && (
-                <button type="button" disabled={busy} onClick={() => void back(entry)} aria-label={`Take back: ${title(entry.what)}, ${value(entry.what, entry.new)}`}>
+                <button type="button" disabled={busy} onClick={() => void back(entry)} aria-label={`Take back: ${[title(entry.what), value(entry.what, entry.new)].filter(Boolean).join(', ')}`}>
                   Take back
                 </button>
               )}

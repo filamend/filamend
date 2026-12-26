@@ -59,17 +59,21 @@ export interface Range {
   high: number
   /** The maker's own bed range; Bambu gives none. */
   bed?: [number, number]
-  /** Whose range it is. */
-  of: string
+  /** Whose range it is. For a filament without a maker's data sheet, a database is all there is. */
+  of: 'maker' | 'database' | 'Bambu'
   source: { text: string; url: string | null }
 }
 
-/** The nozzle temperatures nobody should leave: the maker's, else Bambu's for this kind of filament. */
+/** The nozzle temperatures nobody should leave: the maker's or a database's, else Bambu's for this kind of filament. */
 export function rangeOf(preset: string, nozzle: string): Range | undefined {
   const maker = stock.makers[preset]
-  if (maker) return { low: maker.nozzle[0], high: maker.nozzle[1], bed: maker.bed, of: 'the maker', source: makerSource(maker) }
+  if (maker) {
+    // "SUNLU data sheet for ..." under "SUNLU PLA+ 2.0 HQ"
+    const of = maker.source.startsWith(preset.split(' ')[0]!) ? 'maker' : 'database'
+    return { low: maker.nozzle[0], high: maker.nozzle[1], bed: maker.bed, of, source: makerSource(maker) }
+  }
   const known = stockOf(preset, nozzle)
   const [low, high] = [stockValue(known, 'nozzle_temperature_range_low'), stockValue(known, 'nozzle_temperature_range_high')]
   if (!low || !high) return undefined
-  return { low: Number(low), high: Number(high), of: 'Bambu', source: { text: `Bambu's range for ${preset} (${stock.source.app} ${stock.source.version})`, url: stock.source.url } }
+  return { low: Number(low), high: Number(high), of: 'Bambu', source: { text: "Bambu's range for this material", url: stock.source.url } }
 }

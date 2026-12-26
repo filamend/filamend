@@ -44,6 +44,8 @@ export async function load(): Promise<Log> {
 /** Whether a later version of this page changed the store, so that this one cannot open it any more. */
 export const outdated = (error: unknown): boolean => error instanceof DOMException && error.name === 'VersionError'
 
+export const notSaved = (error: unknown): string => (outdated(error) ? 'Not saved. Reload the page first.' : 'Not saved. Try again.')
+
 /** Asks the browser once per visit not to delete the log when it needs space; it may say no. */
 let asked: Promise<boolean> | undefined
 

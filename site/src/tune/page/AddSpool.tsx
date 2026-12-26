@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useState } from 'react'
 import checked from '../../check/page/check.module.css'
 import { bambu, generic, makers, rangeOf } from '../data.ts'
 import { type Entry, line, type Spool } from '../log.ts'
+import { notSaved } from '../store.ts'
 import { STUDIO } from '../tests.ts'
 import RangeText from './RangeText.tsx'
 import styles from './tune.module.css'
@@ -14,7 +15,7 @@ const options = (names: string[]) => names.map((name) => <option key={name}>{nam
 export default function AddSpool({ save, cancel }: { save: (spool: Spool, entries: Entry[]) => Promise<void>; cancel?: () => void }): ReactNode {
   const [filament, setFilament] = useState(makers[0]!)
   const [material, setMaterial] = useState('Generic PLA')
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState('')
   const preset = filament === OTHER ? material : filament
   const range = rangeOf(preset, '0.4')
 
@@ -36,8 +37,8 @@ export default function AddSpool({ save, cancel }: { save: (spool: Spool, entrie
     const dried = text('dried')
     try {
       await save(spool, dried ? [line({ spool: spool.id, what: 'dried', old: null, new: dried, reason: 'Entered with the spool', place: null, studio: STUDIO, photo: null }, [])] : [])
-    } catch {
-      setFailed(true)
+    } catch (error) {
+      setFailed(notSaved(error))
     }
   }
   return (
@@ -45,7 +46,7 @@ export default function AddSpool({ save, cancel }: { save: (spool: Spool, entrie
       <label className={styles.wide}>
         Filament
         <select value={filament} onChange={(event) => setFilament(event.target.value)}>
-          <optgroup label="Filamend has a preset">{options(makers)}</optgroup>
+          <optgroup label="With a Filamend preset">{options(makers)}</optgroup>
           <optgroup label="Bambu Lab">{options(bambu)}</optgroup>
           <option value={OTHER}>Another filament</option>
         </select>
@@ -82,12 +83,12 @@ export default function AddSpool({ save, cancel }: { save: (spool: Spool, entrie
         <input name="color" type="color" defaultValue="#808080" />
       </label>
       <label>
-        Last dried on (if you know)
+        Last dried, if you know
         <input name="dried" type="date" max={today()} />
       </label>
       {failed && (
         <p role="alert" className={styles.wide}>
-          The browser could not save the spool. Nothing was stored.
+          {failed}
         </p>
       )}
       <div className={`${styles.row} ${styles.wide}`}>

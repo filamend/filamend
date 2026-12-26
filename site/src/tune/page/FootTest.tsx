@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from 'react'
 import checked from '../../check/page/check.module.css'
-import { bedFor, hotend, rangeOf } from '../data.ts'
+import { bedFor, rangeOf } from '../data.ts'
 import { COMPENSATIONS, cubeName, pick, project, type Widths } from '../foot.ts'
 import type { Place } from '../log.ts'
 import { save as download } from './Safe.tsx'
@@ -17,19 +17,15 @@ function Higher({ preset, place }: { preset: string; place: Place }) {
   const cooler = /PLA/.test(preset) && bed > 50 && (rangeOf(preset, place.nozzle)?.bed?.[0] ?? 50) <= 50
   return (
     <div className={checked.note}>
-      <p>
-        <strong>The setting changes the first layer only, so it cannot reach this bulge.</strong> You can save the best value above, but part of the foot stays.
-      </p>
-      <ol>
+      <p>The setting changes the first layer only. For the rest, {cooler ? 'one of these' : 'this'} may help:</p>
+      <ul>
         {cooler && (
           <li>
-            Set the bed to 50 °C from layer 2 on, now {bed} °C: Filament &gt; Filament &gt; Print temperature, {place.plate}, other layers. Leave the initial layer as it
-            is. Print the cubes again.
+            Set the {place.plate} from {bed} to 50 °C for Other layers (Filament &gt; Filament &gt; Print temperature). Corners lift? Go back.
           </li>
         )}
-        <li>{cooler ? 'Still there? Give' : 'Give'} the model a steep chamfer at the bottom edge, as high as the bulge.</li>
-      </ol>
-      <p className={checked.menu}>Neither is proven by a print yet.</p>
+        <li>Give your model a small chamfer at the bottom.</li>
+      </ul>
     </div>
   )
 }
@@ -51,42 +47,29 @@ export default function FootTest({
   const [high, setHigh] = useState(false)
   const change = (at: number, key: keyof Widths) => (value: string) => setRows(rows.map((row, i) => (i === at ? { ...row, [key]: value } : row)))
   return (
-    <Card title="Elephant foot" why="Only for parts that must fit: the first layer is squeezed wider than the rest." first={first} again={again}>
-      <p>
-        Five 20 mm cubes on one plate, each with its own <em>Elephant foot compensation</em>. Grooves in the top tell them apart.
-      </p>
+    <Card title="Elephant foot" why="Only for parts that must fit: the first layer comes out wider." first={first} again={again}>
+      <p>Five cubes, each with its own Elephant foot compensation. The result counts for this plate and layer height only.</p>
       <div className={styles.row}>
         <button type="button" onClick={() => download(project(), 'filamend-elephant-foot.3mf')}>
           Download the five cubes
         </button>
       </div>
-      <p>
-        <strong>Nobody has opened this file in Bambu Studio yet.</strong> It is built from the program's source. Check it as in step 3 before you print.
-      </p>
       <ol>
+        <li>File &gt; Open Project. Bambu Studio may say it loads "geometry data and color data only". Go on.</li>
+        <li>Choose printer, plate, filament and {place.layer} mm layers.</li>
         <li>
-          In Bambu Studio: <strong>File &gt; Open Project</strong>. Do not import it as geometry only: that drops the five values. Bambu Studio will say that the file is not
-          from Bambu Lab and that it loads geometry only. The values should be there all the same.
+          Under Process, switch to Objects and click each cube. Elephant foot compensation must be {COMPENSATIONS.join(', ')} mm for 1 to 5 grooves, Brim type No-brim.
+          Type in what is missing. No such setting? Turn on Advance.
         </li>
-        <li>
-          Choose the H3C with the {place.nozzle} mm nozzle, {hotend(place.variant)} flow, the {place.plate}, your filament preset and a print preset with {place.layer} mm layers.
-        </li>
-        <li>
-          Under Process, switch to <em>Objects</em> and click each cube. Quality must show Elephant foot compensation {COMPENSATIONS.join(', ')} mm, for the cubes with 1 to 5
-          grooves. If the setting itself is missing, turn on <em>Advance</em> beside Process. If a value is missing, type it in there. Brim type is No-brim for all.
-        </li>
-        <li>Print. Let the bed cool down before you take the cubes off.</li>
+        <li>Print. Let the plate cool to room temperature before you take the cubes off.</li>
+        <li>Measure in the middle of a side, always in the same direction. Let the jaws touch lightly.</li>
       </ol>
-      <p>
-        <strong>What to look for:</strong> measure each cube at the very bottom and at 10 mm height, with a caliper that shows 0.01 mm. Measure in the middle of the side, not at
-        the corners, always in the same direction, and press lightly.
-      </p>
       <fieldset className={styles.cubes}>
         <legend>Widths in mm</legend>
         {rows.map((row, i) => (
           <div key={COMPENSATIONS[i]} role="group" aria-label={cubeName(i)}>
             <span>{cubeName(i)}</span>
-            <Input field={{ id: `bottom${i}`, label: 'Bottom' }} value={row.bottom} change={change(i, 'bottom')} />
+            <Input field={{ id: `bottom${i}`, label: 'Very bottom' }} value={row.bottom} change={change(i, 'bottom')} />
             <Input field={{ id: `middle${i}`, label: 'At 10 mm' }} value={row.middle} change={change(i, 'middle')} />
           </div>
         ))}
@@ -104,12 +87,7 @@ export default function FootTest({
         }}
       />
       {high && <Higher preset={preset} place={place} />}
-      <Sources
-        of={[
-          { text: "Bambu's guide to the elephant foot", url: 'https://wiki.bambulab.com/en/software/bambu-studio/parameter/elephant-foot' },
-          { text: 'Bambu Studio source: first layer only', url: 'https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintObjectSlice.cpp#L2290-L2304' },
-        ]}
-      />
+      <Sources of={[{ text: "Bambu's guide to the elephant foot", url: 'https://wiki.bambulab.com/en/software/bambu-studio/parameter/elephant-foot' }]} />
     </Card>
   )
 }

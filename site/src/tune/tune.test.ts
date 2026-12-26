@@ -32,11 +32,11 @@ describe('the sums', () => {
     expect(work(what, values)).toMatchObject({ value })
   })
   it.each<[string, Parameters<typeof work>, RegExp]>([
-    ['above the maker’s range', ['nozzle_temperature', { block: '250' }], /above the highest.*245/],
-    ['below the maker’s range', ['nozzle_temperature', { block: '200' }], /below the lowest.*205/],
-    ['a flow value from a print that was bad from the plate on', ['filament_max_volumetric_speed', { start: '0.8', step: '0.1', height: '0' }], /start lower.*0\.4/],
-    ['more flow than Studio takes', ['filament_max_volumetric_speed', { start: '5', step: '5', height: '40' }], /at most 60/],
-    ['more retraction than Bambu advises', ['filament_retraction_length', { start: '0', step: '0.1', height: '30' }], /dry the spool/],
+    ['above the maker’s range', ['nozzle_temperature', { block: '250' }], /^Outside 205 to 245 °C/],
+    ['below the maker’s range', ['nozzle_temperature', { block: '200' }], /^Outside 205 to 245 °C/],
+    ['a flow value from a print that was bad from the plate on', ['filament_max_volumetric_speed', { start: '0.8', step: '0.1', height: '0' }], /starting at 0\.4/],
+    ['more flow than any filament takes', ['filament_max_volumetric_speed', { start: '5', step: '5', height: '40' }], /^Over 60/],
+    ['more retraction than Bambu advises', ['filament_retraction_length', { start: '0', step: '0.1', height: '30' }], /Dry the spool/],
   ])('refuses %s', (_, [what, values], problem) => {
     expect(work(what, values)).toEqual({ problem: expect.stringMatching(problem) })
   })
@@ -55,14 +55,14 @@ describe('the elephant foot test', () => {
   const rows = (...bottoms: string[]) => bottoms.map((bottom) => ({ bottom, middle: '20.00' }))
   it('takes the smallest foot that is not under size', () => {
     expect(pick(rows('20.30', '20.12', '20.04', '19.95', '19.80'))).toMatchObject({ value: '0.15' })
-    expect(pick(rows('20.30', '20.12', '20.08', '19.95', '19.80'))).toMatchObject({ value: '0.15', note: expect.stringMatching(/0\.08 mm of foot are left/) })
+    expect(pick(rows('20.30', '20.12', '20.08', '19.95', '19.80'))).toMatchObject({ value: '0.15', says: [expect.stringMatching(/0\.08 mm are left/)] })
     expect(pick(rows('20.30', '20.12', '20.04', '19.95', ''))).toBeUndefined()
-    expect(pick(rows('20.01', '19.95', '19.90', '19.85', '19.80'))).toMatchObject({ value: '0', note: expect.stringMatching(/none is needed/) })
+    expect(pick(rows('20.01', '19.95', '19.90', '19.85', '19.80'))).toMatchObject({ value: '0', says: ['No compensation needed.'] })
     expect(pick(rows('19.95', '19.94', '19.93', '19.92', '19.91'))).toEqual({ problem: expect.stringMatching(/Measure again/) })
     expect(pick(rows('2.03', '20.12', '20.04', '19.95', '19.8'))).toHaveProperty('problem')
   })
   it('takes the smaller compensation when only noise speaks for a bigger one', () => {
-    expect(pick(rows('20.20', '20.10', '20.01', '20.02', '20.00'))).toMatchObject({ value: '0.15', note: expect.stringMatching(/smallest compensation/) })
+    expect(pick(rows('20.20', '20.10', '20.01', '20.02', '20.00'))).toMatchObject({ value: '0.15', says: ['The smallest value that is enough.'] })
   })
   it('makes closed cubes that face outward', () => {
     for (let grooves = 1; grooves <= COMPENSATIONS.length; grooves++) {
@@ -139,6 +139,8 @@ describe('export and import', () => {
   })
   it.each<[string, string, RegExp]>([
     ['another file', '{"a":1}', /not a Filamend tuning log/],
+    ['a file cut off in the middle', '{"filamend":"tuning log","ver', /damaged/],
+    ['a file that is no JSON', 'G28', /not a Filamend tuning log/],
     ['a newer version', '{"filamend":"tuning log","version":2}', /newer version/],
     ['a photo from a server', write(logOf({ ...result('nozzle_temperature', '215', '220'), photo: 'https://example.com/a.jpg' })), /damaged/],
     ['a value that is no number', write(logOf(result('nozzle_temperature', '<b>', '220'))), /damaged/],

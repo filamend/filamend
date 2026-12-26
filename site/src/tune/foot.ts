@@ -24,22 +24,23 @@ export function pick(rows: Widths[]): Outcome {
     bottom.trim() && middle.trim() ? [{ compensation: COMPENSATIONS[i]!, foot: Number(tidy(Number(bottom) - Number(middle))), sizes: [Number(bottom), Number(middle)] }] : [],
   )
   if (cubes.length < COMPENSATIONS.length) return undefined
-  if (cubes.some(({ sizes }) => sizes.some((size) => !(size > 18 && size < 22)))) return { problem: 'The cubes are 20 mm wide. One of the numbers is far from that.' }
-  if (cubes[0]!.foot < -NOISE) return { problem: 'The cube without compensation is narrower at the bottom. Measure again, away from the corners.' }
+  if (cubes.some(({ sizes }) => sizes.some((size) => !(size > 18 && size < 22)))) return { problem: 'The cubes are 20 mm wide. Check your numbers.' }
+  if (cubes[0]!.foot < -NOISE) return { problem: 'Cube 1 cannot be narrower at the bottom. Measure again, away from the corners.' }
   // under size by more than the noise is no choice; the cube without compensation always is one
   const fit = cubes.filter(({ foot }) => foot >= -NOISE)
   const [smallest] = [...fit].sort((a, b) => a.foot - b.foot)
   const best = fit.find(({ foot }) => foot <= GOOD) ?? smallest!
+  // not a bigger one, even if it reads better: it only makes the bottom narrower, and a caliper may not show that
   const why =
     best.foot > GOOD
-      ? `${tidy(best.foot)} mm of foot are left. Filamend aims at ${GOOD} mm or less.`
+      ? `The best of the five. ${tidy(best.foot)} mm are left.`
       : best.compensation === '0'
-        ? `Without compensation the foot is not more than ${GOOD} mm, so none is needed.`
-        : `This is the smallest compensation with a foot of not more than ${GOOD} mm. More would only make the bottom narrower, and a caliper may not show that: its jaws can rest on the wall above.`
+        ? 'No compensation needed.'
+        : 'The smallest value that is enough.'
   return {
     value: best.compensation,
     sum: `Foot with ${cubes.map(({ compensation, foot }) => `${compensation}: ${tidy(foot).replace('-', '−')}`).join(', ')} mm`,
-    note: why,
+    says: [why],
   }
 }
 

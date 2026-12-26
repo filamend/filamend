@@ -14,7 +14,7 @@ export function Card({ title, why, first, again, children }: { title: string; wh
     <details className={styles.test} open={first || undefined}>
       <summary>
         <strong>{title}</strong>
-        <span className={checked.menu}>{again ? 'Once more: the temperature changed after this test.' : why}</span>
+        <span className={checked.menu}>{again ? 'Once more: the temperature has changed.' : why}</span>
       </summary>
       {children}
     </details>
@@ -48,7 +48,7 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
   const [photo, setPhoto] = useState<string | null>(null)
   const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
-  // a new number empties the file field, which only the browser can fill
+  // a new number closes the box and empties the file field, which only the browser can fill
   const [round, setRound] = useState(0)
   const found = outcome && 'value' in outcome ? outcome : undefined
 
@@ -60,7 +60,7 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
     try {
       setPhoto(await shrink(file))
     } catch {
-      setProblem('This browser cannot open the picture. Save it as JPEG and try again.')
+      setProblem('This browser cannot open the picture. Try a JPEG.')
     }
     setBusy(false)
   }
@@ -84,31 +84,35 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
             <p className={styles.value}>
               {found.value} {unit}
             </p>
-            <p>{found.sum}</p>
-            {found.note && <p>{found.note}</p>}
+            {found.says.map((text) => (
+              <p key={text}>{text}</p>
+            ))}
           </>
         )}
       </div>
-      <div className={styles.form}>
-        <label>
-          Remark (if you like)
-          <input value={note} maxLength={300} onChange={(event) => setNote(event.target.value)} />
-        </label>
-        <label>
-          Photo (if you like)
-          <input key={round} type="file" accept="image/*" onChange={(event) => void choose(event.target.files?.[0])} />
-          <span className={checked.menu}>It is made smaller, and its location data is removed.</span>
-        </label>
-        {problem && (
-          <p role="alert" className={styles.wide}>
-            {problem}
-          </p>
-        )}
-        <div className={`${styles.row} ${styles.wide}`}>
-          <button type="button" className={checked.primary} disabled={!found || busy} onClick={() => void store()}>
-            Save the result
-          </button>
+      <details key={round} className={styles.fold}>
+        <summary>Add a remark or photo</summary>
+        <div className={styles.form}>
+          <label>
+            Remark
+            <input value={note} maxLength={300} onChange={(event) => setNote(event.target.value)} />
+          </label>
+          <label>
+            Photo
+            <input type="file" accept="image/*" onChange={(event) => void choose(event.target.files?.[0])} />
+            <span className={checked.menu}>Photos lose their location.</span>
+          </label>
+          {problem && (
+            <p role="alert" className={styles.wide}>
+              {problem}
+            </p>
+          )}
         </div>
+      </details>
+      <div className={styles.row}>
+        <button type="button" className={checked.primary} disabled={!found || busy} onClick={() => void store()}>
+          Save the result
+        </button>
       </div>
     </>
   )
@@ -116,21 +120,22 @@ export function Finish({ outcome, unit, save, clear }: { outcome: Outcome; unit:
 
 export function Sources({ of }: { of: Test['sources'] }): ReactNode {
   return (
-    <p className={checked.source}>
-      Source:{' '}
-      {of.map(({ text, url }, i) => (
-        <span key={url}>
-          {i > 0 && '; '}
-          <Away to={url}>{text}</Away>
-        </span>
-      ))}
-    </p>
+    <details className={styles.fold}>
+      <summary>Sources</summary>
+      <ul>
+        {of.map(({ text, url }) => (
+          <li key={url}>
+            <Away to={url}>{text}</Away>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 
 const UNITS: Partial<Record<Test['what'], string>> = { nozzle_temperature: '°C', filament_max_volumetric_speed: 'mm³/s', filament_retraction_length: 'mm' }
 
-/** One test of Bambu Studio: how to start it, what to look for, what was read, and the value. */
+/** One test of Bambu Studio: the steps, what was read, and the value. */
 export default function TestForm({ test, save, first, again }: { test: Test; save: (found: Result) => Promise<boolean>; first: boolean; again: boolean }): ReactNode {
   // only what was typed: the defaults may change when another window saves a result
   const [typed, setTyped] = useState<Values>({})
@@ -141,22 +146,16 @@ export default function TestForm({ test, save, first, again }: { test: Test; sav
     <Card title={test.title} why={test.why} first={first} again={again}>
       <ol>
         {test.how.map((step) => (
-          <li key={step}>{step}</li>
+          <li key={step}>{step.split('**').map((text, i) => (i % 2 === 1 ? <strong key={text}>{text}</strong> : text))}</li>
         ))}
       </ol>
-      <p>
-        <strong>What to look for:</strong> {test.look}
-      </p>
+      <div className={styles.form}>{inputs(test.read)}</div>
       {test.used.length > 0 && (
-        <fieldset className={styles.form}>
-          <legend>The test was started with</legend>
-          {inputs(test.used)}
-        </fieldset>
+        <details className={styles.fold}>
+          <summary>I used other numbers</summary>
+          <div className={styles.form}>{inputs(test.used)}</div>
+        </details>
       )}
-      <fieldset className={styles.form}>
-        <legend>What you read</legend>
-        {inputs(test.read)}
-      </fieldset>
       <Finish outcome={test.work(values)} unit={UNITS[test.what] ?? ''} save={save} clear={() => setTyped({})} />
       <Sources of={test.sources} />
     </Card>

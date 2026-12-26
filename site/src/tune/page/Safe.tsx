@@ -40,20 +40,20 @@ export default function Safe({ log, changed }: { log: Log; changed: () => Promis
       await changed()
       setSaid({
         text:
-          `Added ${count(fresh.spools.length, 'spool', 'spools')} and ${count(fresh.entries.length, 'line', 'lines')}. ` +
-          `${count(same, 'item was', 'items were')} already here. Nothing was deleted.` +
-          (differ > 0 ? ` ${count(differ, 'item differs', 'items differ')} from the file: the version in this browser stays.` : ''),
+          `Added ${count(fresh.spools.length, 'spool', 'spools')} and ${count(fresh.entries.length, 'line', 'lines')}.` +
+          (same > 0 ? ` ${count(same, 'was', 'were')} already here.` : '') +
+          (differ > 0 ? ` ${count(differ, 'differs', 'differ')} from the file: yours ${differ === 1 ? 'stays' : 'stay'}.` : ''),
       })
     } catch (error) {
-      setSaid({ failed: true, text: error instanceof LogError ? error.message : 'The browser could not save the import. Nothing was changed.' })
+      setSaid({ failed: true, text: error instanceof LogError ? error.message : 'The import was not saved. Nothing has changed.' })
     }
   }
   return (
     <section className={`${styles.safe} ${open >= REMIND ? styles.remind : checked.note}`} aria-labelledby="safe">
       <h2 id="safe">{open >= REMIND ? `${open} lines are only in this browser` : 'Keep your log safe'}</h2>
       <p>
-        The log stays in this browser and is sent nowhere. <strong>Clearing the browser's data deletes it,</strong> and some browsers do that by themselves when a
-        page is not opened for a while. A private window forgets it when you close it. Export it to a file now and then. An import adds what is missing and deletes nothing.
+        Your log is only in this browser. <strong>It is gone when you clear the browser's data</strong> or close a private window. Safari also deletes it after seven days
+        of use without a visit here. Export it now and then.
       </p>
       <div className={styles.row}>
         <button type="button" onClick={exportAll} disabled={log.spools.length === 0}>

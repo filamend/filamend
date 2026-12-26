@@ -19,8 +19,6 @@ export interface Maker {
   parents: Record<string, string>
   source: string
   url: string | null
-  /** The day it was read; null where nobody wrote it down. */
-  read: string | null
 }
 
 export interface Stock {

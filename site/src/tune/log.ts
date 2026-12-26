@@ -105,7 +105,8 @@ const KIND = 'tuning log'
 /** A file the page cannot take, with a message for the person who chose it. */
 export class LogError extends Error {}
 
-const broken = () => new LogError('This file is damaged or was changed by hand. Nothing was imported.')
+const broken = () => new LogError('This file is damaged or was changed. Nothing was imported.')
+const other = () => new LogError('This is not a Filamend tuning log.')
 
 function record(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw broken()
@@ -179,11 +180,11 @@ export function read(file: string): Log {
   try {
     value = JSON.parse(file)
   } catch {
-    throw new LogError('This file is damaged or is not a Filamend tuning log. Nothing was imported.')
+    throw file.includes('"filamend"') ? broken() : other()
   }
   const v = record(value)
-  if (v.filamend !== KIND || typeof v.version !== 'number') throw new LogError('This is not a Filamend tuning log.')
-  if (v.version > VERSION) throw new LogError('This file comes from a newer version of this page. Reload the page, then import it again.')
+  if (v.filamend !== KIND || typeof v.version !== 'number') throw other()
+  if (v.version > VERSION) throw new LogError('This file is from a newer version. Reload the page and try again.')
   if (v.version !== VERSION || !Array.isArray(v.spools) || !Array.isArray(v.entries)) throw broken()
   return { spools: v.spools.map(spoolOf), entries: v.entries.map(entryOf) }
 }

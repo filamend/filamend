@@ -49,8 +49,8 @@ export default function Tune(): ReactNode {
   const problem = failed && (
     <p role="alert">
       {failed === 'outdated'
-        ? 'A newer version of this page is in use. Reload this window, or it cannot save anything.'
-        : 'This browser does not let the page store anything, so results would be lost. A private window can be the reason. Try a normal window or another browser.'}
+        ? 'Reload this page, or it cannot save.'
+        : 'This browser does not let the page save. Try a normal window or another browser.'}
     </p>
   )
   if (log && spool) {
@@ -65,7 +65,7 @@ export default function Tune(): ReactNode {
   return (
     <main className={checked.page}>
       <h1>Tune a filament</h1>
-      <p className={styles.lead}>Find the values for a spool with a few small prints, and keep them. For the Bambu Lab H3C and Bambu Studio 2.9.2.</p>
+      <p className={styles.lead}>Find the best values for a spool with a few small prints. For the Bambu Lab H3C and Bambu Studio 2.9.2.</p>
       {problem}
       {log && (
         <>
@@ -86,7 +86,7 @@ export default function Tune(): ReactNode {
                           <span>
                             <strong>{name}</strong>
                             <span className={checked.menu}>
-                              {maker} {product}, {lines === 1 ? '1 line' : `${lines} lines`} in the log
+                              {maker} {product}, {lines === 1 ? '1 line' : `${lines} lines`}
                             </span>
                           </span>
                         </a>
