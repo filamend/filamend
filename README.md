@@ -12,7 +12,7 @@ v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; th
 
 ## Check a sliced file
 
-[Drop a sliced file on this page](https://filamend.github.io/filamend/check) before you print it: it shows what is likely to go wrong and which setting fixes it, for the H3C. It runs in the browser and sends nothing.
+[Drop a sliced file on this page](https://filamend.github.io/filamend/check) before you print it: it shows what is likely to go wrong and which setting fixes it, for the H3C. It runs in the browser and sends nothing. Once opened, it also works without network, at the address the link leads to (`/next/check`).
 
 ## Download
 

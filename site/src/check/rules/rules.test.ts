@@ -52,6 +52,16 @@ it('names the filament that is wrong when a plate uses two', async () => {
   expect(found.map((f) => f.title)).toEqual(['Filament 2 (Bambu PLA Matte @BBL H3C) prints too hot'])
 })
 
+const own = { filament_settings_id: quoted('My PLA'), inherits_group: ';"Generic PLA @BBL H3C";' }
+
+it('warns of a preset of your own outside the range of its Bambu preset, and names the bed with it', async () => {
+  const hot = { nozzle_temperature: '300', nozzle_temperature_initial_layer: '300', nozzle_temperature_range_high: '300' }
+  const found = await findings(await edited('box', { ...own, ...hot, ...bed('110') }))
+  expect(found.map((f) => f.rule)).toEqual(['temperature'])
+  expect(found[0]!.evidence).toMatch(/300 °C.*190 to 240 °C.*maker's range is not known.*110 °C.*Bambu's stock value is 55 °C/)
+  expect(found[0]!.fixes[0]!.change).toMatch(/on the spool/)
+})
+
 describe('says what it did not check', () => {
   const topics = async (file: Blob) => {
     const { findings, checked, skipped } = await result(file)
@@ -59,13 +69,12 @@ describe('says what it did not check', () => {
     return { checked, skipped: Object.fromEntries(skipped.flatMap(({ what, because }) => what.map((w) => [w, because]))) }
   }
 
-  it('a preset of your own, far outside the range of its Bambu preset', async () => {
-    const own = { filament_settings_id: quoted('My PLA'), inherits_group: ';"Generic PLA @BBL H3C";', nozzle_temperature: '300', nozzle_temperature_initial_layer: '300', nozzle_temperature_range_high: '300', ...bed('110') }
-    const { checked, skipped } = await topics(await edited('box', own))
+  it('a preset of your own inside the range of its Bambu preset, also with a hot bed', async () => {
+    const { checked, skipped } = await topics(await edited('box', { ...own, ...bed('110') }))
     expect(checked).toEqual(['preset', 'outer wall speed', 'plate'])
-    expect(skipped['flow limit']).toMatch(/25 mm³\/s, and Bambu's preset has 12 mm³\/s/)
-    expect(skipped['nozzle temperature']).toMatch(/300 °C.*"Generic PLA @BBL H3C" is 190 to 240 °C.*Compare/)
+    expect(skipped['nozzle temperature']).toMatch(/maker's range for "My PLA" is not known.*220 °C.*inside Bambu's range/)
     expect(skipped['bed temperature']).toMatch(/110 °C.*45 to 55 °C.*Compare/)
+    expect(skipped['flow limit']).toMatch(/25 mm³\/s, and Bambu's preset has 12 mm³\/s/)
   })
 
   it('settings the file does not hold', async () => {
