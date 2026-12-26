@@ -59,6 +59,12 @@ export const settings: Record<string, Setting> = {
     menu: 'Filament > Filament > Volumetric speed limitation',
     unit: 'mm³/s',
   },
+  filament_retraction_length: {
+    name: 'Retraction length',
+    menu: 'Filament > Setting Overrides > Retraction > Length (tick the box before it)',
+    unit: 'mm',
+    options: { nil: "the printer's" },
+  },
   slow_down_for_layer_cooling: { name: 'Slow printing down for better layer cooling', menu: cooling, options: onOff },
   slow_down_layer_time: { name: 'Max fan speed threshold, layer time', menu: cooling, unit: 's' },
   slow_down_min_speed: { name: 'Min print speed', menu: cooling, unit: 'mm/s' },
@@ -75,8 +81,7 @@ export const settings: Record<string, Setting> = {
 /** A stored value as Bambu Studio shows it, with its unit. */
 export function shown(key: string, value: string): string {
   const setting = settings[key]
-  const text = setting?.options?.[value] ?? value
-  return setting?.unit ? `${text} ${setting.unit}` : text
+  return setting?.options?.[value] ?? (setting?.unit ? `${value} ${setting.unit}` : value)
 }
 
 const names: Record<string, string> = {

@@ -1,7 +1,11 @@
-import { type ReactNode, useMemo } from 'react'
+import useBaseUrl from '@docusaurus/useBaseUrl'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import type { Log } from '../../tune/log.ts'
+import { match } from '../../tune/match.ts'
+import { load } from '../../tune/store.ts'
 import { stock } from '../data/index.ts'
 import { plateName } from '../data/settings.ts'
-import type { Filament, Read } from '../read/index.ts'
+import type { Filament, Read, Sliced } from '../read/index.ts'
 import { changes, check, compared, type Finding, jumps, printerOf } from '../rules/index.ts'
 import styles from './check.module.css'
 import WallChart from './WallChart.tsx'
@@ -9,7 +13,7 @@ import WallChart from './WallChart.tsx'
 const version = (app: string) => app.replace(/\b0(\d)/g, '$1')
 
 /** A link that keeps the result: it opens a new tab. */
-const Away = ({ to, children }: { to: string; children: ReactNode }) => (
+export const Away = ({ to, children }: { to: string; children: ReactNode }) => (
   <a href={to} target="_blank" rel="noreferrer" title="Opens in a new tab">
     {children}
   </a>
@@ -59,6 +63,47 @@ const tools = (filaments: Filament[], diameter: string) => {
   return `${count} × ${diameter} mm${kinds.length > 0 ? `, ${kinds.join(' and ')}` : ''}`
 }
 
+/** Whether the file uses the values that the tuning log of this browser found for its filaments. */
+function Tested({ sliced }: { sliced: Sliced }) {
+  const [log, setLog] = useState<Log>()
+  const tune = useBaseUrl('/tune')
+  useEffect(() => {
+    // no log: the check works without it
+    load().then(setLog, () => undefined)
+  }, [])
+  const matches = useMemo(() => (log ? match(sliced, log) : []), [log, sliced])
+  if (matches.length === 0) return null
+  return (
+    <>
+      <h2>Your tuning log</h2>
+      {matches.map(({ filament, spool, different }, i) => (
+        <div key={`${filament} ${spool.id}`} className={styles.note}>
+          {matches[i - 1]?.filament !== filament && matches[i + 1]?.filament === filament && (
+            <p>
+              <strong>Filament {filament}: which spool is it?</strong> The file only says {spool.maker} {spool.product}.
+            </p>
+          )}
+          <h3>
+            {filament}. <Away to={`${tune}#${spool.id}`}>{spool.name}</Away>
+          </h3>
+          {different.length === 0 ? (
+            <p>The file uses your tested values.</p>
+          ) : (
+            <ul>
+              {different.map(({ name, menu, file, tested }) => (
+                <li key={name}>
+                  <strong>{name}:</strong> {file} in the file, {tested} in your log.
+                  <span className={styles.menu}>{menu}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </>
+  )
+}
+
 /** What the page found in one plate. */
 export default function Report({ read: { sliced } }: { read: Read }): ReactNode {
   const { findings, more, checked, skipped, notes } = useMemo(() => check(sliced, stock), [sliced])
@@ -101,6 +146,8 @@ export default function Report({ read: { sliced } }: { read: Read }): ReactNode 
           </ul>
         </div>
       )}
+
+      <Tested sliced={sliced} />
 
       <h2>The walls of the part</h2>
       <WallChart key={jumped.length + layers.length} layers={layers} jumps={jumped} />

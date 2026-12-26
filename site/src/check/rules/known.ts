@@ -38,10 +38,7 @@ export const isOwn = (stock: Stock, filament: Filament): boolean =>
 export const stockProcess = (stock: Stock, { config }: Sliced): StockPreset | undefined =>
   stock.process[config.print_settings_id ?? ''] ?? stock.process[texts(config.inherits_group)[0] ?? '']
 
-export const makerSource = (maker: Maker) => ({
-  text: `${maker.source}${maker.read ? `. Read on ${maker.read}` : '. The day it was read is not recorded'}`,
-  url: maker.url,
-})
+export const makerSource = ({ source, url }: Maker) => ({ text: source, url })
 
 export const label = (filament: Filament): string => `Filament ${filament.number} (${filament.preset})`
 

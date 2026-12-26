@@ -28,7 +28,7 @@
     "filament_vendor": [
         "SUNLU"
     ],
-    "filament_notes": "SUNLU TDS: 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-230), bed 50-60, density 1.31. Decorative or light-duty (39 MPa). Dry at 50 C (TDS); the usual 6-8 h has no recorded source.",
+    "filament_notes": "SUNLU data sheet for PLA Matte (https://media.sunlu.com/prod/20260330/b42c1ff4-b3d1-42e4-82a3-b85523647407.pdf?filename=TDS). 205-245 C (205-215 at 50-100 mm/s, 215-245 at 100-230), bed 50-60, density 1.31. Decorative or light-duty (39 MPa). Dry at 50 C (TDS); the usual 6-8 h has no recorded source.",
     "compatible_printers": [
         "Bambu Lab H3C 0.4 nozzle",
         "Bambu Lab H3C 0.6 nozzle",

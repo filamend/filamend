@@ -28,7 +28,7 @@
     "filament_vendor": [
         "SUNLU"
     ],
-    "filament_notes": "SUNLU TDS (https://media.sunlu.com/prod/20260330/7d61617c-7540-4ae2-88d3-a0d206e5d801.pdf?filename=TDS): 250-260 C at 50-100 mm/s, 260-280 at 100-200, bed 80-100 on textured PEI with glue (TDS p2), density 1.04, HDT 101. Dry at 80 C (TDS); the usual 8 h has no recorded source. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
+    "filament_notes": "SUNLU data sheet for ASA (https://media.sunlu.com/prod/20260330/7d61617c-7540-4ae2-88d3-a0d206e5d801.pdf?filename=TDS). 250-260 C at 50-100 mm/s, 260-280 at 100-200, bed 80-100 on textured PEI with glue (TDS p2), density 1.04, HDT 101. Dry at 80 C (TDS); the usual 8 h has no recorded source. Chamber: the H3C stock 60 C (Generic ASA @BBL H3C 0.2 and 0.4 nozzle, Bambu Studio 2.9.1); no maker, OrcaFilamentLibrary (OrcaSlicer 2.4.2) or online database value found.",
     "compatible_printers": [
         "Bambu Lab H3C 0.4 nozzle",
         "Bambu Lab H3C 0.6 nozzle",

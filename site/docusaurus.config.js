@@ -55,8 +55,9 @@ module.exports = async () => ({
       // empty alt: the title beside it names the site
       logo: { alt: "", src: "mark-light.svg", srcDark: "mark-dark.svg", ...(next && { href: "https://filamend.github.io/filamend/", target: "_top" }) },
       items: [
-        // _top loads the page anew: in the release's site /check leads to the one of main (.github/workflows/pages.yml)
+        // _top loads the page anew: in the release's site /check and /tune lead to the ones of main (.github/workflows/pages.yml)
         { to: "/check", target: "_top", label: "Check a sliced file", position: "left" },
+        { to: "/tune", target: "_top", label: "Tune a filament", position: "left" },
         { ...released("/docs/install"), label: "Install", position: "left" },
         { ...released("/docs/profiles"), label: "What the presets do", position: "left" },
         { ...released("/docs/catalog"), label: "Catalog", position: "left" },

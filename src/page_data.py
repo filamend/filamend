@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the data of the sliced file check (site/src/check/): Bambu's stock values and the makers' ranges.
+"""Generate the data of the sliced file check and the tuning log: Bambu's stock values and the makers' ranges.
 
 Usage: page_data.py           rewrite site/src/check/data/stock.json
        page_data.py --check   exit 1 when the committed file differs (the drift test runs this too)
@@ -12,7 +12,6 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import cast
 
 from generate import PLATE_KEYS, VENDOR, Filament, filament_groups, filaments, printer
 from resolve import Preset, Value, names, resolve, source
@@ -45,6 +44,7 @@ FILAMENT_KEYS = (
     "nozzle_temperature_range_high",
     "filament_max_volumetric_speed",
     "filament_flow_ratio",
+    "filament_retraction_length",
     "cooling_slowdown_logic",
     "slow_down_for_layer_cooling",
     "slow_down_layer_time",
@@ -54,7 +54,6 @@ FILAMENT_KEYS = (
     "fan_max_speed",
 )
 _BED = re.compile(r"\bbed (\d+)-(\d+)")
-_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
 _URL = re.compile(r"https://[^\s)]+")
 
 
@@ -83,17 +82,17 @@ def maker(name: str, filament: Filament) -> dict[str, object]:
         msg = f"{name}: the notes give no bed range (bed LOW-HIGH)"
         raise ValueError(msg)
     said = notes.split(". ")[0].rstrip(".")
-    url, dates = _URL.search(said), cast("list[str]", _DATE.findall(notes))
+    url = _URL.search(said)
     groups = filament_groups(printer(), filament)
     return {
         "material": filament["material"],
         "nozzle": [s["nozzle_temperature_range_low"], s["nozzle_temperature_range_high"]],
         "bed": [int(bed[1]), int(bed[2])],
+        "temperature": str(s["nozzle_temperature"]),
         "plates": {k: v for k, v in s.items() if "plate_temp" in k},
         "parents": {nozzle: parent for parent, nozzles in groups.items() for nozzle in nozzles},
         "source": _URL.sub("", said).replace(" ()", ""),
         "url": url[0] if url else None,
-        "read": max(dates, default=None),
     }
 
 
@@ -104,6 +103,8 @@ def render() -> str:
     listed = resolve(p["printer"], VENDOR)["not_support_bed_type"]  # of the model, for every nozzle
     unsupported = listed.split(";") if isinstance(listed, str) else listed
     beds = [f"{k}{part}" for n, k in PLATE_KEYS.items() if n not in unsupported for part in ("_initial_layer", "")]
+    # every hotend type of a nozzle has the same one; a filament preset without its own ("nil") uses it
+    retraction = {m: str(resolve(m, VENDOR)["retraction_length"][0]) for m in machines}
     data = {
         "source": {
             "app": target["app"],
@@ -111,6 +112,7 @@ def render() -> str:
             "url": f"https://github.com/{target['repository']}/tree/{target['tag']}/resources/profiles/{VENDOR}",
         },
         "printers": machines,
+        "retraction": retraction,
         "unsupportedPlates": unsupported,
         "plateKeys": PLATE_KEYS,
         "process": _presets(machines, "print_extruder_variant", PROCESS_KEYS, "outer_wall_speed"),
