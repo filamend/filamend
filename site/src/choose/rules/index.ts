@@ -110,6 +110,7 @@ const broken = ({ open }: Measures): Note[] =>
           text: `${Number((open * 100).toPrecision(2))} % of its edges are not closed, so Bambu Studio has to guess what is inside. Repair it first. The page has not looked for other problems.`,
           fix: { name: 'Fix model', menu: 'Right-click the part (Windows only). On a Mac or Linux, repair it in the program it comes from' },
           source: { text: 'Bambu Studio shows the repair on Windows only (GUI_Factories.cpp)', url: gui('GUI_Factories.cpp', 885) },
+          unproven: OWN,
         },
       ]
 

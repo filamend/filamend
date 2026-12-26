@@ -132,7 +132,7 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
       </div>
       {estimates ? (
         <p className={styles.source}>
-          Estimates for the part as it lies in the file, usually within 15 % of what Bambu Studio says after slicing. A rough surface can take a third longer, a small flat part a third less, and levels that are
+          Estimates for the part as it lies in the file, usually within 15 % of what Bambu Studio says after slicing. A rough surface can take half as long again, a small flat part a third less, and levels that are
           close can swap places. Not included: about 7 minutes before the first layer, supports and brim. No print has been timed yet.
         </p>
       ) : (
