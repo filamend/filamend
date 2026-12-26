@@ -30,6 +30,8 @@ export interface Step {
 export interface Layer {
   /** Top of the layer, in mm. */
   z: number
+  /** The first layer on the plate. With print sequence "by object" every object has one. */
+  first: boolean
   /** Time of its moves in s, without acceleration, tool changes and waiting. */
   time: number
   /** Outer wall speed over all filaments; null without an outer wall. */
@@ -188,11 +190,22 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
       }
     }
     let length = Math.hypot(nx - x, ny - y)
+    // the outermost points of the move
+    let [x0, x1, y0, y1] = [Math.min(x, nx), Math.max(x, nx), Math.min(y, ny), Math.max(y, ny)]
     if (text.charCodeAt(1) !== 49 && (i !== 0 || j !== 0)) {
       // an arc around (x + i, y + j); G2 runs clockwise, and one that ends where it starts is a full turn
-      const turn = Math.atan2(ny - y - j, nx - x - i) - Math.atan2(-j, -i)
-      const angle = text.charCodeAt(1) === 50 ? -turn : turn
-      length = Math.hypot(i, j) * (angle <= 1e-6 ? angle + 2 * Math.PI : angle)
+      const [from, to, radius] = [Math.atan2(-j, -i), Math.atan2(ny - y - j, nx - x - i), Math.hypot(i, j)]
+      const clockwise = text.charCodeAt(1) === 50
+      const whole = 2 * Math.PI
+      let angle = clockwise ? from - to : to - from
+      if (angle <= 1e-6) angle += whole
+      length = radius * angle
+      // right, back, left and front of the circle, where the arc passes them
+      const passes = (side: number) => ((((clockwise ? from - side : side - from) % whole) + whole) % whole) <= angle
+      if (passes(0)) x1 = x + i + radius
+      if (passes(Math.PI / 2)) y1 = y + j + radius
+      if (passes(Math.PI)) x0 = x + i - radius
+      if (passes(-Math.PI / 2)) y0 = y + j - radius
     }
     if (layer && speed > 0) layer.time += (length || Math.abs(nz - z)) / speed
     if (length > 0) {
@@ -202,10 +215,10 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
           object, filament, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity,
           speeds: new Map(), length: 0, plastic: 0, speed: 0, below: null,
         }
-        loop.x0 = Math.min(loop.x0, x, nx)
-        loop.x1 = Math.max(loop.x1, x, nx)
-        loop.y0 = Math.min(loop.y0, y, ny)
-        loop.y1 = Math.max(loop.y1, y, ny)
+        loop.x0 = Math.min(loop.x0, x0)
+        loop.x1 = Math.max(loop.x1, x1)
+        loop.y0 = Math.min(loop.y0, y0)
+        loop.y1 = Math.max(loop.y1, y1)
         if (wall) {
           loop.speeds.set(speed, (loop.speeds.get(speed) ?? 0) + length)
           loop.length += length
@@ -220,10 +233,14 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
     if (text === '; CHANGE_LAYER') {
       closeLayer()
       if (layers.length >= MAX_LAYERS) throw new ReadError('This file has too many layers to be a print.')
-      layer = { z: 0, time: 0, speed: null, walls: [], steps: [] }
+      layer = { z: 0, first: layers.length === 0, time: 0, speed: null, walls: [], steps: [] }
       layers.push(layer)
     } else if (text.startsWith('; Z_HEIGHT: ')) {
-      if (layer) layer.z = Number(text.slice(12)) || 0
+      const height = Number(text.slice(12))
+      if (layer && Number.isFinite(height)) {
+        layer.z = height
+        layer.first = height <= (layers.at(-2)?.z ?? Infinity)
+      }
     } else if (text.startsWith('; FEATURE: ')) feature = text.slice(11)
     else if (text.startsWith('; OBJECT_ID: ')) object = text.slice(13)
     else if (text === '; MACHINE_END_GCODE_START') {
@@ -263,6 +280,9 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
       if (!ended) closeLayer()
       if (layers.length === 0 || !config.filament_settings_id) {
         throw new ReadError('No sliced plate from Bambu Studio found in this file. Slice the plate, then use File > Export > Export plate sliced file.')
+      }
+      if (!app) {
+        throw new ReadError('This file does not come from Bambu Studio. The page reads files from Bambu Studio only, because other slicers name their settings differently.')
       }
       const numbers = (key: string) => items(header[key]).map(Number)
       return {

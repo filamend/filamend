@@ -1,4 +1,4 @@
-import type { Layer, Sliced, Step } from '../read/index.ts'
+import type { Filament, Layer, Sliced, Step } from '../read/index.ts'
 import { filamentValues, processValue } from '../read/index.ts'
 import { fix, mm, speed } from './known.ts'
 import type { Rule } from './types.ts'
@@ -21,8 +21,10 @@ export function jumps(layers: Layer[]): Jump[] {
   const out: Jump[] = []
   layers.forEach((layer, i) => {
     const after = out.at(-1)?.layer ?? 0
-    // layer 1 has a speed of its own; a step from before the last jump is that jump again
-    const step = layer.steps.find((s) => s.fromLayer > 1 && s.fromLayer >= after && share(s) > JUMP_LIMIT)
+    // a first layer has a speed of its own; a step from before the last jump is that jump again
+    const step = layer.steps.find(
+      (s) => s.fromLayer >= after && share(s) > JUMP_LIMIT && !layers.slice(s.fromLayer - 1, i + 1).some((l) => l.first),
+    )
     if (step) out.push({ ...step, layer: i + 1, z: layer.z })
   })
   return out
@@ -33,22 +35,21 @@ const list = (all: string[]) => (all.length > 1 ? `${all.slice(0, -1).join(', ')
 function fixes(sliced: Sliced, worst: Jump) {
   const out = []
   if (sliced.config.z_direction_outwall_speed_continuous !== '1') {
-    out.push(fix('z_direction_outwall_speed_continuous', '0', 'Turn it on. It spreads a jump over many layers.'))
+    out.push(fix('z_direction_outwall_speed_continuous', sliced.config.z_direction_outwall_speed_continuous, 'Turn it on. It spreads a jump over many layers.'))
   }
-  const uniform = sliced.filaments.filter(
-    (f) => filamentValues(sliced.config, 'cooling_slowdown_logic', f.number)[0] !== 'consistent_surface',
-  )
+  const logic = (f: Filament) => filamentValues(sliced.config, 'cooling_slowdown_logic', f.number)[0]
+  const uniform = sliced.filaments.filter((f) => logic(f) !== 'consistent_surface')
   if (uniform.length > 0) {
     const which = sliced.filaments.length > 1 ? ` for filament ${list(uniform.map((f) => String(f.number)))}` : ''
-    out.push(fix('cooling_slowdown_logic', 'uniform_cooling', `Choose "Consistent surface"${which}. It slows the infill before the outer walls.`))
+    out.push(fix('cooling_slowdown_logic', logic(uniform[0]!), `Choose "Consistent surface"${which}. It slows the infill before the outer walls.`))
   }
   if (out.length === 0) {
-    const set = processValue(sliced.config, 'outer_wall_speed', sliced.filaments[0]?.variants[0]) ?? ''
+    const set = processValue(sliced.config, 'outer_wall_speed', sliced.filaments[0]?.variants[0])
     out.push(
       fix(
         'outer_wall_speed',
         set,
-        `Both options for even walls are on already. A value closer to ${speed(Math.min(worst.from, worst.to))}, the slow side of the jump, evens out the rest. The print takes longer.`,
+        `Both options for even walls are on already. A value closer to ${speed(Math.min(worst.from, worst.to))}, the slow side of the jump, evens out the rest. The print takes longer, so it is only worth it if the band bothers you.`,
       ),
     )
   }
@@ -57,6 +58,7 @@ function fixes(sliced: Sliced, worst: Jump) {
 
 /** The outer wall changes its speed from one layer to the next. */
 export const jump: Rule = (sliced) => {
+  if (sliced.layers.every((layer) => layer.speed === null)) return [{ topic: 'jump', because: 'The file has no outer walls.' }]
   const all = jumps(sliced.layers)
   if (all.length === 0) return []
   const worst = all.reduce((a, b) => (share(b) > share(a) ? b : a))

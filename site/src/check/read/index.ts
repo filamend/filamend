@@ -3,7 +3,7 @@ import { eachLine } from './lines.ts'
 import { type Entry, entries, ReadError, unpack } from './zip.ts'
 
 export type { Layer, Sliced, Step, Walls } from './gcode.ts'
-export { type Config, changedKeys, type Filament, filamentValues, processValue, texts } from './settings.ts'
+export { type Config, changedKeys, type Filament, filamentValues, processValue, texts, variantValue } from './settings.ts'
 export { ReadError } from './zip.ts'
 
 const PLATE = /^Metadata\/plate_(\d+)\.gcode$/

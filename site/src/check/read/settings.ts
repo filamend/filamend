@@ -48,6 +48,12 @@ export function filamentValues(config: Config, key: string, filament: number): s
   return value === undefined ? [] : [value]
 }
 
+/** The value of a filament setting for a filament on one hotend variant. */
+export function variantValue(config: Config, key: string, filament: number, variant: string): string | undefined {
+  const values = filamentValues(config, key, filament)
+  return values[slots(config, filament).findIndex((slot) => texts(config.filament_extruder_variant)[slot] === variant)] ?? values[0]
+}
+
 /** The value of a print setting for a hotend variant. */
 export function processValue(config: Config, key: string, variant: string | undefined): string | undefined {
   const list = items(config[key])

@@ -250,6 +250,19 @@
   background: var(--ifm-color-emphasis-100);
 }
 
+.note h3 {
+  margin: 0 0 0.25rem;
+}
+
+.note ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.fact {
+  margin: 1rem 0 0;
+}
+
 .facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));

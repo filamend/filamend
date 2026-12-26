@@ -24,4 +24,20 @@ export interface Finding {
   unproven?: string
 }
 
-export type Rule = (sliced: Sliced, stock: Stock) => Finding[]
+export type Topic = 'preset' | 'temperature' | 'flow' | 'jump' | 'plate' | 'bed'
+
+/** What a rule could not check. A rule that leaves early without a finding must say so with this. */
+export interface Skipped {
+  topic: Topic
+  /** One filament, or the whole topic. */
+  filament?: number
+  because: string
+}
+
+/** Something to know that is no fault. */
+export interface Note {
+  note: string
+}
+
+export type Outcome = Finding | Skipped | Note
+export type Rule = (sliced: Sliced, stock: Stock) => Outcome[]

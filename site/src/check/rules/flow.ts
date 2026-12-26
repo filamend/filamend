@@ -1,36 +1,51 @@
 import { stockValue } from '../data/index.ts'
 import { filamentValues, processValue } from '../read/index.ts'
-import { fix, layerRange, speed, stockProcess, studioSource } from './known.ts'
-import type { Rule } from './types.ts'
+import { bambuName, fix, layerRange, ONLY_H3C, printerOf, speed, stockFilament, stockProcess, studioSource } from './known.ts'
+import type { Outcome, Rule } from './types.ts'
 
 /** Speeds and flows this close count as equal: Bambu Studio rounds both. */
 const NEAR = 0.97
 
 /** The filament's flow limit keeps the outer walls below the speed that is set. */
 export const flow: Rule = (sliced, stock) =>
-  sliced.filaments.flatMap((filament) => {
+  sliced.filaments.flatMap((filament): Outcome[] => {
+    const skip = (because: string) => [{ topic: 'flow' as const, filament: filament.number, because }]
     const variant = filament.variants[0]
     const limit = Number(filamentValues(sliced.config, 'filament_max_volumetric_speed', filament.number)[0])
     const ratio = Number(filamentValues(sliced.config, 'filament_flow_ratio', filament.number)[0]) || 1
     const set = Number(processValue(sliced.config, 'outer_wall_speed', variant))
-    if (!limit || !set || filament.variants.length > 1) return []
-    // Bambu tuned its own filament and print presets together; the limit is part of that, unless somebody changed it.
-    // A stock preset that is missing in the data belongs to another printer or a newer version.
-    const tuned = filament.preset.includes(' @BBL ') && !filament.preset.startsWith('Generic ')
-    const same = (found: string | undefined, value: number) => found === undefined || Number(found) === value
-    if (
-      tuned &&
-      same(stockValue(stock.filament[filament.preset], 'filament_max_volumetric_speed', variant), limit) &&
-      same(stockValue(stockProcess(stock, sliced), 'outer_wall_speed', variant), set)
-    ) return []
+    if (!limit || !set) return skip('The file does not hold the flow limit or the outer wall speed.')
+    if (filament.variants.length > 1) return skip('The filament is printed with two hotend types, and each has a flow limit of its own.')
+    if (sliced.config.use_relative_e_distances === '0') return skip('The file counts the plastic from the start of the print, which the page cannot read.')
+    if (sliced.layers.every((layer) => layer.speed === null)) return skip('The file has no outer walls.')
+    const stockLimit = stockValue(stockFilament(stock, filament), 'filament_max_volumetric_speed', variant)
+    const stockSet = stockValue(stockProcess(stock, sliced), 'outer_wall_speed', variant)
+    if (stockLimit === undefined || stockSet === undefined) {
+      // without the stock values a changed limit looks like a normal one
+      if (!stock.printers.includes(printerOf(sliced, stock))) return skip(ONLY_H3C)
+      if (bambuName(filament.preset)) return skip(`Filamend does not know Bambu's values for "${filament.preset}".`)
+    }
     const limited = sliced.layers.flatMap((layer, i) => {
-      // layer 1 has a speed of its own
-      const walls = i > 0 ? layer.walls.find((w) => w.filament === filament.number) : undefined
+      // a first layer has a speed of its own
+      const walls = !layer.first ? layer.walls.find((w) => w.filament === filament.number) : undefined
       if (!walls || walls.speed >= set * NEAR || (walls.speed * walls.section) / ratio < limit * NEAR) return []
       return [{ layer: i + 1, speed: walls.speed }]
     })
-    if (limited.length === 0) return []
-    const reached = Math.max(...limited.map((l) => l.speed))
+    if (limited.length === 0) {
+      if (limit <= Number(stockLimit)) return []
+      return skip(
+        `It is ${limit} mm³/s${stockLimit === undefined ? '' : `, and Bambu's preset has ${stockLimit} mm³/s`}. Whether your filament melts that fast, only the "Max flowrate" test in the Calibration menu shows.`,
+      )
+    }
+    const reached = limited.reduce((most, l) => Math.max(most, l.speed), 0)
+    // Bambu's stock presets ask for more than their limit allows on most prints: normal, unless somebody changed one
+    if (Number(stockLimit) === limit && Number(stockSet) === set) {
+      return [
+        {
+          note: `The limit of filament ${filament.number}, ${limit} mm³/s, holds the outer walls at ${speed(reached)} instead of ${speed(set)} in ${limited.length} of ${sliced.layers.length} layers. That is normal: both are Bambu's stock values.`,
+        },
+      ]
+    }
     return [
       {
         rule: 'flow' as const,

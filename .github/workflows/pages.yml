@@ -34,5 +34,9 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
         fi
+        # The sliced file check is a tool, not part of a release: in the release's site /check leads to the one of main.
+        if [ "${SITE_NEXT:-}" != true ]; then
+          echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Check a sliced file</title><meta http-equiv="refresh" content="0; url=next/check"></head><body><a href="next/check">Check a sliced file</a></body></html>' > build/check.html
+        fi
       output: site/build
       next-variable: SITE_NEXT

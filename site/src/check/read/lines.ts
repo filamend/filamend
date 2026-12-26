@@ -5,6 +5,9 @@ const MAX_BYTES = 1024 * 1024 * 1024
 /** The longest real line, a start G-code in the settings, has about 20,000 characters. */
 const MAX_LINE = 1024 * 1024
 
+/** So often a waiting message gets its turn: the next file must stop this one. */
+const PAUSE = 8 * 1024 * 1024
+
 /** Feeds a text stream to `line`, one line at a time, and `progress` with the bytes read so far. */
 export async function eachLine(
   stream: ReadableStream<Uint8Array<ArrayBuffer>>,
@@ -15,6 +18,7 @@ export async function eachLine(
   const reader = stream.getReader()
   const decoder = new TextDecoder()
   let bytes = 0
+  let paused = 0
   let rest = ''
   try {
     for (;;) {
@@ -27,6 +31,10 @@ export async function eachLine(
       if (rest.length > MAX_LINE) throw new ReadError('This does not look like G-code.')
       for (const part of parts) line(part)
       progress(bytes)
+      if (bytes - paused > PAUSE) {
+        paused = bytes
+        await new Promise((next) => setTimeout(next))
+      }
     }
     if (rest) line(rest)
   } catch (error) {

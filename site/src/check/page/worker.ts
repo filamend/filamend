@@ -5,6 +5,7 @@ export interface Job {
   file: Blob
   plate?: number
 }
+/** Job 0 says that the worker is there. */
 export type Answer = { job: number } & ({ share: number } | { read: Read } | { error: string })
 
 declare const __webpack_public_path__: string
@@ -36,3 +37,4 @@ onmessage = async ({ data: { job, file, plate } }: MessageEvent<Job>) => {
     answer({ job, error: error instanceof ReadError ? error.message : 'The page could not read this file.' })
   }
 }
+answer({ job: 0, share: 0 })

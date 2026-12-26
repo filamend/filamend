@@ -100,7 +100,7 @@ Releases come from CI; the maintainer only merges the release pull request.
 
 | What | License |
 |---|---|
-| Code, docs, the docs site and the manifest schema (`src/`, `scripts/`, `tests/` except `tests/golden/`, `docs/`, `site/`, `schemas/`, workflows) | GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later), see [LICENSE](LICENSE). The GitHub Octicons icon paths in `site/src/components/RepoWidget.tsx` are MIT, see [LICENSES/MIT.txt](LICENSES/MIT.txt) |
+| Code, docs, the docs site and the manifest schema (`src/`, `scripts/`, `tests/` except `tests/golden/`, `docs/`, `site/`, `schemas/`, workflows) | GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later), see [LICENSE](LICENSE). The GitHub Octicons icon paths in `site/src/components/RepoWidget.tsx` are MIT, see [LICENSES/MIT.txt](LICENSES/MIT.txt). The stock values in `site/src/check/data/stock.json` come from the profiles of [Bambu Studio](https://github.com/bambulab/BambuStudio) (AGPL-3.0) |
 | Data (`config/`), the generated presets in the release zip and their copy in `tests/golden/`, `manifest.json` and `SHA256SUMS` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | The Filamend name and logo (`brand/`) and the logo generator (`scripts/logo/generate.py`) | All rights reserved, see [LICENSES/LicenseRef-Brand.txt](LICENSES/LicenseRef-Brand.txt). Its font, Nunito in `scripts/logo/`, is [OFL-1.1](LICENSES/OFL-1.1.txt) |
 

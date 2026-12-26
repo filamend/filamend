@@ -43,7 +43,6 @@ FILAMENT_KEYS = (
     "nozzle_temperature",
     "nozzle_temperature_range_low",
     "nozzle_temperature_range_high",
-    *(f"{key}{suffix}" for key in PLATE_KEYS.values() for suffix in ("_initial_layer", "")),
     "filament_max_volumetric_speed",
     "filament_flow_ratio",
     "cooling_slowdown_logic",
@@ -102,7 +101,9 @@ def render() -> str:
     """Return the full text of the data file."""
     p, target = printer(), load()["bambu"]
     machines = [f"{p['printer']} {n} nozzle" for n in p["nozzles"]]
-    unsupported = resolve(p["printer"], VENDOR)["not_support_bed_type"]  # of the model, for every nozzle
+    listed = resolve(p["printer"], VENDOR)["not_support_bed_type"]  # of the model, for every nozzle
+    unsupported = listed.split(";") if isinstance(listed, str) else listed
+    beds = [f"{k}{part}" for n, k in PLATE_KEYS.items() if n not in unsupported for part in ("_initial_layer", "")]
     data = {
         "source": {
             "app": target["app"],
@@ -110,10 +111,10 @@ def render() -> str:
             "url": f"https://github.com/{target['repository']}/tree/{target['tag']}/resources/profiles/{VENDOR}",
         },
         "printers": machines,
-        "unsupportedPlates": unsupported.split(";") if isinstance(unsupported, str) else unsupported,
+        "unsupportedPlates": unsupported,
         "plateKeys": PLATE_KEYS,
         "process": _presets(machines, "print_extruder_variant", PROCESS_KEYS, "outer_wall_speed"),
-        "filament": _presets(machines, "filament_extruder_variant", FILAMENT_KEYS, "nozzle_temperature"),
+        "filament": _presets(machines, "filament_extruder_variant", (*FILAMENT_KEYS, *beds), "nozzle_temperature"),
         "makers": {name: maker(name, f) for name, f in filaments().items()},
     }
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"

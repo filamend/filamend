@@ -17,7 +17,7 @@ module.exports = async () => ({
   projectName: "filamend",
   trailingSlash: false,
   // The logo files are served from the repository's brand/ folder, which scripts/logo/generate.py writes.
-  staticDirectories: ["../brand"],
+  staticDirectories: ["../brand", "static"],
   favicon: "favicon.svg",
   // A broken link, anchor or Markdown link inside the site fails the build; external URLs are not checked.
   onBrokenLinks: "throw",
@@ -49,7 +49,8 @@ module.exports = async () => ({
       // empty alt: the title beside it names the site
       logo: { alt: "", src: "mark-light.svg", srcDark: "mark-dark.svg" },
       items: [
-        { to: "/check", label: "Check a sliced file", position: "left" },
+        // _top loads the page anew: in the release's site /check leads to the one of main (.github/workflows/pages.yml)
+        { to: "/check", target: "_top", label: "Check a sliced file", position: "left" },
         { to: "/docs/install", label: "Install", position: "left" },
         { to: "/docs/profiles", label: "What the presets do", position: "left" },
         { to: "/docs/catalog", label: "Catalog", position: "left" },

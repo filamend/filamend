@@ -1,11 +1,14 @@
 import { texts } from '../read/index.ts'
-import { label, printerOf, studioSource } from './known.ts'
-import type { Finding, Rule } from './types.ts'
+import { bambuName, label, makerOf, ONLY_H3C, printerOf, studioSource } from './known.ts'
+import type { Finding, Rule, Skipped } from './types.ts'
 
 /** A preset made for another printer or nozzle, or one of Bambu's Generic presets. */
 export const preset: Rule = (sliced, stock) => {
-  const printer = printerOf(sliced)
+  const printer = printerOf(sliced, stock)
   const out: Finding[] = []
+  const skipped: Skipped[] = []
+  const unknown = (name: string) =>
+    name ? `"${name}" is not based on a preset Filamend knows.` : 'The file does not name the preset.'
   const wrong = (kind: 'filament' | 'process', name: string, parent: string) => {
     const known = stock[kind][name] ?? stock[kind][parent]
     if (known) return !known.printers.includes(printer)
@@ -26,11 +29,17 @@ export const preset: Rule = (sliced, stock) => {
   })
   if (stock.printers.includes(printer)) {
     const process = sliced.config.print_settings_id ?? ''
-    if (wrong('process', process, texts(sliced.config.inherits_group)[0] ?? '')) out.push(other(process, 'The print', 'Prepare > Process'))
+    const parent = texts(sliced.config.inherits_group)[0] ?? ''
+    if (wrong('process', process, parent)) out.push(other(process, 'The print', 'Prepare > Process'))
+    else if (!stock.process[process] && !stock.process[parent] && !bambuName(process)) skipped.push({ topic: 'preset', because: unknown(process) })
     for (const filament of sliced.filaments) {
-      if (wrong('filament', filament.preset, filament.parent)) out.push(other(filament.preset, label(filament), 'Prepare > Filament'))
+      const { number, preset: name, parent } = filament
+      if (wrong('filament', name, parent)) out.push(other(name, label(filament), 'Prepare > Filament'))
+      else if (!stock.filament[name] && !stock.filament[parent] && !makerOf(stock, filament) && !bambuName(name)) {
+        skipped.push({ topic: 'preset', filament: number, because: unknown(name) })
+      }
     }
-  }
+  } else skipped.push({ topic: 'preset', because: ONLY_H3C })
   const generic = sliced.filaments.filter((f) => f.preset.startsWith('Generic ') && !out.some((o) => o.title.startsWith(label(f))))
   for (const filament of generic) {
     const fitting = Object.entries(stock.makers).filter(([, maker]) => Object.values(maker.parents).includes(filament.preset))
@@ -55,5 +64,5 @@ export const preset: Rule = (sliced, stock) => {
       unproven: 'Read in the source, not tried on a printer. If your filament prints well with Generic, nothing is wrong.',
     })
   }
-  return out
+  return [...out, ...skipped]
 }

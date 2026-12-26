@@ -1,3 +1,4 @@
+import useBaseUrl from '@docusaurus/useBaseUrl'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import type { Read } from '../read/index.ts'
 import styles from './check.module.css'
@@ -12,11 +13,22 @@ type State =
 
 const EXAMPLE = 'Example: a block with a pillar'
 
+/** Keeps the page's own files in the browser, so that it opens again without network. */
+async function keep(script: string) {
+  await navigator.serviceWorker.register(script)
+  const { active } = await navigator.serviceWorker.ready
+  const loaded = performance.getEntriesByType('resource').map((entry) => entry.name)
+  const files = [location.origin + location.pathname, ...loaded].filter((name) => name.startsWith(`${location.origin}/`))
+  active?.postMessage([...new Set(files)])
+}
+
 /** The whole page: drop a file, see what is wrong with it. Nothing leaves the browser. */
 export default function Check(): ReactNode {
   const [state, setState] = useState<State>({ step: 'empty' })
   const [over, setOver] = useState(false)
   const [example, setExample] = useState<Blob>()
+  const [ready, setReady] = useState(false)
+  const offline = useBaseUrl('/check-offline.js')
   const worker = useRef<Worker>(null)
   const job = useRef<Job & { name: string }>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -26,6 +38,7 @@ export default function Check(): ReactNode {
   const start = useCallback(() => {
     const next = new Worker(new URL('./worker.ts', import.meta.url))
     next.onmessage = ({ data }: MessageEvent<Answer>) => {
+      if (data.job === 0) setReady(true)
       const current = job.current
       if (!current || data.job !== current.job) return
       const { name, file } = current
@@ -51,6 +64,11 @@ export default function Check(): ReactNode {
       .catch(() => undefined)
     return () => worker.current?.terminate()
   }, [start])
+
+  useEffect(() => {
+    // everything the page needs is loaded; a browser that refuses (a private window) just has no copy
+    if (example && ready && process.env.NODE_ENV === 'production') keep(offline).catch(() => undefined)
+  }, [example, ready, offline])
 
   const open = useCallback((file: Blob, name: string, plate?: number) => {
     job.current = { job: (job.current?.job ?? 0) + 1, file, plate, name }

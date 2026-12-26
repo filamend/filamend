@@ -7,7 +7,13 @@ import type { Fix } from './types.ts'
 export const studioSource = (file: string, line: number) =>
   `https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/${file}#L${line}`
 
-export const printerOf = (sliced: Sliced): string => sliced.config.printer_settings_id ?? ''
+/** The printer preset, or the stock one it is based on. */
+export function printerOf({ config }: Sliced, stock: Stock): string {
+  const parent = texts(config.inherits_group).at(-1) ?? ''
+  return stock.printers.includes(parent) ? parent : (config.printer_settings_id ?? '')
+}
+
+export const ONLY_H3C = `Filamend knows Bambu's presets and plates for the Bambu Lab H3C only.`
 
 /** The maker behind a preset of this repository, by the preset's name ("<name>" or "<name> 0.2 nozzle"). */
 export function makerOf(stock: Stock, filament: Filament): Maker | undefined {
@@ -21,6 +27,13 @@ export const stockFilament = (stock: Stock, filament: Filament): StockPreset | u
   stock.filament[filament.parent] ??
   stock.filament[Object.values(makerOf(stock, filament)?.parents ?? {}).at(-1) ?? '']
 
+/** A preset named as Bambu names its own. */
+export const bambuName = (name: string): boolean => / @BBL |^(Bambu|Generic) /.test(name)
+
+/** A preset of your own: neither Bambu's nor from this repository, so the filament's range is not known. */
+export const isOwn = (stock: Stock, filament: Filament): boolean =>
+  !makerOf(stock, filament) && !stock.filament[filament.preset] && (filament.parent !== '' || !bambuName(filament.preset))
+
 /** The stock print preset the plate is sliced with or based on. */
 export const stockProcess = (stock: Stock, { config }: Sliced): StockPreset | undefined =>
   stock.process[config.print_settings_id ?? ''] ?? stock.process[texts(config.inherits_group)[0] ?? '']
@@ -32,10 +45,10 @@ export const makerSource = (maker: Maker) => ({
 
 export const label = (filament: Filament): string => `Filament ${filament.number} (${filament.preset})`
 
-export const fix = (key: string, now: string, change: string): Fix => ({
+export const fix = (key: string, now: string | undefined, change: string): Fix => ({
   name: settings[key]!.name,
   menu: settings[key]!.menu,
-  now: shown(key, now),
+  now: now === undefined ? 'not in the file' : shown(key, now),
   change,
 })
 
