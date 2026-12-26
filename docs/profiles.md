@@ -65,7 +65,7 @@ The stock values below are from the stock profiles of the Bambu Studio release i
 - **Cross hatch infill** (Draft, Default): its lines don't cross within a layer, so the nozzle doesn't run over them as it does with Bambu's stock grid ([Bambu on infill patterns](https://wiki.bambulab.com/en/software/bambu-studio/fill-patterns)). In the test slices of the box, its infill took about a third less time than gyroid. No strength test of it turned up, so Strong uses gyroid.
 - **Infill acceleration 8000 mm/s²** (Draft, Default, Strong): Bambu's own quality presets for the H3C use it, Standard has 20000. Bambu Studio 2.9.2 and later warns about vibration and noise with gyroid and honeycomb infill from 10000 on the H3C.
 - **Outer wall 60 mm/s and 4000 mm/s²** (Default, 0.4 nozzle only): the values of Bambu's High Quality presets, on every hotend. Standard has 200 mm/s, 500 on High Flow, and 7000 mm/s². Walls that change speed less also change [gloss](https://wiki.bambulab.com/en/filament-acc/filament/print-quality/different-gloss) less. Whether it has to be as slow as 60 on the H3C is open.
-- **Smoothing wall speed along Z** (High Quality): evens out the wall speed from layer to layer and takes next to no time. Bambu Studio marks it as experimental. Everything else is Bambu's own preset, its gyroid infill included.
+- **Smoothing wall speed along Z** (High Quality): evens out the wall speed from layer to layer and took next to no time in test slices of other presets. Bambu Studio marks it as experimental. Everything else is Bambu's own preset, its gyroid infill included.
 - **10 % infill** (Draft): enough to hold the top layers in most parts. That is a guess, not a test.
 
 ### Strong
@@ -87,7 +87,7 @@ In earlier releases, Strong had 40 % infill on every nozzle and 5 walls on the 0
 - 40 % gyroid took 100 of the 132 minutes of the solid box. The new Strong takes 87 minutes for it, and 60 instead of 69 for the bracket.
 - Bambu's own Strength presets for the X1C and A1 also use 6 walls and 25 % on the 0.4 nozzle, and 4 walls and 25 % on the 0.6 nozzle.
 
-The price: one more wall does not make up for all of the infill, so a part with a big core gets somewhat weaker than before. **Set 40 % for parts that are squeezed or have a big core.**
+The price: only the 0.4 nozzle has one more wall, and it does not make up for all of the infill, so a part with a big core gets somewhat weaker than before. On the 0.2, 0.6 and 0.8 nozzles Strong only lost infill, so every part is somewhat weaker there than before. **Set 40 % for parts with a big core, and grid at 40 % for parts that are squeezed.**
 
 Strong keeps its name, so when you [import the new zip](install.md#update) and choose **Yes to All**, it replaces the Strong you have; with No, the old values stay.
 
