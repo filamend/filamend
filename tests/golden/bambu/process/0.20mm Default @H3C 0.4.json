@@ -1,0 +1,25 @@
+{
+    "type": "process",
+    "from": "User",
+    "name": "0.20mm Default @H3C 0.4",
+    "inherits": "0.20mm Standard @BBL H3C",
+    "is_custom_defined": "0",
+    "version": "02.09.02.65",
+    "print_settings_id": "0.20mm Default @H3C 0.4",
+    "sparse_infill_pattern": "crosshatch",
+    "sparse_infill_acceleration": [
+        "8000",
+        "8000",
+        "8000"
+    ],
+    "outer_wall_speed": [
+        "60",
+        "60",
+        "60"
+    ],
+    "outer_wall_acceleration": [
+        "4000",
+        "4000",
+        "4000"
+    ]
+}

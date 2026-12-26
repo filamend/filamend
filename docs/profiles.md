@@ -1,13 +1,13 @@
 # What the presets do
 
-The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inherits a stock H3C preset by name and stores only the values set here; everything else shows as inherited, so vendor updates still reach you. The data lives in `config/h3c.json` and `config/filaments.json`, and `src/docs.py` generates four tables on this page from it: the zips, the stock print presets, the changed keys per style and the filament presets. The other tables are written by hand. Every preset is listed by name in [catalog.md](catalog.md).
+The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inherits a stock H3C preset by name and stores only the values set here; everything else shows as inherited, so vendor updates still reach you. The data lives in `config/h3c.json` and `config/filaments.json`, and `src/docs.py` generates three tables on this page from it: the zips, the stock parent and changed keys per style, and the filament presets. The other tables are written by hand. Every preset is listed by name in [catalog.md](catalog.md).
 
 ## What the presets aim for
 
-The presets keep Bambu's H3C tuning and change only what a print style or a spool needs. No preset sets a speed, a fan value or a flow limit, and only Strong sets an acceleration (sparse infill, below), so prints run nearly as fast as with Bambu's stock presets. The presets don't slow prints down for quality.
+The presets keep Bambu's H3C tuning and change only what a print style or a spool needs.
 
-- The filament presets replace the generic temperatures and density with the maker's numbers for that spool.
-- Strong costs print time and filament for more walls, denser infill and thicker shells, so parts take more load.
+- The filament presets replace the generic temperatures and density with the maker's numbers for that spool. They set no speed, fan value or flow limit.
+- The print presets change the infill, and slow down only what shows or shakes: the outer wall in Default and the infill acceleration. Inner walls and solid infill keep Bambu's speeds, because nobody sees them and the filament's flow limit slows them anyway.
 
 ## What is in each zip
 
@@ -15,7 +15,7 @@ The presets keep Bambu's H3C tuning and change only what a print style or a spoo
 
 | Zip | Print presets | Filament presets | License |
 |---|---|---|---|
-| `bambu` (Bambu Studio) | 4 | 17 | CC0-1.0 |
+| `bambu` (Bambu Studio) | 10 | 17 | CC0-1.0 |
 
 <!-- end generated -->
 
@@ -23,27 +23,36 @@ There are no printer presets: choose the stock `Bambu Lab H3C <size> nozzle` pri
 
 ## Print presets
 
-Each style changes only the keys below on the stock default print preset of its nozzle:
+**Nobody has printed these presets yet.** The values come from Bambu's own presets, published tests and test slices. All times are Bambu Studio's estimates, and an estimate says nothing about how a print looks. [Three trial prints](#check-them-yourself) help you check.
 
-<!-- generated: parents -->
+| Preset | For | Nozzles | Bracket | Solid box |
+|---|---|---|---|---|
+| Draft | Quick tries, parts whose looks don't matter | 0.4 | 39 min | 33 min |
+| Default | Most parts | 0.2, 0.4, 0.6, 0.8 | 49 min | 45 min |
+| High Quality | Parts to look at: 0.16 mm layers | 0.4 | 62 min | 65 min |
+| Strong | Parts that carry load | 0.2, 0.4, 0.6, 0.8 | 60 min | 87 min |
+| *Bambu's 0.20mm Standard, to compare* | | | 43 min | 34 min |
 
-| Nozzle | Stock print preset the styles build on |
-|---|---|
-| 0.2 | `0.10mm Standard @BBL H3C 0.2 nozzle` |
-| 0.4 | `0.20mm Standard @BBL H3C` |
-| 0.6 | `0.30mm Standard @BBL H3C 0.6 nozzle` |
-| 0.8 | `0.40mm Standard @BBL H3C 0.8 nozzle` |
+The times are for the 0.4 nozzle and Generic PLA, without the 7 minutes the printer needs to start. The bracket is 60 × 40 × 50 mm, the box 80 × 60 × 16 mm.
 
-<!-- end generated -->
+The 0.2, 0.6 and 0.8 nozzles have no Draft and no High Quality. Their flow limit already holds PLA walls at about 80, 72 and 41 mm/s, so a slower outer wall would bring little. For finer layers on the 0.2 nozzle, use Bambu's `0.08mm High Quality @BBL H3C 0.2 nozzle`.
+
+Each style changes only the keys below on its stock print preset:
 
 <!-- generated: styles -->
 
-| Style | Nozzle | Changed keys |
-|---|---|---|
-| Strong | 0.2 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
-| Strong | 0.4 | `wall_loops` 5, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
-| Strong | 0.6 | `wall_loops` 4, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
-| Strong | 0.8 | `wall_loops` 3, `sparse_infill_density` 40%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.8, `bottom_shell_thickness` 1.4 |
+| Style | Nozzle | Stock parent | Changed keys |
+|---|---|---|---|
+| Draft | 0.4 | `0.24mm Standard @BBL H3C` | `sparse_infill_density` 10%, `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
+| Default | 0.2 | `0.10mm Standard @BBL H3C 0.2 nozzle` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
+| Default | 0.4 | `0.20mm Standard @BBL H3C` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000, `outer_wall_speed` 60, `outer_wall_acceleration` 4000 |
+| Default | 0.6 | `0.30mm Standard @BBL H3C 0.6 nozzle` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
+| Default | 0.8 | `0.40mm Standard @BBL H3C 0.8 nozzle` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
+| High Quality | 0.4 | `0.16mm High Quality @BBL H3C` | `z_direction_outwall_speed_continuous` 1 |
+| Strong | 0.2 | `0.10mm Standard @BBL H3C 0.2 nozzle` | `wall_loops` 5, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
+| Strong | 0.4 | `0.20mm Standard @BBL H3C` | `wall_loops` 6, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
+| Strong | 0.6 | `0.30mm Standard @BBL H3C 0.6 nozzle` | `wall_loops` 4, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
+| Strong | 0.8 | `0.40mm Standard @BBL H3C 0.8 nozzle` | `wall_loops` 3, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.8, `bottom_shell_thickness` 1.4 |
 
 <!-- end generated -->
 
@@ -51,20 +60,62 @@ Names read `<layer>mm <style> @H3C <nozzle>`, for example `0.20mm Strong @H3C 0.
 
 The stock values below are from the stock profiles of the Bambu Studio release in the [README](https://github.com/filamend/filamend/blob/main/README.md); `uv run python src/resolve.py BBL "<preset>" <setting>` prints any of them.
 
+### Why these values
+
+- **Cross hatch infill** (Draft, Default): its lines don't cross within a layer, so the nozzle doesn't run over them as it does with Bambu's stock grid ([Bambu on infill patterns](https://wiki.bambulab.com/en/software/bambu-studio/fill-patterns)). In the test slices of the box, its infill took about a third less time than gyroid. No strength test of it turned up, so Strong uses gyroid.
+- **Infill acceleration 8000 mm/s²** (Draft, Default, Strong): Bambu's own quality presets for the H3C use it, Standard has 20000. Bambu Studio 2.9.2 and later warns about vibration and noise with gyroid and honeycomb infill from 10000 on the H3C.
+- **Outer wall 60 mm/s and 4000 mm/s²** (Default, 0.4 nozzle only): the values of Bambu's High Quality presets, on every hotend. Standard has 200 mm/s, 500 on High Flow, and 7000 mm/s². Walls that change speed less also change [gloss](https://wiki.bambulab.com/en/filament-acc/filament/print-quality/different-gloss) less. Whether it has to be as slow as 60 on the H3C is open.
+- **Smoothing wall speed along Z** (High Quality): evens out the wall speed from layer to layer and takes next to no time. Bambu Studio marks it as experimental. Everything else is Bambu's own preset, its gyroid infill included.
+- **10 % infill** (Draft): enough to hold the top layers in most parts. That is a guess, not a test.
+
 ### Strong
 
 Strong is for parts that carry load. Values are per nozzle, 0.2 / 0.4 / 0.6 / 0.8:
 
 | Setting | Bambu stock | Strong |
 |---|---|---|
-| `wall_loops` | 4 / 2 / 2 / 2 | 5 / 5 / 4 / 3 |
-| `sparse_infill_density` | 15% | 40% |
+| `wall_loops` | 4 / 2 / 2 / 2 | 5 / 6 / 4 / 3 |
+| `sparse_infill_density` | 15% | 25% |
 | `sparse_infill_pattern` | grid | gyroid |
 | `top_shell_thickness` (mm) | 0.8 / 1.0 / 0.8 / 0.8 | 1.0 / 1.4 / 1.6 / 1.8 |
 | `bottom_shell_thickness` (mm) | 0 | 0.8 / 1.2 / 1.2 / 1.4 |
 | `sparse_infill_acceleration` (mm/s²) | 20000 (100% of the default acceleration) | 8000 |
 
-Bambu Studio adds top and bottom layers until a shell reaches its thickness. With the 0.4 nozzle at 0.2 mm layers, that gives 7 top layers instead of 5 and 6 bottom layers instead of 3. The infill acceleration is 8000, the value of Bambu's own H3C gyroid presets: Bambu Studio 2.9.2 and later warns about Gyroid and Honeycomb infill at 10000 mm/s² or more on the H3C. Infill corners are slightly slower than at stock. Expect longer prints and more filament than with the stock preset. The reason recorded for the style is load-bearing parts; no reason is recorded for the individual numbers.
+In earlier releases, Strong had 40 % infill on every nozzle and 5 walls on the 0.4 nozzle. Now it has 25 % and 6 walls there; the other nozzles keep their walls. The reasons:
+
+- A wall gives more strength for its plastic than infill. In one test, 1 kg more breaking load took 0.25 m of filament in walls and 0.64 m in infill ([HackSpace](https://magazine.raspberrypi.com/articles/experiments-with-strong-3d-prints)). In another, a hook with 5 walls and 10 % infill held about 22 % more than one of the same weight with 2 walls and 42 % ([CNC Kitchen's test, on 3ders](https://www.3ders.org/articles/20190208-stefan-at-cnc-kitchen-experimenting-with-smart-infill-for-stronger-3d-prints.html)).
+- 40 % gyroid took 100 of the 132 minutes of the solid box. The new Strong takes 87 minutes for it, and 60 instead of 69 for the bracket.
+- Bambu's own Strength presets for the X1C and A1 also use 6 walls and 25 % on the 0.4 nozzle, and 4 walls and 25 % on the 0.6 nozzle.
+
+The price: one more wall does not make up for all of the infill, so a part with a big core gets somewhat weaker than before. **Set 40 % for parts that are squeezed or have a big core.**
+
+Strong keeps its name, so when you [import the new zip](install.md#update) and choose **Yes to All**, it replaces the Strong you have; with No, the old values stay.
+
+Bambu Studio adds top and bottom layers until a shell reaches its thickness. With the 0.4 nozzle at 0.2 mm layers, that gives 7 top layers instead of 5 and 6 bottom layers instead of 3. No reason is recorded for the individual shell values.
+
+### Which infill for what
+
+Walls first: for more strength, add a wall before you add infill. These are starting points, not proven on the H3C.
+
+| Part | Infill | Walls |
+|---|---|---|
+| Decorative | cross hatch 10 %; lightning if it only has to hold up the top | 2 |
+| Everyday | cross hatch 15 % | 2 |
+| Functional | gyroid 25 % | 4 to 6 |
+| Load-bearing | gyroid 25 %; 40 % with a big core | 6 |
+| Squeezed | grid 40 % | 6 |
+| Flexible (TPU) | gyroid or concentric, 10 to 30 % | 2 to 3 |
+| Large flat top | cross hatch or gyroid, 15 % or more, with 5 top layers; not adaptive cubic | 2 |
+
+Grid was the strongest and gyroid the weakest of four patterns in a [crush test](https://www.mdpi.com/2073-4360/18/15/1845) at 20 %. Grid lines cross in every layer, though, and the nozzle may scrape over them.
+
+### Check them yourself
+
+| Print | Look at | It passes when |
+|---|---|---|
+| **Outer wall:** three square tubes, 40 × 40 × 25 mm, in shiny PLA with Default, the outer wall at 60, 100 and 150 mm/s | Fine vertical lines, and ripples after the corners, in light from the side | 60 shows none. If 150 looks the same, the slower wall is not needed |
+| **Infill:** two blocks, 40 × 40 × 16 mm, 6 walls and 25 %, one gyroid and one cubic; time both with a watch | Real time against the estimate, knocking, marks on the top | Gyroid takes at most 10 % more or less than the estimate |
+| **Layer time:** a post, 12 mm wide and 40 mm high, alone on the plate, once with 8 s and once with 4 s as the filament's layer time | Soft edges, bulges, changes in gloss | The 4 s post has edges as sharp as the 8 s one and is as wide, within 0.1 mm |
 
 ## Supports from a second filament
 
@@ -135,7 +186,7 @@ The temperatures and ranges come from the maker's data sheet named in each prese
 
 ### Temperature and print speed
 
-Some makers give one temperature band for slow printing and a hotter one for fast printing. The presets keep the stock print speeds, so the band that applies depends on how fast the stock presets actually print.
+Some makers give one temperature band for slow printing and a hotter one for fast printing. Only the outer wall of Default on the 0.4 nozzle is slower than stock, so the band that applies depends on how fast the stock presets actually print.
 
 The filament's flow limit (`filament_max_volumetric_speed`) caps the speed: Bambu Studio slows any line whose flow would pass it. The fastest a line can print is the flow limit divided by the line's cross-section, which Bambu Studio takes as `h × (w − 0.215 h)` for layer height `h` and line width `w` ([`Flow.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/Flow.cpp#L235-L241)). With the stock presets:
 
@@ -146,7 +197,7 @@ The filament's flow limit (`filament_max_volumetric_speed`) caps the speed: Bamb
 | 0.6 | 0.30 mm, 0.62 mm | PLA, PETG, ASA 12, PETG HF 16, HIPS 8 | PLA, PETG, ASA 72, PETG HF 96, HIPS 48 |
 | 0.8 | 0.40 mm, 0.82 mm | PLA, PETG, ASA 12, PETG HF 16, HIPS 8 | PLA, PETG, ASA 41, PETG HF 54, HIPS 27 |
 
-So with PLA, PETG and ASA the 0.4 nozzle prints in the makers' fast band, the 0.2 and 0.6 nozzles in the slow band, and the 0.8 nozzle below the slowest band the makers name, where the slow band is the closest guidance. One filament preset serves the 0.4, 0.6 and 0.8 nozzles, so it needs a temperature that fits both bands. The maker's bands meet at one value, and each of these presets except TPU already uses it:
+So with PLA, PETG and ASA the 0.4 nozzle prints in the makers' fast band, the 0.2 and 0.6 nozzles in the slow band, and the 0.8 nozzle below the slowest band the makers name, where the slow band is the closest guidance. The outer walls of Default and High Quality on the 0.4 nozzle, at 60 mm/s, are in the slow band too. One filament preset serves the 0.4, 0.6 and 0.8 nozzles, so it needs a temperature that fits both bands. The maker's bands meet at one value, and each of these presets except TPU already uses it:
 
 | Filament | Maker's bands | Nozzle C | First layer C | Decision |
 |---|---|---|---|---|

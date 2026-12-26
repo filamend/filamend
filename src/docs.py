@@ -49,11 +49,10 @@ def blocks() -> dict[str, str]:
     """Return the generated tables of docs/profiles.md by block name."""
     p, zips = printer(), contents()
     zip_rows = [[f"`{SLICER}` ({APP})", str(len(zips["process"])), str(len(zips["filament"])), APP_LICENSE]]
-    parents = [[n, f"`{p['processes'][n]}`"] for n in p["nozzles"]]
     styles = [
-        [name, n, ", ".join(f"`{k}` {v}" for k, v in by_nozzle[n].items())]
+        [name, n, f"`{style['parent']}`", ", ".join(f"`{k}` {v}" for k, v in style["s"].items())]
         for name, by_nozzle in p["styles"].items()
-        for n in p["nozzles"]
+        for n, style in by_nozzle.items()
     ]
     filament_rows = [
         [filament_name(name, nozzles), f["material"], f"`{parent}`", ", ".join(nozzles)]
@@ -62,8 +61,7 @@ def blocks() -> dict[str, str]:
     ]
     return {
         "zips": _table(["Zip", "Print presets", "Filament presets", "License"], zip_rows),
-        "parents": _table(["Nozzle", "Stock print preset the styles build on"], parents),
-        "styles": _table(["Style", "Nozzle", "Changed keys"], styles),
+        "styles": _table(["Style", "Nozzle", "Stock parent", "Changed keys"], styles),
         "filaments": _table(["Preset", "Material", "Stock parent", "Nozzles"], filament_rows),
     }
 

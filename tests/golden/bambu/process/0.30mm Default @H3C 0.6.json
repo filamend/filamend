@@ -1,0 +1,15 @@
+{
+    "type": "process",
+    "from": "User",
+    "name": "0.30mm Default @H3C 0.6",
+    "inherits": "0.30mm Standard @BBL H3C 0.6 nozzle",
+    "is_custom_defined": "0",
+    "version": "02.09.02.65",
+    "print_settings_id": "0.30mm Default @H3C 0.6",
+    "sparse_infill_pattern": "crosshatch",
+    "sparse_infill_acceleration": [
+        "8000",
+        "8000",
+        "8000"
+    ]
+}
