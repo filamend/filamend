@@ -12,7 +12,10 @@ def test_generated_pages_are_up_to_date() -> None:
 
 
 def test_zip_counts_follow_the_tables() -> None:
-    assert {kind: len(names) for kind, names in docs.contents().items()} == {"process": 12, "filament": 17}
+    counts = {kind: len(names) for kind, names in docs.contents().items()}
+    assert counts == {"process": 4, "filament": 17}
+    install = (docs.ROOT / "docs" / "install.md").read_text(encoding="utf-8")
+    assert f"**{sum(counts.values())} presets**, {counts['process']} print and {counts['filament']} filament" in install
 
 
 def test_unknown_block_is_named(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

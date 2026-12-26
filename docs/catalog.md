@@ -7,20 +7,12 @@ Every preset in the release zips, generated from the tables by `src/docs.py`. Wh
 
 Up to v0.2.0 the zip is named `slicer-profiles-bambu-<version>.zip`.
 
-### Print presets (12)
+### Print presets (4)
 
-- 0.10mm MM-Support @H3C 0.2
 - 0.10mm Strong @H3C 0.2
-- 0.10mm Strong MM-Support @H3C 0.2
-- 0.20mm MM-Support @H3C 0.4
 - 0.20mm Strong @H3C 0.4
-- 0.20mm Strong MM-Support @H3C 0.4
-- 0.30mm MM-Support @H3C 0.6
 - 0.30mm Strong @H3C 0.6
-- 0.30mm Strong MM-Support @H3C 0.6
-- 0.40mm MM-Support @H3C 0.8
 - 0.40mm Strong @H3C 0.8
-- 0.40mm Strong MM-Support @H3C 0.8
 
 ### Filament presets (17)
 

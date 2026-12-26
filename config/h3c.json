@@ -83,21 +83,5 @@
         "bottom_shell_thickness": 1.4
       }
     }
-  },
-  "variants": {
-    "MM-Support": {
-      "enable_support": "1",
-      "support_type": "normal(auto)",
-      "support_top_z_distance": "0",
-      "support_bottom_z_distance": "0",
-      "support_interface_top_layers": "3",
-      "support_interface_bottom_layers": "3",
-      "support_interface_spacing": "0",
-      "support_interface_pattern": "rectilinear_interlaced",
-      "support_interface_filament": "2",
-      "support_base_pattern": "rectilinear-grid",
-      "support_object_xy_distance": "0.3",
-      "independent_support_layer_height": "0"
-    }
   }
 }

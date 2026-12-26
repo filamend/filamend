@@ -55,7 +55,6 @@ def blocks() -> dict[str, str]:
         for name, by_nozzle in p["styles"].items()
         for n in p["nozzles"]
     ]
-    styles += [[name, "all", ", ".join(f"`{k}` {v}" for k, v in keys.items())] for name, keys in p["variants"].items()]
     filament_rows = [
         [filament_name(name, nozzles), f["material"], f"`{parent}`", ", ".join(nozzles)]
         for name, f in filaments().items()
@@ -64,7 +63,7 @@ def blocks() -> dict[str, str]:
     return {
         "zips": _table(["Zip", "Print presets", "Filament presets", "License"], zip_rows),
         "parents": _table(["Nozzle", "Stock print preset the styles build on"], parents),
-        "styles": _table(["Style or variant", "Nozzle", "Changed keys"], styles),
+        "styles": _table(["Style", "Nozzle", "Changed keys"], styles),
         "filaments": _table(["Preset", "Material", "Stock parent", "Nozzles"], filament_rows),
     }
 

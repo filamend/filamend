@@ -5,9 +5,9 @@ Usage: generate.py OUT_DIR   (writes OUT_DIR/bambu/filament/ and OUT_DIR/bambu/p
 Every preset inherits a stock H3C preset by name and stores only the values set here. A value is written
 once per slot of the parent's list for its key, so every slot gets it: a print preset has a slot per hotend
 variant (Direct Drive Standard, High Flow and TPU285; no TPU285 on the 0.2 nozzle), a filament preset has
-one or two. A key the parent does not have stops the build, unless it
-is in EXTRA_KEYS. Written keys are checked against the parent, not a key list from the app source; for the
-H3C this replaces plan item SE9 (owner, 2026-11-04).
+one or two. A key the parent does not have stops the build, unless it is in EXTRA_KEYS; so does the temperature
+of a plate the printer does not support. Written keys are checked against the parent, not a key list from the
+app source; for the H3C this replaces plan item SE9 (owner, 2026-11-04).
 """
 
 import json
@@ -24,8 +24,17 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "config"
 VENDOR = "BBL"
 # Keys Bambu Studio defines (src/libslic3r/PrintConfig.cpp at v02.09.02.65) that its stock files leave out;
-# both are single values (coString, coBool), so they are written as one string.
-EXTRA_KEYS = {"filament_notes", "independent_support_layer_height"}
+# a single value (coString), so it is written as one string.
+EXTRA_KEYS = {"filament_notes"}
+# Plate name in a stock printer's not_support_bed_type -> temperature key (get_bed_temp_key, PrintConfig.hpp, same tag)
+PLATE_KEYS = {
+    "Cool Plate": "cool_plate_temp",
+    "Engineering Plate": "eng_plate_temp",
+    "Smooth PEI Plate / High Temp Plate": "hot_plate_temp",
+    "Textured PEI Plate": "textured_plate_temp",
+    "Bambu Cool Plate SuperTack": "supertack_plate_temp",
+    "3D Effect Plate": "effect_plate_temp",
+}
 # A plain alias: pydantic 2.14 drops strict mode for a `type` alias used twice in one model (a bool passes as int).
 Values = dict[str, str | int | float]
 
@@ -40,7 +49,6 @@ class Printer(TypedDict):
     processes: dict[str, str]  # nozzle -> stock default print preset
     materials: dict[str, dict[str, str]]  # material -> nozzle -> stock Generic filament preset
     styles: dict[str, dict[str, Values]]  # style -> nozzle -> changed keys
-    variants: dict[str, Values]  # variant -> changed keys, on every nozzle and style
 
 
 @with_config(ConfigDict(strict=True, extra="forbid"))
@@ -72,16 +80,15 @@ def filaments(path: Path = CONFIG / "filaments.json") -> dict[str, Filament]:
     return read_config(dict[str, Filament], path)
 
 
-def process_jobs(p: Printer) -> list[tuple[str, str, str]]:
-    """Return (nozzle, style, variant) for every print preset; "" means none. Stock alone is not repeated."""
-    styles, variants = ["", *p["styles"]], ["", *p["variants"]]
-    return [(n, s, v) for n in p["nozzles"] for s in styles for v in variants if s or v]
+def process_jobs(p: Printer) -> list[tuple[str, str]]:
+    """Return (nozzle, style) for every print preset."""
+    return [(n, s) for n in p["nozzles"] for s in p["styles"]]
 
 
-def process_name(p: Printer, nozzle: str, style: str, variant: str) -> str:
-    """Return e.g. "0.20mm Strong MM-Support @H3C 0.4": the parent's layer height, then style and variant."""
+def process_name(p: Printer, nozzle: str, style: str) -> str:
+    """Return e.g. "0.20mm Strong @H3C 0.4": the parent's layer height, then the style."""
     layer = p["processes"][nozzle].split()[0]
-    return f"{layer} {' '.join(x for x in (style, variant) if x)} @{p['tag']} {nozzle}"
+    return f"{layer} {style} @{p['tag']} {nozzle}"
 
 
 def filament_groups(p: Printer, f: Filament) -> dict[str, list[str]]:
@@ -125,6 +132,14 @@ def compatible(parent: Preset, parent_name: str, printers: list[str]) -> None:
         raise ValueError(msg)
 
 
+def check_plates(name: str, values: Values, model: Preset) -> None:
+    """Stop when VALUES set the temperature of a plate the stock printer MODEL does not support."""
+    unsupported = {PLATE_KEYS[plate] for plate in str(model["not_support_bed_type"]).split(";")}
+    if bad := [key for key in values if key.removesuffix("_initial_layer") in unsupported]:
+        msg = f"config/filaments.json: {name!r} sets {bad}, but the {model['name']} does not support that plate"
+        raise ValueError(msg)
+
+
 def make(kind: str, name: str, parent_name: str, parent: Preset, values: Values) -> Preset:
     """Return one user preset: header keys, then VALUES fitted to the resolved parent."""
     out: Preset = {"type": kind, "from": "User", "name": name, "inherits": parent_name, "is_custom_defined": "0"}
@@ -139,14 +154,16 @@ def presets(root: Path) -> dict[str, Preset]:
     """Return every preset by its path below the output folder (bambu/<kind>/<name>.json)."""
     p = printer()
     out: dict[str, Preset] = {}
-    for nozzle, style, variant in process_jobs(p):
+    for nozzle, style in process_jobs(p):
         parent_name = p["processes"][nozzle]
-        values = {**p["styles"].get(style, {}).get(nozzle, {}), **p["variants"].get(variant, {})}
-        name = process_name(p, nozzle, style, variant)
+        values = p["styles"][style][nozzle]
+        name = process_name(p, nozzle, style)
         parent = resolve(parent_name, VENDOR, root)
         compatible(parent, parent_name, [f"{p['printer']} {nozzle} nozzle"])
         out[f"bambu/process/{name}.json"] = make("process", name, parent_name, parent, values)
+    model = resolve(p["printer"], VENDOR, root)
     for fname, f in filaments().items():
+        check_plates(fname, f["s"], model)
         for parent_name, nozzles in filament_groups(p, f).items():
             printers = [f"{p['printer']} {n} nozzle" for n in nozzles]
             parent = resolve(parent_name, VENDOR, root)
