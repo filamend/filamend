@@ -38,6 +38,8 @@ describe('stock files give no finding, with everything checked', () => {
     ['PLA Tough+, 245 °C at 21 mm³/s', () => edited('box', { filament_settings_id: quoted('Bambu PLA Tough+ @BBL H3C'), nozzle_temperature: '245', nozzle_temperature_initial_layer: '245', filament_max_volumetric_speed: '21' })],
     // its bed value for the first layer is 0, as Bambu ships it
     ['a support filament on the SuperTack plate', () => edited('box', { curr_bed_type: 'Supertack Plate', filament_settings_id: quoted('Bambu Support For PLA/PETG @BBL H3C'), nozzle_temperature: '230', nozzle_temperature_initial_layer: '230', filament_max_volumetric_speed: '6', supertack_plate_temp_initial_layer: '0', supertack_plate_temp: '45' }, 79)],
+    // the walls are slower than Bambu's on purpose, and the limit is Bambu's own
+    ['a print preset of this repository with TPU', () => edited('box', { filament_settings_id: quoted('SUNLU TPU 95A HQ'), nozzle_temperature: '220', nozzle_temperature_initial_layer: '225', ...bed('35'), filament_max_volumetric_speed: '3.2', print_settings_id: '0.20mm Default @H3C 0.4', inherits_group: '"0.20mm Standard @BBL H3C";"Generic TPU @BBL H3C";', outer_wall_speed: '60' }, 42)],
     ['a preset of this repository with Bambu\'s flow limit', () => edited('box', { filament_settings_id: quoted('SUNLU PLA+ 2.0 HQ'), filament_max_volumetric_speed: '12' }, 159)],
   ])('%s', async (_, file) => {
     const { findings, checked, skipped } = await result(await file())

@@ -38,11 +38,13 @@ export const flow: Rule = (sliced, stock) =>
       )
     }
     const reached = limited.reduce((most, l) => Math.max(most, l.speed), 0)
-    // Bambu's stock presets ask for more than their limit allows on most prints: normal, unless somebody changed one
-    if (Number(stockLimit) === limit && Number(stockSet) === set) {
+    // Bambu's stock presets ask for more than their limit allows on most prints: normal, unless somebody lowered the
+    // limit or raised the speed
+    if (Number(stockLimit) === limit && set <= Number(stockSet)) {
+      const because = set === Number(stockSet) ? "both are Bambu's stock values" : "the limit is Bambu's stock value"
       return [
         {
-          note: `The limit of filament ${filament.number}, ${limit} mm³/s, holds the outer walls at ${speed(reached)} instead of ${speed(set)} in ${limited.length} of ${sliced.layers.length} layers. That is normal: both are Bambu's stock values.`,
+          note: `The limit of filament ${filament.number}, ${limit} mm³/s, holds the outer walls at ${speed(reached)} instead of ${speed(set)} in ${limited.length} of ${sliced.layers.length} layers. That is normal: ${because}.`,
         },
       ]
     }

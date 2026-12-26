@@ -1,0 +1,16 @@
+{
+    "type": "process",
+    "from": "User",
+    "name": "0.24mm Draft @H3C 0.4",
+    "inherits": "0.24mm Standard @BBL H3C",
+    "is_custom_defined": "0",
+    "version": "02.09.02.65",
+    "print_settings_id": "0.24mm Draft @H3C 0.4",
+    "sparse_infill_density": "10%",
+    "sparse_infill_pattern": "crosshatch",
+    "sparse_infill_acceleration": [
+        "8000",
+        "8000",
+        "8000"
+    ]
+}

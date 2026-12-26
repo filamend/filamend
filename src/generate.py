@@ -40,15 +40,22 @@ Values = dict[str, str | int | float]
 
 
 @with_config(ConfigDict(strict=True, extra="forbid"))
+class Style(TypedDict):
+    """One print style on one nozzle."""
+
+    parent: str  # the stock print preset it builds on
+    s: Values
+
+
+@with_config(ConfigDict(strict=True, extra="forbid"))
 class Printer(TypedDict):
     """config/h3c.json: the printer, its nozzles and the stock parents to build on."""
 
     printer: str
     tag: str
     nozzles: list[str]
-    processes: dict[str, str]  # nozzle -> stock default print preset
     materials: dict[str, dict[str, str]]  # material -> nozzle -> stock Generic filament preset
-    styles: dict[str, dict[str, Values]]  # style -> nozzle -> changed keys
+    styles: dict[str, dict[str, Style]]  # style -> the nozzles it is made for
 
 
 @with_config(ConfigDict(strict=True, extra="forbid"))
@@ -82,12 +89,12 @@ def filaments(path: Path = CONFIG / "filaments.json") -> dict[str, Filament]:
 
 def process_jobs(p: Printer) -> list[tuple[str, str]]:
     """Return (nozzle, style) for every print preset."""
-    return [(n, s) for n in p["nozzles"] for s in p["styles"]]
+    return [(nozzle, style) for style, by_nozzle in p["styles"].items() for nozzle in by_nozzle]
 
 
 def process_name(p: Printer, nozzle: str, style: str) -> str:
     """Return e.g. "0.20mm Strong @H3C 0.4": the parent's layer height, then the style."""
-    layer = p["processes"][nozzle].split()[0]
+    layer = p["styles"][style][nozzle]["parent"].split()[0]
     return f"{layer} {style} @{p['tag']} {nozzle}"
 
 
@@ -155,8 +162,7 @@ def presets(root: Path) -> dict[str, Preset]:
     p = printer()
     out: dict[str, Preset] = {}
     for nozzle, style in process_jobs(p):
-        parent_name = p["processes"][nozzle]
-        values = p["styles"][style][nozzle]
+        parent_name, values = p["styles"][style][nozzle]["parent"], p["styles"][style][nozzle]["s"]
         name = process_name(p, nozzle, style)
         parent = resolve(parent_name, VENDOR, root)
         compatible(parent, parent_name, [f"{p['printer']} {nozzle} nozzle"])

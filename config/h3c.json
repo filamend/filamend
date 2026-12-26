@@ -7,12 +7,6 @@
     "0.6",
     "0.8"
   ],
-  "processes": {
-    "0.2": "0.10mm Standard @BBL H3C 0.2 nozzle",
-    "0.4": "0.20mm Standard @BBL H3C",
-    "0.6": "0.30mm Standard @BBL H3C 0.6 nozzle",
-    "0.8": "0.40mm Standard @BBL H3C 0.8 nozzle"
-  },
   "materials": {
     "PLA": {
       "0.2": "Generic PLA @BBL H3C 0.2 nozzle",
@@ -49,38 +43,100 @@
     }
   },
   "styles": {
-    "Strong": {
+    "Draft": {
+      "0.4": {
+        "parent": "0.24mm Standard @BBL H3C",
+        "s": {
+          "sparse_infill_density": "10%",
+          "sparse_infill_pattern": "crosshatch",
+          "sparse_infill_acceleration": "8000"
+        }
+      }
+    },
+    "Default": {
       "0.2": {
-        "wall_loops": 5,
-        "sparse_infill_density": "40%",
-        "sparse_infill_pattern": "gyroid",
-        "sparse_infill_acceleration": "8000",
-        "top_shell_thickness": 1.0,
-        "bottom_shell_thickness": 0.8
+        "parent": "0.10mm Standard @BBL H3C 0.2 nozzle",
+        "s": {
+          "sparse_infill_pattern": "crosshatch",
+          "sparse_infill_acceleration": "8000"
+        }
       },
       "0.4": {
-        "wall_loops": 5,
-        "sparse_infill_density": "40%",
-        "sparse_infill_pattern": "gyroid",
-        "sparse_infill_acceleration": "8000",
-        "top_shell_thickness": 1.4,
-        "bottom_shell_thickness": 1.2
+        "parent": "0.20mm Standard @BBL H3C",
+        "s": {
+          "sparse_infill_pattern": "crosshatch",
+          "sparse_infill_acceleration": "8000",
+          "outer_wall_speed": "60",
+          "outer_wall_acceleration": "4000"
+        }
       },
       "0.6": {
-        "wall_loops": 4,
-        "sparse_infill_density": "40%",
-        "sparse_infill_pattern": "gyroid",
-        "sparse_infill_acceleration": "8000",
-        "top_shell_thickness": 1.6,
-        "bottom_shell_thickness": 1.2
+        "parent": "0.30mm Standard @BBL H3C 0.6 nozzle",
+        "s": {
+          "sparse_infill_pattern": "crosshatch",
+          "sparse_infill_acceleration": "8000"
+        }
       },
       "0.8": {
-        "wall_loops": 3,
-        "sparse_infill_density": "40%",
-        "sparse_infill_pattern": "gyroid",
-        "sparse_infill_acceleration": "8000",
-        "top_shell_thickness": 1.8,
-        "bottom_shell_thickness": 1.4
+        "parent": "0.40mm Standard @BBL H3C 0.8 nozzle",
+        "s": {
+          "sparse_infill_pattern": "crosshatch",
+          "sparse_infill_acceleration": "8000"
+        }
+      }
+    },
+    "High Quality": {
+      "0.4": {
+        "parent": "0.16mm High Quality @BBL H3C",
+        "s": {
+          "z_direction_outwall_speed_continuous": "1"
+        }
+      }
+    },
+    "Strong": {
+      "0.2": {
+        "parent": "0.10mm Standard @BBL H3C 0.2 nozzle",
+        "s": {
+          "wall_loops": 5,
+          "sparse_infill_density": "25%",
+          "sparse_infill_pattern": "gyroid",
+          "sparse_infill_acceleration": "8000",
+          "top_shell_thickness": 1.0,
+          "bottom_shell_thickness": 0.8
+        }
+      },
+      "0.4": {
+        "parent": "0.20mm Standard @BBL H3C",
+        "s": {
+          "wall_loops": 6,
+          "sparse_infill_density": "25%",
+          "sparse_infill_pattern": "gyroid",
+          "sparse_infill_acceleration": "8000",
+          "top_shell_thickness": 1.4,
+          "bottom_shell_thickness": 1.2
+        }
+      },
+      "0.6": {
+        "parent": "0.30mm Standard @BBL H3C 0.6 nozzle",
+        "s": {
+          "wall_loops": 4,
+          "sparse_infill_density": "25%",
+          "sparse_infill_pattern": "gyroid",
+          "sparse_infill_acceleration": "8000",
+          "top_shell_thickness": 1.6,
+          "bottom_shell_thickness": 1.2
+        }
+      },
+      "0.8": {
+        "parent": "0.40mm Standard @BBL H3C 0.8 nozzle",
+        "s": {
+          "wall_loops": 3,
+          "sparse_infill_density": "25%",
+          "sparse_infill_pattern": "gyroid",
+          "sparse_infill_acceleration": "8000",
+          "top_shell_thickness": 1.8,
+          "bottom_shell_thickness": 1.4
+        }
       }
     }
   }
