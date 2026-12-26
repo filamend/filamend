@@ -1,7 +1,7 @@
 // The tests of Bambu Studio 2.9.2, in the order that makes sense: each one builds on the values before it. Menu names,
 // defaults and formulas are read in its source; nobody has run them on an H3C for this page yet.
 import { stock } from '../check/data/index.ts'
-import { bedFor, rangeOf, stockFor } from './data.ts'
+import { bedFor, presetName, rangeOf, stockFor } from './data.ts'
 import { counting, type Log, type Place, type Spool, type Tuned } from './log.ts'
 
 const source = (file: string, from: number, to = from) =>
@@ -82,7 +82,7 @@ export const isTpu = ({ preset }: Named): boolean => /TPU/.test(preset)
  * The name for the tuned filament preset. The sliced file check finds the spool by the part before " @". One preset holds
  * Standard and High Flow, but only one nozzle size.
  */
-export const tunedName = ({ maker, product }: Named, { nozzle }: Place): string => `${maker} ${product} @tuned ${nozzle}`
+export const tunedName = ({ maker, product }: Named, { nozzle }: Place): string => `${presetName(`${maker} ${product}`)} @tuned ${nozzle}`
 
 /** One of the tests that Bambu Studio has. `now` is the value that counts for a setting: tested, else the one before. */
 export function testOf(

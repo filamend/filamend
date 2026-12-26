@@ -2,7 +2,7 @@ import { settings, plateName, shown } from '../check/data/settings.ts'
 import { processValue, type Sliced, variantValue } from '../check/read/index.ts'
 import { stock } from '../check/data/index.ts'
 import { printerOf } from '../check/rules/known.ts'
-import { hotend } from './data.ts'
+import { hotend, presetName } from './data.ts'
 import { counting, type Log, type Place, type Spool, TUNED, type Tuned } from './log.ts'
 
 export interface Match {
@@ -14,7 +14,7 @@ export interface Match {
 }
 
 /** The preset's name without printer and nozzle, as "maker product". */
-const plain = (preset: string) => preset.split(' @')[0]!.replace(/ \d\.\d nozzle$/, '').toLowerCase()
+const plain = (preset: string) => presetName(preset.split(' @')[0]!.replace(/ \d\.\d nozzle$/, '')).toLowerCase()
 
 /** The filaments of a sliced file that have a spool in the log by their preset's name, and where file and log differ. */
 export function match(sliced: Sliced, log: Log): Match[] {
@@ -23,7 +23,7 @@ export function match(sliced: Sliced, log: Log): Match[] {
   const { config, filaments } = sliced
   return filaments.flatMap((filament) =>
     log.spools
-      .filter((spool) => plain(filament.preset) === `${spool.maker} ${spool.product}`.toLowerCase())
+      .filter((spool) => plain(filament.preset) === presetName(`${spool.maker} ${spool.product}`).toLowerCase())
       .flatMap((spool) => {
         const out: Match = { filament: filament.number, spool, tested: 0, different: [] }
         for (const variant of filament.variants) {

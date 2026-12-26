@@ -5,6 +5,8 @@ import type { Place, Tuned } from './log.ts'
 export const STANDARD = 'Direct Drive Standard'
 export const HIGH_FLOW = 'Direct Drive High Flow'
 export const hotend = (variant: string): string => variant.replace('Direct Drive ', '')
+/** The spool's name as Bambu Studio can save it: its window refuses these characters (SavePresetDialog.cpp:192). */
+export const presetName = (name: string): string => name.replace(/[<>[\]:/\\|?*"]/g, '-')
 
 const printer = (nozzle: string) => `Bambu Lab H3C ${nozzle} nozzle`
 /** "Generic PLA" of "Generic PLA @BBL H3C 0.2 nozzle". */

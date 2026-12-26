@@ -7,7 +7,7 @@ import { before } from './data.ts'
 import { COMPENSATIONS, cube, pick, project } from './foot.ts'
 import { counting, type Entry, line, type Log, LogError, merge, type Place, read, type Spool, takeBack, type Tuned, write } from './log.ts'
 import { match } from './match.ts'
-import { flowTest, missing, testOf } from './tests.ts'
+import { flowTest, missing, testOf, tunedName } from './tests.ts'
 
 const place: Place = { variant: 'Direct Drive Standard', nozzle: '0.4', plate: 'Textured PEI Plate', layer: '0.2' }
 const spool: Spool = { id: 's1', maker: 'SUNLU', product: 'PLA+ 2.0 HQ', preset: 'SUNLU PLA+ 2.0 HQ', color: '#d0402b', name: 'Red', added: '2026-12-26T09:00:00.000Z' }
@@ -160,4 +160,12 @@ it('tells the check where a sliced file differs from the tested values', async (
   expect(match(sliced, { ...log, spools: [{ ...spool, product: 'PETG' }] })).toEqual([])
   const other = await readSlice(await edited('box', { filament_settings_id: '"SUNLU PLA+ 2.0 HQ"', printer_settings_id: 'Bambu Lab X1 Carbon 0.4 nozzle', inherits_group: undefined }), () => undefined)
   expect(match(other.sliced, log)).toEqual([])
+})
+
+it('names a preset so that Bambu Studio saves it, and the check still finds the spool', async () => {
+  const slash = { ...spool, maker: 'colorFabb', product: 'PLA/PHA "\\' }
+  const name = tunedName(slash, place)
+  expect(name).toBe('colorFabb PLA-PHA -- @tuned 0.4')
+  const { sliced } = await readSlice(await edited('box', { filament_settings_id: `"${name}"`, nozzle_temperature: '220' }), () => undefined)
+  expect(match(sliced, { spools: [slash], entries: [result('nozzle_temperature', '215', '220')] })).toMatchObject([{ filament: 1, tested: 1 }])
 })
