@@ -1,0 +1,480 @@
+/* Colors of the logo (scripts/logo/generate.py): ink and amber differ between light and dark, the magenta does not. */
+.page {
+  --ink: #1e1a2e;
+  --on-ink: #ffffff;
+  --accent: #e0287d;
+  --mark: #cc7700;
+  --line: var(--ifm-color-emphasis-300);
+  --quiet: var(--ifm-color-emphasis-700);
+  --ifm-link-color: currentColor;
+  --ifm-link-hover-color: currentColor;
+  --ifm-link-decoration: underline;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+[data-theme='dark'] .page {
+  --ink: #f4f1f7;
+  --on-ink: #1e1a2e;
+  --mark: #f4a51c;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+
+.page h1:focus,
+.failed h2:focus {
+  outline: none;
+}
+
+.page h2 {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.3rem;
+}
+
+.page h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.page button {
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.page button.primary {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.page :is(button, input, select, a, .scroll):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* the first screen */
+.page .title {
+  text-align: center;
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 20rem;
+  margin: 1.5rem 0 1rem;
+  padding: 2rem 1rem;
+  border: 2px dashed var(--ifm-color-emphasis-500);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.drop p {
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.over .drop {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.drop .invite {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.drop progress {
+  width: min(20rem, 100%);
+  height: 0.6rem;
+  margin: 1rem 0 0.5rem;
+  accent-color: var(--accent);
+}
+
+.failed {
+  margin-bottom: 1.5rem;
+}
+
+.failed h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.hint {
+  color: var(--quiet);
+  text-align: center;
+}
+
+/* the report */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.over .head {
+  outline: 2px dashed var(--accent);
+  outline-offset: 8px;
+  border-radius: 8px;
+}
+
+.plates {
+  display: block;
+  margin-top: 1rem;
+}
+
+.plates select {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font: inherit;
+}
+
+.clean {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink);
+  border-radius: 12px;
+}
+
+.clean h2 {
+  margin: 0 0 0.5rem;
+}
+
+.clean p {
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.card p {
+  margin: 0.75rem 0 0;
+}
+
+.card .where {
+  margin-top: 0.15rem;
+  color: var(--quiet);
+}
+
+.fix {
+  display: grid;
+  grid-template-columns: 5fr 2fr 6fr;
+  gap: 0.25rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.fix dt,
+.facts dt {
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.fix dd,
+.facts dd {
+  margin: 0;
+}
+
+.menu {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.source {
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.unproven {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.note {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.note h3 {
+  margin: 0 0 0.25rem;
+}
+
+.note ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.fact {
+  margin: 1rem 0 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.filaments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filaments li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.swatch {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.2rem;
+  border: 1px solid var(--ifm-color-emphasis-500);
+  border-radius: 50%;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll table {
+  display: table;
+  width: 100%;
+  margin: 0 0 1rem;
+}
+
+.scroll th {
+  text-align: left;
+}
+
+/* the picture of the walls */
+.chart {
+  margin: 0;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 2.5rem 3fr 2fr;
+  gap: 0 1rem;
+  touch-action: pan-y;
+}
+
+.panelTitle {
+  margin: 0 0 0.5rem;
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.axis .panelTitle {
+  text-align: right;
+}
+
+.plot,
+.axisPlot {
+  position: relative;
+  height: 22rem;
+  margin-bottom: 1.75rem;
+}
+
+.plot {
+  border-bottom: 1px solid var(--ifm-color-emphasis-500);
+  cursor: crosshair;
+}
+
+.axisPlot span,
+.gridX span {
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.axisPlot span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+}
+
+.gridX {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.gridX span {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  transform: translateX(-50%);
+}
+
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plot path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.time path {
+  stroke: var(--quiet);
+}
+
+.jump {
+  position: absolute;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--mark);
+  box-shadow: 0 0 0 2px var(--ifm-background-color);
+  transform: translateY(50%);
+}
+
+.jumpKey {
+  display: inline-block;
+  width: 1.25rem;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--mark);
+  vertical-align: middle;
+}
+
+.cursor {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px solid var(--ink);
+  pointer-events: none;
+}
+
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--ifm-background-color);
+  transform: translate(-50%, 50%);
+  pointer-events: none;
+}
+
+.slider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.slider input {
+  flex: 1 1 14rem;
+  min-height: 44px;
+  accent-color: var(--ink);
+}
+
+.readout {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart figcaption p {
+  margin: 0 0 0.5rem;
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding-top: 1.25rem;
+  }
+
+  .fix {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .panels {
+    grid-template-columns: 1.75rem 3fr 2fr;
+    gap: 0 0.75rem;
+  }
+
+  .plot,
+  .axisPlot {
+    height: 18rem;
+  }
+
+  .buttons button {
+    width: 100%;
+  }
+
+  .buttons {
+    align-self: stretch;
+  }
+}

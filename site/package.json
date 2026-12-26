@@ -8,11 +8,20 @@
     "build": "docusaurus build",
     "start": "docusaurus start",
     "serve": "docusaurus serve",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browser": "playwright test",
+    "typecheck": "tsc"
   },
   "engines": {
     "node": ">=26"
   },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 113",
+    "safari >= 16.4",
+    "ios_saf >= 16.4"
+  ],
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
@@ -21,6 +30,11 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@docusaurus/module-type-aliases": "3.10.2",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }

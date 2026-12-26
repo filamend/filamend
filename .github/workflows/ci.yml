@@ -102,8 +102,8 @@ jobs:
         run: uv run python src/fetch.py
       - name: golden files
         run: tests/check.sh
-      - name: E2 cases against the stock profiles
-        run: uv run pytest tests/test_e2.py
+      - name: E2 cases and the data of the sliced file check against the stock profiles
+        run: uv run pytest tests/test_e2.py tests/test_page_data.py
       - name: release build
         run: scripts/release.sh v0.0.0
 
@@ -142,7 +142,7 @@ jobs:
           grep -qE '^(site/|docs/|\.github/workflows/ci\.yml$)' <<< "$files" || site=false
           echo "site=$site" >> "$GITHUB_OUTPUT"
 
-  # The Docusaurus site of docs/ (deployed by pages.yml) and the tests of its build scripts.
+  # The Docusaurus site of docs/ (deployed by pages.yml) with the sliced file check, and their tests.
   site:
     needs: scope
     if: ${{ github.event_name != 'push' && needs.scope.outputs.site == 'true' }}
@@ -169,8 +169,15 @@ jobs:
       - name: test
         run: pnpm test
         working-directory: site
+      - name: types
+        run: pnpm typecheck
+        working-directory: site
       - name: build
         run: pnpm build
+        working-directory: site
+      # with the Chrome of the runner image
+      - name: browser test of the sliced file check
+        run: pnpm test:browser
         working-directory: site
 
   # The one required status check: green only when every job in `needs` passed or was skipped.

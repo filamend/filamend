@@ -5,19 +5,25 @@ const { repoFacts } = require("./scripts/repo-facts.mts");
 
 const repo = "filamend/filamend";
 
+// The Pages workflow builds main for /next/ with SITE_NEXT=true (.github/workflows/pages.yml).
+const next = process.env.SITE_NEXT === "true";
+// Everybody who uses the sliced file check is under /next/: its menu leads to the docs of the release, which describe
+// the presets people can download.
+/** @param {string} path */
+const released = (path) => (next ? { href: `/filamend${path}`, autoAddBaseUrl: false, target: "_top" } : { to: path });
+
 // An async config creator, so the build can read the repository facts first.
 /** @type {() => Promise<import('@docusaurus/types').Config>} */
 module.exports = async () => ({
   title: "Filamend",
   tagline: "Bambu Studio presets for the Bambu Lab H3C: third-party filaments and print styles on the stock parents",
   url: "https://filamend.github.io",
-  // The Pages workflow builds main for /next/ with SITE_NEXT=true (.github/workflows/pages.yml).
-  baseUrl: process.env.SITE_NEXT === "true" ? "/filamend/next/" : "/filamend/",
+  baseUrl: next ? "/filamend/next/" : "/filamend/",
   organizationName: "filamend",
   projectName: "filamend",
   trailingSlash: false,
   // The logo files are served from the repository's brand/ folder, which scripts/logo/generate.py writes.
-  staticDirectories: ["../brand"],
+  staticDirectories: ["../brand", "static"],
   favicon: "favicon.svg",
   // A broken link, anchor or Markdown link inside the site fails the build; external URLs are not checked.
   onBrokenLinks: "throw",
@@ -47,11 +53,13 @@ module.exports = async () => ({
     navbar: {
       title: "Filamend",
       // empty alt: the title beside it names the site
-      logo: { alt: "", src: "mark-light.svg", srcDark: "mark-dark.svg" },
+      logo: { alt: "", src: "mark-light.svg", srcDark: "mark-dark.svg", ...(next && { href: "https://filamend.github.io/filamend/", target: "_top" }) },
       items: [
-        { to: "/docs/install", label: "Install", position: "left" },
-        { to: "/docs/profiles", label: "What the presets do", position: "left" },
-        { to: "/docs/catalog", label: "Catalog", position: "left" },
+        // _top loads the page anew: in the release's site /check leads to the one of main (.github/workflows/pages.yml)
+        { to: "/check", target: "_top", label: "Check a sliced file", position: "left" },
+        { ...released("/docs/install"), label: "Install", position: "left" },
+        { ...released("/docs/profiles"), label: "What the presets do", position: "left" },
+        { ...released("/docs/catalog"), label: "Catalog", position: "left" },
         // read once per build, the browser makes no request to GitHub
         { type: "custom-repo", repo, facts: await repoFacts(repo), position: "right" },
       ],

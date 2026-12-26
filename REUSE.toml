@@ -28,12 +28,15 @@ path = [
     ".coderabbit.yaml",
     "cedarloom.json",
     "site/scripts/**",
+    "site/static/**",
     "site/patches/**",
     "site/package.json",
     "site/pnpm-lock.yaml",
     "site/pnpm-workspace.yaml",
     ".devcontainer/**",
     "site/docusaurus.config.js",
+    "site/playwright.config.ts",
+    "site/tsconfig.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 eikelandin"
@@ -45,6 +48,14 @@ path = "site/src/components/RepoWidget.tsx"
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026 eikelandin", "2026 GitHub Inc."]
 SPDX-License-Identifier = "AGPL-3.0-or-later AND MIT"
+
+# Stock values of Bambu Studio (https://github.com/bambulab/BambuStudio, AGPL-3.0), read from its profiles by
+# src/page_data.py, with the makers' ranges of config/.
+[[annotations]]
+path = "site/src/check/data/stock.json"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 eikelandin", "Bambu Lab and the Bambu Studio contributors"]
+SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 # Own data: the tables and the generated presets (golden files, licensed like the release zip). Values
 # taken from maker data sheets, slicer stock profiles and filament databases are cited as third-party

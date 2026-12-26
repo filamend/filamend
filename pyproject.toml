@@ -73,6 +73,13 @@ xfail_strict = true
 [tool.typos.default]
 locale = "en-us"
 
+# names Bambu Studio gives its presets and settings
+[tool.typos.default.extend-words]
+PAHT = "PAHT"
+
+[tool.typos.default.extend-identifiers]
+filament_colour = "filament_colour"
+
 [tool.typos.files]
 extend-exclude = ["tests/golden/**", "uv.lock", "site/pnpm-lock.yaml", "CHANGELOG.md"]
 
