@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.5.1](https://github.com/filamend/filamend/compare/v0.5.0...v0.5.1) (2026-12-26)
+
+
+### Bug fixes
+
+* **install:** an interrupted install keeps its saved copies; git calls time out ([#129](https://github.com/filamend/filamend/issues/129)) ([8444e87](https://github.com/filamend/filamend/commit/8444e87db1205a78bb6d08bf7febeb04b5e1698d))
+* **profiles:** correct preset values and replace MM-Support with a how-to ([#141](https://github.com/filamend/filamend/issues/141)) ([3551add](https://github.com/filamend/filamend/commit/3551add129dcbfc3ce743a759aed0f8c6bedc0eb))
+* **site:** update parse5 and semver to patched versions ([#133](https://github.com/filamend/filamend/issues/133)) ([1ef8488](https://github.com/filamend/filamend/commit/1ef84880373df165a40c1f7dc2168a585c143d4d))
+
+
+### Documentation
+
+* a leaner AGENTS.md ([#139](https://github.com/filamend/filamend/issues/139)) ([76a17bf](https://github.com/filamend/filamend/commit/76a17bf29c5bdabc98be9a2d7919dae8247cabb9))
+* the gates no longer run typos ([#127](https://github.com/filamend/filamend/issues/127)) ([999b35e](https://github.com/filamend/filamend/commit/999b35e71b6661cc326348ee6ead433b48f78eae))
+
 ## [0.5.0](https://github.com/filamend/filamend/compare/v0.4.1...v0.5.0) (2026-12-21)
 
 
