@@ -24,6 +24,8 @@ export interface Maker {
 export interface Stock {
   source: { app: string; version: string; url: string }
   printers: string[]
+  /** Printer -> its retraction length, which a filament preset with "nil" uses. */
+  retraction: Record<string, string>
   unsupportedPlates: string[]
   plateKeys: Record<string, string>
   process: Record<string, StockPreset>

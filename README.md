@@ -14,6 +14,10 @@ v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; th
 
 [Drop a sliced file on this page](https://filamend.github.io/filamend/check) before you print it: it shows what is likely to go wrong and which setting fixes it, for the H3C. It runs in the browser and sends nothing. Once opened, it also works without network, at the address the link leads to (`/next/check`).
 
+## Tune a filament
+
+[This page](https://filamend.github.io/filamend/tune) names the next test print for a spool on the H3C, works out the value from what you read on the print, and keeps a log you can take back line by line. The log stays in the browser; export it to a file to keep it safe. Its sums come from Bambu Studio's source; no print has proven them yet.
+
 ## Download
 
 The zip is attached to each [release](https://github.com/filamend/filamend/releases/latest): [docs/install.md](docs/install.md). What the presets set, how they differ from Bambu's stock presets and how to print supports with a second filament: [docs/profiles.md](docs/profiles.md). Every preset: [docs/catalog.md](docs/catalog.md).
@@ -28,7 +32,7 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `src/generate.py` | Builds the presets into `out/bambu/` |
 | `src/resolve.py` | Resolves stock preset inheritance; shows the value of any stock setting |
 | `src/fetch.py`, `src/targets.py` | Fetch and read the pinned stock profiles |
-| `src/lint.py`, `src/install.py`, `src/release.py`, `src/docs.py`, `src/page_data.py` | lint (no G-code, post-processing or printer address in a preset), install guard, release files, generated docs, data of the sliced file check |
+| `src/lint.py`, `src/install.py`, `src/release.py`, `src/docs.py`, `src/page_data.py` | lint (no G-code, post-processing or printer address in a preset), install guard, release files, generated docs, data of the sliced file check and the tuning log |
 | `scripts/build.sh` | Generate into `out/` and install into Bambu Studio |
 | `scripts/release.sh` | Build the release files into `dist/` |
 | `release-please-config.json`, `.release-please-manifest.json`, `.github/workflows/release.yml` | Releases: [Release](#release) |
@@ -37,6 +41,7 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `brand/` | The logo: the mark (the spliced f), the wordmark and the lockup (mark and wordmark side by side) in light, dark and one color, favicons, avatar and social preview |
 | `site/` | The docs site (Docusaurus, pnpm), built from `docs/` |
 | `site/src/check/` | The sliced file check: `read/` reads the file, `rules/` finds what is wrong, `data/` holds the stock values and makers' ranges (`src/page_data.py` writes them), `page/` shows the result |
+| `site/src/tune/` | The tuning log: `tests.ts` and `foot.ts` hold the tests and their sums, `log.ts` the log, its file and take back, `store.ts` keeps it in the browser, `page/` shows it. `fixtures/log-v1.json` must open in every later version |
 | `.devcontainer/` | The dev container: [Dev container](#dev-container) |
 | `scripts/logo/` | Builds `brand/`: `uv run scripts/logo/generate.py` (needs `rsvg-convert` from librsvg) |
 

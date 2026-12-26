@@ -1,8 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
-// The browser test of the built site: run `pnpm build` first. The CI runner has Chrome installed, so CI downloads no browser.
+// The browser tests of the built site: run `pnpm build` first. The CI runner has Chrome installed, so CI downloads no browser.
 export default defineConfig({
-  testDir: 'src/check/page',
+  testDir: 'src',
   testMatch: '*.browser.ts',
   workers: 1,
   forbidOnly: !!process.env.CI,

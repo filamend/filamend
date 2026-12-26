@@ -1,5 +1,6 @@
 import useBaseUrl from '@docusaurus/useBaseUrl'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
+import { keep } from '../../offline.ts'
 import type { Read } from '../read/index.ts'
 import styles from './check.module.css'
 import Report from './Report.tsx'
@@ -12,16 +13,6 @@ type State =
   | { step: 'done'; name: string; file: Blob; read: Read }
 
 const EXAMPLE = 'Example: a block with a pillar'
-
-/** Keeps the page's own files in the browser, so that it opens again without network. */
-async function keep(script: string) {
-  // before the first wait: afterwards somebody may be on another page
-  const loaded = performance.getEntriesByType('resource').map((entry) => entry.name)
-  const files = [location.origin + location.pathname, ...loaded].filter((name) => name.startsWith(`${location.origin}/`))
-  await navigator.serviceWorker.register(script)
-  const { active } = await navigator.serviceWorker.ready
-  active?.postMessage([...new Set(files)])
-}
 
 /** The whole page: drop a file, see what is wrong with it. Nothing leaves the browser. */
 export default function Check(): ReactNode {

@@ -1,0 +1,313 @@
+/* Beside check.module.css, which holds the colors, buttons, notes and tables of both pages. */
+.lead {
+  margin: 0.25rem 0 1rem;
+  color: var(--quiet);
+}
+
+.back {
+  margin: 0 0 0.75rem;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.name > span {
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}
+
+.said {
+  margin: 0;
+  scroll-margin-top: 6rem;
+  outline: none;
+  font-weight: 600;
+}
+
+.spools {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.spools a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.spools a:hover {
+  border-color: var(--ink);
+}
+
+/* forms */
+.form,
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: 0.9rem 1rem;
+  min-width: 0;
+  margin: 0.75rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.places {
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  margin-bottom: 0.5rem;
+}
+
+.form legend,
+.cubes legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.form label,
+.places label,
+.cubes label {
+  display: block;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.range {
+  margin-bottom: 0.5rem;
+}
+
+:is(.form, .places, .cubes, .row) :is(input:not([hidden]), select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--ifm-color-emphasis-500);
+  border-radius: 8px;
+  background: var(--ifm-background-color);
+  color: inherit;
+  font: inherit;
+}
+
+:is(.form, .row) input[type='file'] {
+  padding: 0.5rem 0.6rem;
+}
+
+.form input[type='color'] {
+  width: 5rem;
+  padding: 0.25rem;
+}
+
+.row label input:not([hidden]) {
+  display: inline-block;
+  width: auto;
+  margin: 0 0 0 0.4rem;
+}
+
+/* the tests */
+.before {
+  margin-bottom: 1.25rem;
+}
+
+.before > button {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.redo > summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.tests {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.test {
+  min-width: 0;
+  padding: 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.test[open] {
+  padding-bottom: 0.5rem;
+  border-left: 4px solid var(--accent);
+}
+
+.test summary {
+  position: relative;
+  margin: 0 -1.25rem;
+  padding: 0.9rem 3rem 0.9rem 1.25rem;
+  border-radius: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.test summary::-webkit-details-marker {
+  display: none;
+}
+
+.test summary::after {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-right: 2px solid var(--quiet);
+  border-bottom: 2px solid var(--quiet);
+  content: '';
+  transform: rotate(45deg);
+}
+
+.test[open] summary::after {
+  top: 1.4rem;
+  transform: rotate(225deg);
+}
+
+:is(.test, .redo, .log) summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.reminder {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.outcome:not(:empty) {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: var(--ifm-color-emphasis-100);
+}
+
+.outcome p {
+  margin: 0;
+}
+
+.outcome .value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.cubes {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.cubes > div {
+  display: grid;
+  grid-template-columns: 9rem 1fr 1fr;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.cubes > div > span {
+  padding-bottom: 0.7rem;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+
+.tick input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--ink);
+}
+
+.flat.flat {
+  margin: 0 0 0.25rem;
+}
+
+/* the log */
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.log li {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.log p {
+  margin: 0;
+}
+
+.log button {
+  margin-top: 0.5rem;
+}
+
+.log img {
+  display: block;
+  max-width: min(24rem, 100%);
+  margin-top: 0.5rem;
+  border-radius: 8px;
+}
+
+.taken .change span {
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.remind {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--mark);
+  border-radius: 8px;
+}
+
+.safe h2 {
+  margin-top: 0.25rem;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 600px) {
+  .cubes > div {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cubes > div > span {
+    grid-column: 1 / -1;
+    padding: 0.4rem 0 0;
+    font-weight: 600;
+  }
+}
