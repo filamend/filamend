@@ -18,11 +18,7 @@ const each = <K extends string, V>(keys: K[], of: (key: K) => V) => Object.fromE
 /** Reads and measures one part of a model file. Reading is the first half of the progress. */
 export async function examine(file: Blob, kind: Kind, progress: (share: number) => void, wanted?: number): Promise<Model> {
   const { points, parts, part } = await readModel(file, kind, (share) => progress(share / 2), wanted)
-  const { surface, measures } = await measure(points, async (share) => {
-    progress(0.5 + share / 2)
-    // a newer file gets its turn
-    await new Promise((next) => setTimeout(next))
-  })
+  const { surface, measures } = measure(points, (share) => progress(0.5 + share / 2))
   const estimates = fits(measures)
     ? each(levelNames, (name) => {
         const layers = layersOf(surface, data.levels[name])

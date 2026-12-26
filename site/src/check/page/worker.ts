@@ -17,15 +17,11 @@ declare const __webpack_public_path__: string
 void __webpack_public_path__
 
 const answer = (message: Answer) => postMessage(message)
-let latest = 0
 
 onmessage = async ({ data: { job, file, pick } }: MessageEvent<Job>) => {
-  latest = job
   let shown = 0
   try {
     const progress = (share: number) => {
-      // a newer file: stop with this one
-      if (job !== latest) throw new ReadError('replaced')
       if (share - shown < 0.01) return
       shown = share
       answer({ job, share })

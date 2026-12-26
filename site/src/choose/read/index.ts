@@ -33,6 +33,13 @@ export async function readModel(file: Blob, kind: Kind, progress: (share: number
     if (!Number.isFinite(points[i]!)) throw new ReadError('This file is damaged: some corners of the model have no place.')
     if (points[i]! < low[i % 3]!) low[i % 3] = points[i]!
   }
+  let volume = 0
   for (let i = 0; i < points.length; i++) points[i]! -= low[i % 3]!
+  for (let o = 0; o < points.length; o += 9) {
+    const p = (i: number) => points[o + i]!
+    volume += p(0) * (p(4) * p(8) - p(5) * p(7)) + p(1) * (p(5) * p(6) - p(3) * p(8)) + p(2) * (p(3) * p(7) - p(4) * p(6))
+  }
+  // inside out: Bambu Studio turns such a mesh too (TriangleMesh.cpp)
+  if (volume < 0) for (let o = 0; o < points.length; o += 9) points.set([...points.subarray(o + 6, o + 9), ...points.subarray(o + 3, o + 6)], o + 3)
   return { points, parts, part }
 }

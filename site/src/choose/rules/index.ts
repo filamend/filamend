@@ -34,7 +34,7 @@ const SMALL = 15
 const FOOT = 50
 /** and up to so many times as high as its foot is wide. */
 const TALL = 6
-/** Fewer open sides than this share are holes that Bambu Studio closes when it opens the file. */
+/** Fewer open sides than this share are gaps that Bambu Studio closes when it slices. */
 const OPEN = 0.001
 /** Thin walls of less area than this in mm² are an edge, not a wall. */
 const THIN_AREA = 5
@@ -61,10 +61,13 @@ export const fits = ({ stands }: Measures): boolean => stands.some(({ size }) =>
 
 const hangs = ({ floating, reach }: Stand) => floating || reach > LEDGE
 const stands = ({ contact, size }: Stand) => contact > FOOT && size[2] < TALL * Math.sqrt(contact)
+/** Next to nothing touches the plate, as under a ball. */
+const footless = ({ contact, size }: Stand) => contact <= FOOT && size[2] >= TALL * Math.sqrt(contact)
 const easy = (stand: Stand) => !hangs(stand) && stand.span <= BRIDGE && stands(stand) && placed(stand.size) !== undefined
 
-/** The side with the widest foot of those that print without trouble. */
-const better = ({ stands: [, ...others] }: Measures) => others.filter(easy).sort((a, b) => b.contact - a.contact)[0]
+/** The other sides that print without trouble, the one with the widest foot first. If only the foot is small now, it must at least double. */
+const better = ({ stands: [now, ...others] }: Measures) =>
+  others.filter((side) => easy(side) && (!easy({ ...now!, contact: Infinity }) || side.contact >= 2 * now!.contact)).sort((a, b) => b.contact - a.contact)
 const longest = ({ stands }: Measures) => Math.max(...stands[0]!.size)
 
 function size(part: Measures): Note[] {
@@ -84,7 +87,7 @@ function size(part: Measures): Note[] {
       },
     ]
   }
-  if (!place && better(part)) return [] // the advice to turn it says why
+  if (!place && better(part).length > 0) return [] // the advice to turn it says why
   if (!place) return [{ rule: 'size', title: 'Too long or too tall as it lies', text: 'It fits when you turn it on another side.', fix: { name: 'Rotate', menu: 'Prepare, the tools above the plate' }, source }]
   if (place === 'diagonal') return [{ rule: 'size', title: 'It only fits diagonally', text: `It is ${mm(length)} long. Turn it on the plate until it lies from corner to corner.`, fix: { name: 'Rotate', menu: 'Prepare, the tools above the plate' }, source }]
   if (length >= SMALL) return []
@@ -125,10 +128,16 @@ const DOWN: Record<Side, string> = {
 
 const ledge = ({ floating, reach }: Stand) => (floating ? 'a spot starts in the air' : `a ledge reaches ${mm(reach)} into the air`)
 
+/** The layers hold least across: a part that carries load may lie better on another good side. */
+const alongLayers = (also: Stand[]) =>
+  also.length > 0
+    ? ` It prints as well ${new Intl.ListFormat('en', { type: 'disjunction' }).format(also.map(({ side }) => side))}. Take the side where the pull runs along the layers, not across them.`
+    : ' Check that the pull then runs along the layers, not across them.'
+
 function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
   const now = part.stands[0]!
   if (easy(now)) return []
-  const next = better(part)
+  const [next, ...also] = better(part)
   const limits = { text: 'Limits of Bambu Studio: 6 mm for a ledge (PrintObject.cpp), 30° for slopes ("Threshold angle")', url: studioSource('PrintObject.cpp', 6789) }
   if (next) {
     const [trouble, gain] = !placed(now.size)
@@ -142,7 +151,7 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
       {
         rule: 'turn',
         title: DOWN[next.side],
-        text: `As it lies now, ${trouble}. Turned, ${gain}.${purpose === 'load' ? ' Check that the pull then runs along the layers, not across them.' : ''}`,
+        text: `As it lies now, ${trouble}. Turned, ${gain}.${purpose === 'load' ? alongLayers(also) : ''}`,
         fix: { name: 'Rotate, or Lay on face', menu: 'Prepare, the tools above the plate. Left and right as you see the part from the front' },
         source: hangs(now) ? limits : { text: 'Measured on this part', url: null },
         ...(!hangs(now) && { unproven: OWN }),
@@ -150,7 +159,18 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
     ]
   }
   if (!hangs(now)) {
-    if (now.span <= BRIDGE) return []
+    if (now.span <= BRIDGE && !footless(now)) return []
+    if (now.span <= BRIDGE)
+      return [
+        {
+          rule: 'support',
+          title: 'It needs supports',
+          text: `It stands on ${now.contact < 1 ? 'less than 1' : Math.round(now.contact)} mm² only, and no side is better. Supports keep it from tipping over.`,
+          fix: { name: `${settings.enable_support!.name}: on`, menu: settings.enable_support!.menu },
+          source: { text: 'Measured on this part', url: null },
+          unproven: OWN,
+        },
+      ]
     return [
       {
         rule: 'support',
@@ -173,9 +193,6 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
   ]
 }
 
-/** Nearly all walls are so thin that the two walls of Default, from both sides, fill them. */
-const filled = ({ walls }: Measures) => walls.under18 > 0.9
-
 function thin(part: Measures, purpose: Purpose, material: Material): Note[] {
   if (part.walls.under04 >= THIN_AREA) {
     const line = value(data.levels.Default, 'outer_wall_line_width')
@@ -188,12 +205,13 @@ function thin(part: Measures, purpose: Purpose, material: Material): Note[] {
       },
     ]
   }
-  if (purpose !== 'load' || material === 'TPU' || !filled(part)) return []
+  // so thin that the two walls of Default, from both sides, fill them
+  if (purpose !== 'load' || material === 'TPU' || part.walls.under18 <= 0.9) return []
   return [
     {
       rule: 'thin',
       title: 'Thicker walls would make it stronger',
-      text: 'Nearly all of its walls are under 1.8 mm. Default already fills them with lines, so Strong would add next to nothing.',
+      text: 'Nearly all of its walls are under 1.8 mm. Every level fills those with lines, so Strong only helps where the part is thicker.',
       source: { text: 'Line widths of the presets: four lines side by side are 1.7 mm', url: null },
       unproven: 'Compared in slices, not in prints.',
     },
@@ -202,7 +220,7 @@ function thin(part: Measures, purpose: Purpose, material: Material): Note[] {
 
 /** From the shape and two answers to one preset and at most three notes. */
 export function choose(part: Measures, purpose: Purpose, material: Material): Choice {
-  const level: LevelName = material === 'TPU' || purpose === 'everyday' ? 'Default' : purpose === 'looks' ? 'High Quality' : filled(part) ? 'Default' : 'Strong'
+  const level: LevelName = material === 'TPU' || purpose === 'everyday' ? 'Default' : purpose === 'looks' ? 'High Quality' : 'Strong'
   const of = (key: string) => value(data.levels[level], key)
   const why =
     material === 'TPU'
@@ -211,9 +229,7 @@ export function choose(part: Measures, purpose: Purpose, material: Material): Ch
         ? `Fine layers of ${of('layer_height')} mm and a slow outer wall (${of('outer_wall_speed')} mm/s), for a smoother surface.`
         : level === 'Strong'
           ? `${of('wall_loops')} walls and ${of('sparse_infill_density')} % infill, because strength comes mostly from the walls.`
-          : purpose === 'load'
-            ? 'The walls of this part are so thin that Default already fills them.'
-            : `Layers of ${of('layer_height')} mm and a calm outer wall (${of('outer_wall_speed')} mm/s): right for most parts.`
+          : `Layers of ${of('layer_height')} mm and a calm outer wall (${of('outer_wall_speed')} mm/s): right for most parts.`
   const sizes = size(part)
   const holes = broken(part)
   // on a broken shape, or at a size that is probably wrong, the rest would be measured wrong too

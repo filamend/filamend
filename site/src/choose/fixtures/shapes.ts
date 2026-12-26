@@ -12,14 +12,22 @@ export function block([x, y, z]: Point, [X, Y, Z]: Point): Triangles {
   return sides.flatMap(([a, b, d, e]) => [a, b, d, a, d, e].flatMap((i) => c[i]!))
 }
 
-/** A closed outline of distance from the middle and height, counterclockwise, led around a square. */
-export function frame(outline: [number, number][]): Triangles {
-  const corner = ([r, z]: [number, number], turn: number): Point => [[r, r, z], [-r, r, z], [-r, -r, z], [r, -r, z]][turn % 4] as Point
+/** A closed outline of distance from the middle and height, counterclockwise, led around a square, or around more sides. */
+export function frame(outline: [number, number][], sides = 4): Triangles {
+  const corner = ([r, z]: [number, number], turn: number): Point => {
+    const angle = ((2 * (turn % sides) + 1) * Math.PI) / sides
+    const far = r / Math.cos(Math.PI / sides)
+    return [far * Math.cos(angle), far * Math.sin(angle), z]
+  }
   return outline.flatMap((from, i) => {
     const to = outline[(i + 1) % outline.length]!
-    return [0, 1, 2, 3].flatMap((turn) => [corner(from, turn), corner(from, turn + 1), corner(to, turn + 1), corner(from, turn), corner(to, turn + 1), corner(to, turn)].flat())
+    if (from[0] === 0 && to[0] === 0) return []
+    return Array.from({ length: sides }, (_, turn) => [corner(from, turn), corner(from, turn + 1), corner(to, turn + 1), corner(from, turn), corner(to, turn + 1), corner(to, turn)].flat()).flat()
   })
 }
+
+export const ball = (r: number): Triangles =>
+  frame(Array.from({ length: 25 }, (_, i) => [i % 24 === 0 ? 0 : r * Math.sin((i * Math.PI) / 24), r - r * Math.cos((i * Math.PI) / 24)]), 48)
 
 /** A binary STL. */
 export function stl(...parts: Triangles[]): Blob {

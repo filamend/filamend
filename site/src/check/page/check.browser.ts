@@ -33,9 +33,30 @@ test('without network the loaded page opens again, chooses a preset for a model 
   await expect(page.getByRole('heading', { name: data.levels.Default.preset })).toBeVisible()
   await page.getByRole('radio', { name: 'It carries load' }).check()
   await expect(page.getByRole('heading', { name: data.levels.Strong.preset })).toBeVisible()
-  await expect(page.getByRole('row', { name: /^Strong/ })).toContainText(/about 1 h.*about \d+ g/)
+  await expect(page.getByRole('row', { name: /^Strong/ })).toContainText(/about the same as High Quality.*about \d+ g/)
 
   await drop(page, 'src/check/fixtures/step.gcode.3mf', 'dropped.gcode.3mf')
   await expect(page.getByRole('heading', { level: 3, name: /outer wall/i }).first()).toBeVisible()
   expect(foreign).toEqual([])
+})
+
+test('a file dropped while a slow one is read gets its answer at once', async ({ page }) => {
+  await page.goto('check')
+  await expect(page.getByRole('button', { name: 'Example model' })).toBeEnabled()
+  // 200,000 slivers, each as tall as the printer: the page needs many seconds for them
+  await page.evaluate(() => {
+    const count = 200_000
+    const view = new DataView(new ArrayBuffer(84 + count * 50))
+    view.setUint32(80, count, true)
+    const x = (t: number) => 50 + 40 * Math.cos((t / count) * 2 * Math.PI)
+    const y = (t: number) => 50 + 40 * Math.sin((t / count) * 2 * Math.PI)
+    for (let t = 0; t < count; t++) [x(t), y(t), 0, x(t + 1), y(t + 1), 0, x(t), y(t), 320].forEach((v, i) => view.setFloat32(84 + t * 50 + 12 + i * 4, v, true))
+    const transfer = new DataTransfer()
+    transfer.items.add(new File([view.buffer], 'slow.stl'))
+    window.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }))
+  })
+  await expect(page.getByText('Reading slow.stl')).toBeVisible()
+  // the file is read, measuring has begun
+  await expect(page.getByText(/^[5-9]\d %$/)).toBeVisible()
+  await drop(page, 'src/choose/fixtures/hook.stl', 'hook.stl')
 })

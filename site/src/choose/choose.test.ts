@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ReadError } from '../check/read/index.ts'
-import { block, frame, hook, mesh, stl, type Triangles, zip } from './fixtures/shapes.ts'
+import { ball, block, frame, hook, mesh, stl, type Triangles, zip } from './fixtures/shapes.ts'
 import { examine, type Model } from './index.ts'
 import { modelKind, readModel } from './read/index.ts'
 import { choose, type Purpose } from './rules/index.ts'
@@ -13,6 +13,7 @@ const size = ({ measures }: Model) => measures.stands[0]!.size.map((side) => Num
 /** An upright post with an arm on one side, or on both. */
 const post = block([0, 0, 0], [20, 20, 60])
 const cube = block([0, 0, 0], [40, 40, 20])
+const insideOut = cube.flatMap((_, i) => (i % 3 ? [] : cube.slice(-3 - i, cube.length - i)))
 
 describe('rules', () => {
   // each shape breaks one rule; the block breaks none
@@ -30,6 +31,9 @@ describe('rules', () => {
     ['a ceiling of 50 mm with that hole', [frame([[25, 0], [30, 0], [30, 20], [2, 20], [2, 10], [25, 10]])], 'everyday', ['turn: Turn it upside down']],
     ['a wall of 0.3 mm', [block([0, 0, 0], [40, 40, 2]), block([10, 10, 2], [30, 10.3, 12])], 'everyday', ['thin: Some walls are too thin to print']],
     ['a wall of 1.5 mm that carries load', [block([0, 0, 0], [60, 1.5, 8])], 'load', ['thin: Thicker walls would make it stronger']],
+    ['a ball', [ball(20)], 'everyday', ['support: It needs supports']],
+    ['a round rod that stands as well as it lies', [frame([[0, 0], [15, 0], [15, 200], [0, 200]], 48)], 'everyday', []],
+    ['a block that is inside out', [insideOut], 'everyday', []],
     ['the same wall in everyday use', [block([0, 0, 0], [60, 1.5, 8])], 'everyday', []],
   ])('%s', async (_, parts, purpose, wanted) => {
     expect((await notes(stl(...parts), purpose)).map(({ rule, title }) => `${rule}: ${title}`)).toEqual(wanted)
@@ -43,11 +47,22 @@ describe('rules', () => {
     expect((await notes(back)).map((n) => n.title)).toEqual(['Lay it on its back'])
   })
 
+  it('names all good sides for a part that carries load', async () => {
+    // a T on its head's edge: it can lie on its back or its front
+    const arm = stl(block([0, 0, 0], [10, 20, 60]), block([10, 0, 25], [60, 20, 35]))
+    const [turn] = await notes(arm, 'load')
+    expect(turn!.text).toMatch(/prints as well .*on its (back|front).* Take the side where the pull runs along the layers/)
+  })
+
   it('takes the level from the purpose, and Default for TPU', async () => {
     const { measures } = await open(stl(cube))
     const level = (purpose: Purpose, material: 'PLA' | 'TPU') => choose(measures, purpose, material).level
     expect([level('looks', 'PLA'), level('everyday', 'PLA'), level('load', 'PLA')]).toEqual(['High Quality', 'Default', 'Strong'])
     expect([level('looks', 'TPU'), level('load', 'TPU')]).toEqual(['Default', 'Default'])
+    // the thin plate has most of the wall area, but the peg carries the load
+    const peg = await open(stl(block([0, 0, 0], [80, 1.6, 120]), block([35, 1.6, 80], [45, 41.6, 90])))
+    expect(peg.measures.walls.under18).toBeGreaterThan(0.9)
+    expect(choose(peg.measures, 'load', 'PLA').level).toBe('Strong')
   })
 })
 
@@ -109,6 +124,15 @@ describe('files', () => {
     const error = await readModel(file, (await modelKind(file)) ?? 'stl', none).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(ReadError)
     expect((error as Error).message).toMatch(message)
+  })
+
+  it('reads a name full of ">" in one go', async () => {
+    const name = '>'.repeat(100_000)
+    const started = performance.now()
+    const { parts } = await open(model(`<object id="1" name="${name}">${mesh(cube)}</object>`))
+    expect(parts[0]).toBe(`1. ${name.slice(0, 80)}`)
+    // read again at every ">" it took 5 seconds
+    expect(performance.now() - started).toBeLessThan(2000)
   })
 
   it('leaves sliced files to the check', async () => {

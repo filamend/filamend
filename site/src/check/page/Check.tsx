@@ -30,6 +30,7 @@ export default function Check(): ReactNode {
   const offline = useBaseUrl('/check-offline.js')
   const worker = useRef<Worker>(null)
   const job = useRef<Job & { name: string }>(null)
+  const reading = useRef(false)
   const input = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -41,6 +42,7 @@ export default function Check(): ReactNode {
       const current = job.current
       if (!current || data.job !== current.job) return
       const { name, file } = current
+      reading.current = 'share' in data
       if ('share' in data) setState({ step: 'reading', name, share: data.share })
       else if ('read' in data) setState({ step: 'done', name, file, read: data.read })
       else if ('model' in data) setState({ step: 'done', name, file, model: data.model })
@@ -77,6 +79,12 @@ export default function Check(): ReactNode {
   }, [examples, ready, offline])
 
   const open = useCallback((file: Blob, name: string, pick?: number) => {
+    // a worker that still reads may take minutes: the next file gets a new one
+    if (reading.current) {
+      worker.current?.terminate()
+      worker.current = null
+    }
+    reading.current = true
     job.current = { job: (job.current?.job ?? 0) + 1, file, pick, name }
     setState({ step: 'reading', name, share: 0 })
     const { name: _, ...message } = job.current

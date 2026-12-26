@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import styles from '../../check/page/check.module.css'
 import { Away } from '../../check/page/Report.tsx'
-import { data, levelNames, type Material, materialNames, value } from '../data/index.ts'
+import { data, type LevelName, levelNames, type Material, materialNames, value } from '../data/index.ts'
 import type { Estimate } from '../estimate/index.ts'
 import type { Model } from '../index.ts'
 import { choose, type Note, type Purpose } from '../rules/index.ts'
@@ -19,6 +19,18 @@ function time({ minutes }: Estimate): string {
   const near = minutes < 20 ? Math.round(minutes) : Math.round(minutes / 5) * 5
   if (near < 60) return `about ${near} min`
   return `about ${Math.floor(near / 60)} h${near % 60 > 0 ? ` ${near % 60} min` : ''}`
+}
+/** The time of each level. Two within 10 % are in no order that the estimate can know, so the later one names the earlier. */
+function times(estimates: Record<LevelName, Record<Material, Estimate>>, material: Material): Record<LevelName, string> {
+  const minutes = (name: LevelName) => estimates[name][material].minutes
+  const out = {} as Record<LevelName, string>
+  const shown: LevelName[] = []
+  for (const name of levelNames) {
+    const like = minutes(name) < 5 ? undefined : shown.find((other) => Math.abs(minutes(name) / minutes(other) - 1) < 0.1)
+    out[name] = like ? `about the same as ${like}` : time(estimates[name][material])
+    if (!like) shown.push(name)
+  }
+  return out
 }
 const weight = ({ grams }: Estimate) => (grams < 1 ? 'under 1 g' : `about ${grams < 10 ? Number(grams.toFixed(1)) : Math.round(grams)} g`)
 
@@ -58,6 +70,7 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
   const { purpose, material } = answers
   const { level, why, notes } = choose(model.measures, purpose, material)
   const { estimates } = model
+  const took = estimates && times(estimates, material)
   return (
     <>
       <p className={styles.fact}>{model.measures.stands[0]!.size.map((side) => side.toFixed(side < 10 ? 1 : 0)).join(' × ')} mm as it lies in the file</p>
@@ -120,7 +133,7 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
                   </th>
                   {estimates && (
                     <>
-                      <td>{time(estimates[name][material])}</td>
+                      <td>{took![name]}</td>
                       <td>{weight(estimates[name][material])}</td>
                     </>
                   )}
@@ -132,8 +145,8 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
       </div>
       {estimates ? (
         <p className={styles.source}>
-          Estimates for the part as it lies in the file, usually within 15 % of what Bambu Studio says after slicing. A rough surface can take half as long again, a small flat part a third less, and levels that are
-          close can swap places. Not included: about 7 minutes before the first layer, supports and brim. No print has been timed yet.
+          Estimates for the part as it lies in the file, usually within 15 % of what Bambu Studio says after slicing. A rough surface can take half as long again, a small flat part a third less, and levels that are close
+          can still swap places. Not included: about 7 minutes before the first layer, supports and brim. No print has been timed yet.
         </p>
       ) : (
         <p className={styles.source}>Times and weights appear once the part fits on the printer.</p>
