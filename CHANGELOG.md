@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.0](https://github.com/filamend/filamend/compare/v0.5.2...v0.6.0) (2026-12-26)
+
+
+### Features
+
+* **profiles:** print presets Draft, Default, High Quality and Strong ([#148](https://github.com/filamend/filamend/issues/148)) ([3c3128b](https://github.com/filamend/filamend/commit/3c3128be69ec8d8f1dec4ddf6af2ec9322b1b3be))
+* **site:** check a sliced file before printing ([#145](https://github.com/filamend/filamend/issues/145)) ([ce8c7f7](https://github.com/filamend/filamend/commit/ce8c7f77dab15aeb79d0f64689d97e0dd5164b9e))
+* **site:** choose a print preset for a model before slicing ([#149](https://github.com/filamend/filamend/issues/149)) ([0cd9e35](https://github.com/filamend/filamend/commit/0cd9e35d2767b25de1fe7e3a79a9633b722072a1))
+* **site:** tune a filament and keep a log of the results ([#147](https://github.com/filamend/filamend/issues/147)) ([4d633ec](https://github.com/filamend/filamend/commit/4d633ecb09528d29fb5a680461f436ecb6061ee3))
+
 ## [0.5.2](https://github.com/filamend/filamend/compare/v0.5.1...v0.5.2) (2026-12-26)
 
 
