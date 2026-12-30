@@ -1,6 +1,6 @@
 name: Work item
 description: A change to make or a question to research.
-labels: [cl:triage]
+labels: [cl:needs-triage]
 body:
   - type: textarea
     id: plain
