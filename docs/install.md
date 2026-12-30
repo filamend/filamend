@@ -46,13 +46,19 @@ Import the new zip the same way and choose **Yes to All** when Bambu Studio asks
 
 ## Remove
 
-Bambu Studio has no button to remove all presets of an import. For each preset:
+Bambu Studio can delete many presets at once:
 
-1. Select it and open its settings.
-2. Click the **×** next to the save button ("Delete this preset") and confirm.
+1. Choose **File > Batch Preset Management**.
+2. On the **Process presets** tab, tick the print presets of Filamend. Typing `@H3C` into the search box shortens the list to them and your own presets with that text in the name.
+3. Click **Delete** and confirm. The question names how many presets go.
+4. Do the same on the **Filament presets** tab. Switch it to **Others**: presets that build on a stock preset are listed there. `HQ` finds the ones of Filamend.
+
+**Select All** ticks every preset of yours in that list, also the ones the search box hides. Use it only if you want to delete them all.
+
+For a single preset, select it, open its settings and click the **×** next to the save button ("Delete this preset").
 
 If you use a Bambu account and presets sync to the cloud, stay logged in while you delete: the app then deletes the cloud copy too. A preset deleted while logged out, or by removing its file, can come back from the cloud at the next login.
 
 After an update from v0.5.0 or earlier, delete the 8 print presets with `MM-Support` in the name. Bambu Studio now suggests those settings itself: [Supports from a second filament](profiles.md#supports-from-a-second-filament).
 
-The import count, the skipped presets, the AMS sync and the cloud copies are described from Bambu Studio's source at the version in the README and [Bambu's wiki](https://wiki.bambulab.com/en/software/bambu-studio/preset), not tried in the app.
+The import count and the skipped presets ([`PresetBundle.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PresetBundle.cpp#L1236-L1433), [`MainFrame.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/slic3r/GUI/MainFrame.cpp#L4314-L4357)), the removal of many presets ([`UserPresetsDialog.cpp`](https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/slic3r/GUI/UserPresetsDialog.cpp)), the AMS sync and the cloud copies are described from Bambu Studio's source at the version in the README and [Bambu's wiki](https://wiki.bambulab.com/en/software/bambu-studio/preset).

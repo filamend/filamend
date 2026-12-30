@@ -40,6 +40,12 @@ describe('settings', () => {
     expect(plate.layers).toHaveLength(2)
     expect(plate.layers[1]!.walls.map((w) => [w.filament, w.speed])).toEqual([[1, 100], [3, 50]])
   })
+
+  it('works out the plastic of each filament with its own diameter', async () => {
+    const thick = await sliced(new Blob([twoTools.replace('= 1.75,1.75,1.75', '= 1.75,1.75,2.85')]))
+    const [thin, tpu] = thick.layers[1]!.walls
+    expect(tpu!.section / thin!.section).toBeCloseTo((2.85 / 1.75) ** 2)
+  })
 })
 
 // the speeds measured in the same two files with a separate script when they were sliced

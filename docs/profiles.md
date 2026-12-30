@@ -6,7 +6,7 @@ The presets are Bambu Studio user presets for the Bambu Lab H3C. Each one inheri
 
 The presets keep Bambu's H3C tuning and change only what a print style or a spool needs.
 
-- The filament presets replace the generic temperatures and density with the maker's numbers for that spool. They set no speed, fan value or flow limit.
+- The filament presets replace the generic temperatures and density with the maker's numbers for that spool. They set no speed and no flow limit, and only the two ASA presets set a fan value.
 - The print presets change the infill, and slow down only what shows or shakes: the outer wall in Default and the infill acceleration. Inner walls and solid infill keep Bambu's speeds, because nobody sees them and the filament's flow limit slows them anyway.
 
 ## What is in each zip
@@ -181,6 +181,8 @@ Each preset sets the maker's nozzle temperatures and range, the density where a 
 | Anycubic ASA HQ | ASA | 260 → 265 | 260 → 265 | 240-280 → 260-280 | 1.04 → 1.09 |
 | SUNLU ASA HQ | ASA | - | - | 240-280 → 250-280 | - |
 | SUNLU TPU 95A HQ | TPU | 230 → 220 | 230 → 225 | 200-250 → 190-230 | 1.24 → 1.21 |
+
+**The ASA fan:** both ASA presets run the part cooling fan at 35 % at most (`fan_max_speed`, Generic: 80 %), on every nozzle. It is the value of Bambu's own `Bambu ASA @BBL H3C`. [Anycubic's data sheet](https://cdn.shopify.com/s/files/1/0245/5519/2380/files/ANYCUBIC_TDS_ASA_V3.0_2.pdf) recommends 10 %, SUNLU's gives no number. Only short layers change: the fan reaches its maximum at a layer time of 12 s and is at 10 % from 35 s on, as in the Generic preset. Overhangs keep the 80 % of the Generic preset. ASA can warp and split when it cools fast, but nobody has printed with this value yet.
 
 The temperatures and ranges come from the maker's data sheet named in each preset's notes, and the densities from that data sheet or the filament database named there. Where a maker ties its temperatures to print speeds, [Temperature and print speed](#temperature-and-print-speed) gives the reason for the value; for the other filaments, no reason is recorded for where each temperature sits inside the maker's range. No reason is recorded for the first layer running 5 C hotter on some filaments. Every other value, the chamber target included, comes from the H3C Generic parent, unless a data sheet or a filament database (named in the preset's notes) gives a number. ASA heats the chamber to the stock 60 C; HIPS keeps the stock chamber off. A job heats the chamber to the highest target among its filaments, so an ASA part with HIPS support prints at 60 C. The Notes tab carries the maker's data sheet values and drying advice. SUNLU's sheets give a drying temperature but no hours; the hours in those notes have no recorded source.
 

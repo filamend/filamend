@@ -125,7 +125,8 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
   let feature = ''
   let object = ''
   let filament = 1
-  let filamentArea = 0
+  /** Cross-section per filament, in mm². */
+  let filamentAreas: number[] = []
   let [x, y, z, speed] = [0, 0, 0, 0]
   let layer: Layer | null = null
   let loop: Loop | null = null
@@ -222,7 +223,7 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
         if (wall) {
           loop.speeds.set(speed, (loop.speeds.get(speed) ?? 0) + length)
           loop.length += length
-          loop.plastic += e * filamentArea
+          loop.plastic += e * (filamentAreas[filament - 1] ?? 0)
         }
       } else closeLoop()
     }
@@ -251,7 +252,8 @@ export function plateReader(): { line: (text: string) => void; finish: () => Sli
     else if (text === '; HEADER_BLOCK_END') block = ''
     else if (text === '; CONFIG_BLOCK_END') {
       block = ''
-      filamentArea = Math.PI * (Number(items(config.filament_diameter)[0] ?? 1.75) / 2) ** 2
+      const diameters = items(config.filament_diameter)
+      filamentAreas = texts(config.filament_settings_id).map((_, i) => Math.PI * (Number(diameters[i] ?? diameters[0] ?? 1.75) / 2) ** 2)
     } else if (block === 'config') {
       const at = text.indexOf(' = ')
       if (at > 2 && text.length < MAX_VALUE) config[text.slice(2, at)] = text.slice(at + 3)
