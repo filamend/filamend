@@ -1,3 +1,4 @@
+import type { Log } from '../../tune/log.ts'
 import type { Stock } from '../data/index.ts'
 import type { Sliced } from '../read/index.ts'
 import { type Change, type Defect, type DefectRule, defects, diagnose } from '../rules/diagnose.ts'
@@ -9,6 +10,8 @@ export interface Saved {
   sliced: Sliced
   stock: Stock
   defect: Defect
+  /** The tuning log the page used, so that the file gives the same advice. */
+  log: Log | undefined
   note: string
   /** data: addresses, drawn anew by `shrink`. */
   photos: string[]
@@ -40,14 +43,14 @@ const proof = ({ prints }: DefectRule) =>
 const advice = ({ rule, finding, fix }: Change) => `<p><strong>${escape(fix.name)}</strong> (${escape(fix.menu)})<br>
 Now: ${escape(fix.now)}<br>
 Change: ${escape(fix.change)}</p>
-<p>Reason: ${escape(`${finding.title}. ${finding.where}. ${finding.evidence} ${finding.why}`)}</p>
+<p>Reason: ${escape(`${finding.title}. ${finding.where}. ${finding.evidence} ${finding.why ?? ''}`.trim())}</p>
 <p>Source: ${link(rule.source)}<br>${proof(rule)}</p>`
 
 /** The diagnosis as one HTML file without a script. Every text from the sliced file or the person is escaped. */
-export function savedHtml({ date, file, sliced, stock, defect, note, photos }: Saved): string {
-  const { changes: found, unchecked } = diagnose(sliced, stock, defect)
+export function savedHtml({ date, file, sliced, stock, defect, log, note, photos }: Saved): string {
+  const { changes: found, unchecked } = diagnose(sliced, stock, defect, log)
   const [first, ...queue] = found
-  const { name, unfixable } = defects[defect]
+  const { name, unfixable, note: hint } = defects[defect]
   const differ = changes(sliced, stock)
   const facts: [string, string][] = [
     ['Date', date],
@@ -81,6 +84,7 @@ ${unchecked.length > 0 ? `<p>It could not check:</p>\n<ul>${unchecked.map((s) =>
 }
 ${queue.length > 0 ? `<h2>Queue</h2>\n<p>If the next print still shows it, change these, one at a time.</p>\n<ol>${queue.map((c) => `<li>${advice(c)}</li>`).join('')}</ol>` : ''}
 <p><strong>No setting fixes this:</strong> ${escape(unfixable)}</p>
+${hint ? `<p>${escape(hint)}</p>` : ''}
 <h2>Settings that differ from stock</h2>
 ${
   differ.length === 0

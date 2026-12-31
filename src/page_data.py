@@ -62,6 +62,8 @@ FILAMENT_KEYS = (
     "no_slow_down_for_cooling_on_outwalls",
     "fan_min_speed",
     "fan_max_speed",
+    "overhang_fan_speed",
+    "chamber_temperatures",
 )
 # What the choice of a preset shows, and what its estimate of time and filament calculates with
 LEVEL_NOZZLE = "0.4"  # the only one with every style

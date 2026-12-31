@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react'
+import type { Log } from '../../tune/log.ts'
 import { shrink } from '../../tune/page/photo.ts'
 import { save } from '../../tune/page/Safe.tsx'
 import { stock } from '../data/index.ts'
@@ -10,7 +11,7 @@ import { savedHtml } from './saved.ts'
 const MOST = 4
 
 /** Keeps a diagnosis as a file of the person's own. The page stores nothing of it. */
-export default function Save({ sliced, file, defect }: { sliced: Sliced; file: string; defect: Defect }): ReactNode {
+export default function Save({ sliced, file, defect, log }: { sliced: Sliced; file: string; defect: Defect; log: Log | undefined }): ReactNode {
   const [note, setNote] = useState('')
   const [photos, setPhotos] = useState<string[]>([])
   const [problem, setProblem] = useState('')
@@ -33,7 +34,7 @@ export default function Save({ sliced, file, defect }: { sliced: Sliced; file: s
   const download = () => {
     // the person's own day, as 2027-01-31
     const date = new Date().toLocaleDateString('sv')
-    const html = savedHtml({ date, file, sliced, stock, defect, note: note.trim(), photos })
+    const html = savedHtml({ date, file, sliced, stock, defect, log, note: note.trim(), photos })
     save(new Blob([html], { type: 'text/html' }), `filamend-diagnosis-${date}-${defect}.html`)
   }
   return (

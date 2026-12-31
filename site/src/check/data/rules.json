@@ -12,6 +12,15 @@
       "name": "Splitting layers",
       "unfixable": "Cold air on the print splits layers at any setting, and a wet spool can too: keep drafts away and dry the spool."
     },
+    "overhangs": {
+      "name": "Poor overhangs",
+      "unfixable": "A steep overhang with nothing under it sags at any setting: turn the part or add supports."
+    },
+    "elephant-foot": {
+      "name": "Elephant foot",
+      "unfixable": "A plate that is not level squashes the first layer at any setting: run the bed leveling.",
+      "note": "An exported file does not hold settings of single objects: if an object has its own elephant foot compensation, check it in Bambu Studio."
+    },
     "bands": {
       "name": "Bands on the walls",
       "unfixable": "A loose belt or a damaged rod leaves bands at any speed: check the printer's mechanics."
@@ -120,6 +129,141 @@
         "changes": [
           "z_direction_outwall_speed_continuous",
           "cooling_slowdown_logic"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "stringing-retraction-short",
+      "defect": "stringing",
+      "low": "filament_retraction_length",
+      "source": {
+        "text": "Bambu Studio, PrintConfig.cpp",
+        "url": "https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp#L5794"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "filament_retraction_length": "0.2"
+        },
+        "changes": [
+          "filament_retraction_length"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "overhangs-fan-slow",
+      "defect": "overhangs",
+      "low": "overhang_fan_speed",
+      "source": {
+        "text": "Bambu Studio, PrintConfig.cpp",
+        "url": "https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp#L2185"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "overhang_fan_speed": "40"
+        },
+        "changes": [
+          "overhang_fan_speed"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "elephant-foot-compensation-low",
+      "defect": "elephant-foot",
+      "low": "elefant_foot_compensation",
+      "source": {
+        "text": "Bambu Studio, PrintConfig.cpp",
+        "url": "https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp#L1786"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "elefant_foot_compensation": "0"
+        },
+        "changes": [
+          "elefant_foot_compensation"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "warping-chamber-cold",
+      "defect": "warping",
+      "low": "chamber_temperatures",
+      "source": {
+        "text": "Bambu Studio, PrintConfig.cpp",
+        "url": "https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp#L7019"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "filament_settings_id": "\"Bambu ABS @BBL H3C\"",
+          "nozzle_temperature": "270",
+          "nozzle_temperature_initial_layer": "270",
+          "textured_plate_temp": "90",
+          "textured_plate_temp_initial_layer": "90",
+          "chamber_temperatures": "0"
+        },
+        "changes": [
+          "chamber_temperatures"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "splitting-chamber-cold",
+      "defect": "splitting",
+      "low": "chamber_temperatures",
+      "source": {
+        "text": "Bambu Studio, PrintConfig.cpp",
+        "url": "https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp#L7019"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "filament_settings_id": "\"Bambu ABS @BBL H3C\"",
+          "nozzle_temperature": "270",
+          "nozzle_temperature_initial_layer": "270",
+          "textured_plate_temp": "90",
+          "textured_plate_temp_initial_layer": "90",
+          "chamber_temperatures": "0"
+        },
+        "changes": [
+          "chamber_temperatures"
         ]
       },
       "prints": []
