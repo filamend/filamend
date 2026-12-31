@@ -31,7 +31,7 @@ REPOSITORY = "filamend/filamend"
 FORMAT = "filamend-release"
 type Entry = dict[str, str | int | None]
 _PRINTER = printer()
-# print preset name -> (nozzle, style), from the generator's own job list
+# print preset name -> (nozzle, style, its parent and values), from the generator's own job list
 _JOBS = {process_name(_PRINTER, *job): job for job in process_jobs(_PRINTER)}
 
 
@@ -60,7 +60,7 @@ def describe(rel: str, data: bytes) -> Entry:
     # "variant" stays null: the manifest schema requires the key, and older releases fill it.
     entry |= {"printer": None, "nozzle": None, "style": None, "variant": None, "filament": None}
     if kind == "process" and (job := _JOBS.get(name)):
-        nozzle, style = job
+        nozzle, style, _ = job
         entry |= {"printer": _PRINTER["tag"], "nozzle": nozzle, "style": style}
     elif kind == "filament":
         entry |= {"filament": name, "printer": _PRINTER["tag"]}

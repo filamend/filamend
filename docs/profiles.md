@@ -15,7 +15,7 @@ The presets keep Bambu's H3C tuning and change only what a print style or a spoo
 
 | Zip | Print presets | Filament presets | License |
 |---|---|---|---|
-| `bambu` (Bambu Studio) | 10 | 17 | CC0-1.0 |
+| `bambu` (Bambu Studio) | 13 | 17 | CC0-1.0 |
 
 <!-- end generated -->
 
@@ -29,11 +29,16 @@ There are no printer presets: choose the stock `Bambu Lab H3C <size> nozzle` pri
 |---|---|---|---|---|
 | Draft | Quick tries, parts whose looks don't matter | 0.4 | 39 min | 33 min |
 | Default | Most parts | 0.2, 0.4, 0.6, 0.8 | 49 min | 45 min |
-| High Quality | Parts to look at: 0.16 mm layers | 0.4 | 62 min | 65 min |
+| Default, 0.16 mm layers | Everyday parts with slopes: smaller steps | 0.4 | 60 min | 52 min |
+| High Quality, 0.16 mm layers | Parts to look at | 0.4 | 62 min | 65 min |
+| High Quality, 0.12 mm layers | Round tops and small detail | 0.4 | 79 min | 80 min |
+| High Quality, 0.08 mm layers | Small parts with flat round tops or very fine detail | 0.4 | 119 min | 124 min |
 | Strong | Parts that carry load | 0.2, 0.4, 0.6, 0.8 | 60 min | 87 min |
 | *Bambu's 0.20mm Standard, to compare* | | | 43 min | 34 min |
 
-The times are for the 0.4 nozzle and Generic PLA, without the 7 minutes the printer needs to start. The bracket is 60 × 40 × 50 mm, the box 80 × 60 × 16 mm.
+The times are for the 0.4 nozzle and Generic PLA, without the 7 minutes the printer needs to start. The bracket is 60 × 40 × 50 mm, the box 80 × 60 × 16 mm. With this nozzle, Draft has 0.24 mm layers, and Default and Strong have 0.20 mm where the table names no other.
+
+Finer layers make the steps on a slope or a round top smaller; upright walls gain little. Against Default with 0.20 mm layers, the bracket takes about 1.2 times as long at 0.16 mm (Default), 1.6 times at 0.12 mm and 2.4 times at 0.08 mm.
 
 The 0.2, 0.6 and 0.8 nozzles have no Draft and no High Quality. Their flow limit already holds PLA walls at about 80, 72 and 41 mm/s, so a slower outer wall would bring little. For finer layers on the 0.2 nozzle, use Bambu's `0.08mm High Quality @BBL H3C 0.2 nozzle`.
 
@@ -46,9 +51,12 @@ Each style changes only the keys below on its stock print preset:
 | Draft | 0.4 | `0.24mm Standard @BBL H3C` | `sparse_infill_density` 10%, `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
 | Default | 0.2 | `0.10mm Standard @BBL H3C 0.2 nozzle` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
 | Default | 0.4 | `0.20mm Standard @BBL H3C` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000, `outer_wall_speed` 60, `outer_wall_acceleration` 4000 |
+| Default | 0.4 | `0.16mm Standard @BBL H3C` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000, `outer_wall_speed` 60, `outer_wall_acceleration` 4000 |
 | Default | 0.6 | `0.30mm Standard @BBL H3C 0.6 nozzle` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
 | Default | 0.8 | `0.40mm Standard @BBL H3C 0.8 nozzle` | `sparse_infill_pattern` crosshatch, `sparse_infill_acceleration` 8000 |
 | High Quality | 0.4 | `0.16mm High Quality @BBL H3C` | `z_direction_outwall_speed_continuous` 1 |
+| High Quality | 0.4 | `0.12mm High Quality @BBL H3C` | `z_direction_outwall_speed_continuous` 1 |
+| High Quality | 0.4 | `0.08mm High Quality @BBL H3C` | `z_direction_outwall_speed_continuous` 1 |
 | Strong | 0.2 | `0.10mm Standard @BBL H3C 0.2 nozzle` | `wall_loops` 5, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.0, `bottom_shell_thickness` 0.8 |
 | Strong | 0.4 | `0.20mm Standard @BBL H3C` | `wall_loops` 6, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.4, `bottom_shell_thickness` 1.2 |
 | Strong | 0.6 | `0.30mm Standard @BBL H3C 0.6 nozzle` | `wall_loops` 4, `sparse_infill_density` 25%, `sparse_infill_pattern` gyroid, `sparse_infill_acceleration` 8000, `top_shell_thickness` 1.6, `bottom_shell_thickness` 1.2 |
@@ -64,8 +72,8 @@ The stock values below are from the stock profiles of the Bambu Studio release i
 
 - **Cross hatch infill** (Draft, Default): its lines don't cross within a layer, so the nozzle doesn't run over them as it does with Bambu's stock grid ([Bambu on infill patterns](https://wiki.bambulab.com/en/software/bambu-studio/fill-patterns)). In the test slices of the box, its infill took about a third less time than gyroid. No strength test of it turned up, so Strong uses gyroid.
 - **Infill acceleration 8000 mm/s²** (Draft, Default, Strong): Bambu's own quality presets for the H3C use it, Standard has 20000. Bambu Studio 2.9.2 and later warns about vibration and noise with gyroid and honeycomb infill from 10000 on the H3C.
-- **Outer wall 60 mm/s and 4000 mm/s²** (Default, 0.4 nozzle only): the values of Bambu's High Quality presets, on every hotend. Standard has 200 mm/s, 500 on High Flow, and 7000 mm/s². Walls that change speed less also change [gloss](https://wiki.bambulab.com/en/filament-acc/filament/print-quality/different-gloss) less. Whether it has to be as slow as 60 on the H3C is open.
-- **Smoothing wall speed along Z** (High Quality): evens out the wall speed from layer to layer and took next to no time in test slices of other presets. Bambu Studio marks it as experimental. Everything else is Bambu's own preset, its gyroid infill included.
+- **Outer wall 60 mm/s and 4000 mm/s²** (Default, 0.4 nozzle only): the values of Bambu's High Quality presets, on every hotend. Bambu's 0.20mm Standard has 200 mm/s, 500 on High Flow, its 0.16mm Standard 200 mm/s on both; the acceleration is 7000 mm/s². Walls that change speed less also change [gloss](https://wiki.bambulab.com/en/filament-acc/filament/print-quality/different-gloss) less. Whether it has to be as slow as 60 on the H3C is open.
+- **Smoothing wall speed along Z** (High Quality): evens out the wall speed from layer to layer and took next to no time in test slices of other presets. Bambu Studio marks it as experimental. Everything else is Bambu's own preset, its gyroid infill included. So is the thinner top at 0.12 mm layers: 5 layers, 0.6 mm; at 0.08 and 0.16 mm layers it is at least 1 mm.
 - **10 % infill** (Draft): enough to hold the top layers in most parts. That is a guess, not a test.
 
 ### Strong

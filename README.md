@@ -6,7 +6,7 @@
 [![License: AGPL-3.0 code, CC0-1.0 data tables and presets](https://img.shields.io/badge/license-AGPL--3.0%20code%20%2B%20CC0--1.0%20data-blue)](REUSE.toml)
 [![Release](https://img.shields.io/github/v/release/filamend/filamend?sort=semver)](https://github.com/filamend/filamend/releases/latest)
 
-Filamend generates Bambu Studio user presets for the Bambu Lab H3C from a few tables: third-party filaments on the H3C Generic parents for each nozzle, and four print styles (Draft, Default, High Quality and Strong) on the stock print presets, so a change is made once in data and reaches every nozzle. Download the ready-made zip or generate your own.
+Filamend generates Bambu Studio user presets for the Bambu Lab H3C from a few tables: third-party filaments on the H3C Generic parents for each nozzle, and four print styles (Draft, Default, High Quality and Strong; layers of 0.08 to 0.24 mm on the 0.4 nozzle) on the stock print presets, so a change is made once in data and reaches every nozzle. Download the ready-made zip or generate your own.
 
 v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; those printers are no longer maintained, and their release stays available as history. OrcaSlicer returns as a target once a stable release ships H3C profiles.
 

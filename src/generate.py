@@ -41,7 +41,7 @@ Values = dict[str, str | int | float]
 
 @with_config(ConfigDict(strict=True, extra="forbid"))
 class Style(TypedDict):
-    """One print style on one nozzle."""
+    """One print preset: a style on one nozzle at the parent's layer height."""
 
     parent: str  # the stock print preset it builds on
     s: Values
@@ -55,7 +55,7 @@ class Printer(TypedDict):
     tag: str
     nozzles: list[str]
     materials: dict[str, dict[str, str]]  # material -> nozzle -> stock Generic filament preset
-    styles: dict[str, dict[str, Style]]  # style -> the nozzles it is made for
+    styles: dict[str, dict[str, list[Style]]]  # style -> the nozzles it is made for -> one per layer height
 
 
 @with_config(ConfigDict(strict=True, extra="forbid"))
@@ -87,15 +87,20 @@ def filaments(path: Path = CONFIG / "filaments.json") -> dict[str, Filament]:
     return read_config(dict[str, Filament], path)
 
 
-def process_jobs(p: Printer) -> list[tuple[str, str]]:
-    """Return (nozzle, style) for every print preset."""
-    return [(nozzle, style) for style, by_nozzle in p["styles"].items() for nozzle in by_nozzle]
+def process_jobs(p: Printer) -> list[tuple[str, str, Style]]:
+    """Return (nozzle, style, its parent and values) for every print preset."""
+    return [
+        (nozzle, name, style)
+        for name, by_nozzle in p["styles"].items()
+        for nozzle, styles in by_nozzle.items()
+        for style in styles
+    ]
 
 
-def process_name(p: Printer, nozzle: str, style: str) -> str:
+def process_name(p: Printer, nozzle: str, name: str, style: Style) -> str:
     """Return e.g. "0.20mm Strong @H3C 0.4": the parent's layer height, then the style."""
-    layer = p["styles"][style][nozzle]["parent"].split()[0]
-    return f"{layer} {style} @{p['tag']} {nozzle}"
+    layer = style["parent"].split()[0]
+    return f"{layer} {name} @{p['tag']} {nozzle}"
 
 
 def filament_groups(p: Printer, f: Filament) -> dict[str, list[str]]:
@@ -161,9 +166,9 @@ def presets(root: Path) -> dict[str, Preset]:
     """Return every preset by its path below the output folder (bambu/<kind>/<name>.json)."""
     p = printer()
     out: dict[str, Preset] = {}
-    for nozzle, style in process_jobs(p):
-        parent_name, values = p["styles"][style][nozzle]["parent"], p["styles"][style][nozzle]["s"]
-        name = process_name(p, nozzle, style)
+    for nozzle, style_name, style in process_jobs(p):
+        parent_name, values = style["parent"], style["s"]
+        name = process_name(p, nozzle, style_name, style)
         parent = resolve(parent_name, VENDOR, root)
         compatible(parent, parent_name, [f"{p['printer']} {nozzle} nozzle"])
         out[f"bambu/process/{name}.json"] = make("process", name, parent_name, parent, values)

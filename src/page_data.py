@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the data of the site's tools: Bambu's stock values and the makers' ranges, and the four print levels.
+"""Generate the data of the site's tools: Bambu's stock values and the makers' ranges, and the print levels.
 
 Usage: page_data.py           rewrite site/src/check/data/stock.json and site/src/choose/data/levels.json
        page_data.py --check   exit 1 when a committed file differs (the drift test runs this too)
@@ -13,7 +13,17 @@ import re
 import sys
 from pathlib import Path
 
-from generate import PLATE_KEYS, VENDOR, Filament, filament_groups, filaments, presets, printer, process_name
+from generate import (
+    PLATE_KEYS,
+    VENDOR,
+    Filament,
+    filament_groups,
+    filaments,
+    presets,
+    printer,
+    process_jobs,
+    process_name,
+)
 from resolve import Preset, Value, names, resolve, source
 from targets import load
 
@@ -54,7 +64,7 @@ FILAMENT_KEYS = (
     "fan_max_speed",
 )
 # What the choice of a preset shows, and what its estimate of time and filament calculates with
-LEVEL_NOZZLE = "0.4"  # the only one with four levels
+LEVEL_NOZZLE = "0.4"  # the only one with every style
 LEVEL_KEYS = (
     "layer_height",
     "initial_layer_print_height",
@@ -175,10 +185,12 @@ def render_levels() -> str:
     corner = machine["printable_area"][2]  # the plate's corners: 0x0, 330x0, 330x320, 0x320
     built = presets(source("bambu"))
     levels: dict[str, object] = {}
-    for style, by_nozzle in p["styles"].items():
-        name = process_name(p, LEVEL_NOZZLE, style)
-        whole = resolve(by_nozzle[LEVEL_NOZZLE]["parent"], VENDOR) | built[f"bambu/process/{name}.json"]
-        levels[style] = {"preset": name, "values": _first(whole, LEVEL_KEYS)}
+    for nozzle, style_name, style in process_jobs(p):
+        if nozzle != LEVEL_NOZZLE:
+            continue
+        name = process_name(p, nozzle, style_name, style)
+        whole = resolve(style["parent"], VENDOR) | built[f"bambu/process/{name}.json"]
+        levels[name.split(" @")[0]] = {"preset": name, "values": _first(whole, LEVEL_KEYS)}
     generic = {m: resolve(p["materials"][m][LEVEL_NOZZLE], VENDOR) for m in ("PLA", "PETG", "ASA", "TPU")}
     data = {
         "bed": [*(int(side) for side in corner.split("x")), int(str(machine["printable_height"]))],
