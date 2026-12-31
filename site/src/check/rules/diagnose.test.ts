@@ -3,6 +3,7 @@ import { stock } from '../data/index.ts'
 import { settings } from '../data/settings.ts'
 import { edited, type Slice } from '../fixtures/open.ts'
 import { read } from '../read/index.ts'
+import type { Entry } from '../../tune/log.ts'
 import { type Defect, defects, diagnose, rules } from './diagnose.ts'
 import { check } from './index.ts'
 
@@ -39,6 +40,42 @@ describe.each(rules)('$id', (rule) => {
 
 it.each(Object.keys(defects) as Defect[])('gives "not known" for %s on a file with nothing to find', async (defect) => {
   expect(diagnose(await sliced('box', {}), stock, defect)).toEqual({ changes: [], unchecked: [] })
+})
+
+const tested = (what: Entry['what'], value: string): Entry => ({
+  id: what,
+  spool: 'pla',
+  at: '2026-12-01T00:00:00Z',
+  what,
+  old: null,
+  new: value,
+  reason: '',
+  place: { variant: 'Direct Drive Standard', nozzle: '0.4', plate: 'Textured PEI Plate', layer: '0.2' },
+  takes: null,
+  studio: '',
+  photo: null,
+})
+
+it('leaves a value alone that the tuning log holds as tested', async () => {
+  const spool = { id: 'pla', maker: 'Bambu', product: 'PLA Basic', preset: '', color: '#000000', name: '', added: '' }
+  const log = { spools: [spool], entries: [tested('filament_retraction_length', '0.2'), tested('elefant_foot_compensation', '0')] }
+  const file = await sliced('box', { filament_retraction_length: '0.2', elefant_foot_compensation: '0' })
+  for (const defect of ['stringing', 'elephant-foot'] as const) {
+    expect(diagnose(file, stock, defect).changes).toHaveLength(1)
+    expect(diagnose(file, stock, defect, log)).toEqual({ changes: [], unchecked: [] })
+  }
+})
+
+it("takes nil as the printer's own retraction length", async () => {
+  const answer = async (printers: string) =>
+    diagnose(await sliced('box', { filament_retraction_length: 'nil', retraction_length: printers }), stock, 'stringing').changes
+  expect(await answer('0.6')).toEqual([])
+  expect((await answer('0.2'))[0]!.finding.evidence).toMatch(/^It is 0\.2 mm\./)
+})
+
+it('says nothing about the overhang fan when it is not forced', async () => {
+  const file = await sliced('box', { overhang_fan_speed: '40', enable_overhang_bridge_fan: '0' })
+  expect(diagnose(file, stock, 'overhangs')).toEqual({ changes: [], unchecked: [] })
 })
 
 it('says what it could not check', async () => {

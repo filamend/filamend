@@ -1,4 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import type { Log } from '../../tune/log.ts'
+import { load } from '../../tune/store.ts'
 import { stock } from '../data/index.ts'
 import type { Sliced } from '../read/index.ts'
 import { type Defect, defects, diagnose } from '../rules/diagnose.ts'
@@ -11,6 +13,11 @@ export default function Diagnose({ sliced }: { sliced: Sliced }): ReactNode {
   const [picked, setPicked] = useState<{ defect: Defect }>()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [picked])
+  const [log, setLog] = useState<Log>()
+  useEffect(() => {
+    // no log: the diagnosis works without it
+    load().then(setLog, () => undefined)
+  }, [])
   return (
     <>
       <h2 id="failed-print">Did the print fail?</h2>
@@ -22,15 +29,15 @@ export default function Diagnose({ sliced }: { sliced: Sliced }): ReactNode {
           </button>
         ))}
       </div>
-      {picked && <Answer sliced={sliced} defect={picked.defect} heading={heading} />}
+      {picked && <Answer sliced={sliced} defect={picked.defect} log={log} heading={heading} />}
     </>
   )
 }
 
-function Answer({ sliced, defect, heading }: { sliced: Sliced; defect: Defect; heading: React.RefObject<HTMLHeadingElement | null> }) {
-  const { changes, unchecked } = diagnose(sliced, stock, defect)
+function Answer({ sliced, defect, log, heading }: { sliced: Sliced; defect: Defect; log: Log | undefined; heading: React.RefObject<HTMLHeadingElement | null> }) {
+  const { changes, unchecked } = diagnose(sliced, stock, defect, log)
   const [first, ...queue] = changes
-  const { name, unfixable } = defects[defect]
+  const { name, unfixable, note } = defects[defect]
   return (
     <div className={styles.card}>
       <h3 ref={heading} tabIndex={-1}>
@@ -77,6 +84,7 @@ function Answer({ sliced, defect, heading }: { sliced: Sliced; defect: Defect; h
       <p>
         <strong>No setting fixes this:</strong> {unfixable}
       </p>
+      {note && <p>{note}</p>}
       {first && (
         <p className={styles.source}>
           Source: <Away to={first.rule.source.url}>{first.rule.source.text}</Away>
