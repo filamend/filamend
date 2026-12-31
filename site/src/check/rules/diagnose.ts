@@ -38,7 +38,7 @@ const TOPIC: Record<Problem, Topic> = { 'nozzle-hot': 'temperature', 'nozzle-col
 
 export interface Change {
   rule: DefectRule
-  finding: Pick<Finding, 'title' | 'where' | 'evidence'>
+  finding: Pick<Finding, 'title' | 'where' | 'evidence'> & Partial<Pick<Finding, 'why'>>
   fix: Fix
 }
 
