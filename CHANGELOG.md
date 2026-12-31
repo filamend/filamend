@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/filamend/filamend/compare/v0.6.0...v0.6.1) (2026-12-31)
+
+
+### Bug fixes
+
+* a lower ASA fan, each filament's own diameter in the sliced file check, and the batch removal of presets ([#157](https://github.com/filamend/filamend/issues/157)) ([9e5b21a](https://github.com/filamend/filamend/commit/9e5b21a7ed669b4d5226b756d6cac716f0b26802))
+
 ## [0.6.0](https://github.com/filamend/filamend/compare/v0.5.2...v0.6.0) (2026-12-26)
 
 
