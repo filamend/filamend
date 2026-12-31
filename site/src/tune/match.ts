@@ -26,14 +26,12 @@ const placeOf = (config: Config, variant: string): Place => ({
   layer: String(Number(config.layer_height)),
 })
 
-/** Whether the log holds `value` as the tested one for a spool of this filament's preset. */
-export const isTested = ({ config }: Sliced, log: Log, filament: Filament, what: Tuned, value: string): boolean =>
-  filament.variants.some((variant) =>
-    spoolsOf(log, filament).some((spool) => {
-      const tested = counting(log, spool.id, what, placeOf(config, variant))?.new
-      return !!tested && Number(tested) === Number(value)
-    }),
-  )
+/** Whether the log holds `value` as the tested one for a spool of this filament's preset on this hotend variant. */
+export const isTested = ({ config }: Sliced, log: Log, filament: Filament, variant: string, what: Tuned, value: string): boolean =>
+  spoolsOf(log, filament).some((spool) => {
+    const tested = counting(log, spool.id, what, placeOf(config, variant))?.new
+    return !!tested && Number(tested) === Number(value)
+  })
 
 /** The filaments of a sliced file that have a spool in the log by their preset's name, and where file and log differ. */
 export function match(sliced: Sliced, log: Log): Match[] {

@@ -70,10 +70,10 @@ function lowered(key: Low, sliced: Sliced, stock: Stock, log: Log) {
   if (key === 'elefant_foot_compensation') {
     const now = processValue(config, key, filaments[0]?.variants[0])
     const known = stockValue(stockProcess(stock, sliced), key)
-    const preset = config.print_settings_id ?? ''
+    const preset = texts(config.inherits_group)[0] || (config.print_settings_id ?? '')
     if (now === undefined) unknown.push(missing)
     else if (known === undefined) unknown.push(`The stock value for "${preset}" is not known.`)
-    else if (Number(now) < Number(known) && !filaments.some((f) => isTested(sliced, log, f, key, now))) {
+    else if (Number(now) < Number(known) && !filaments.some((f) => f.variants.some((variant) => isTested(sliced, log, f, variant, key, now)))) {
       add('Print preset', 'Layer 1', preset, now, known)
     }
     return { found, unknown }
@@ -84,6 +84,8 @@ function lowered(key: Low, sliced: Sliced, stock: Stock, log: Log) {
     const list = items(config.retraction_length)
     return list[texts(config.printer_extruder_variant).indexOf(variant)] ?? list[0] ?? stock.retraction[printer]!
   }
+  // the chamber heats to the highest target of the plate's filaments (GCode.cpp, max_chamber_temp)
+  const chamber = Math.max(...filaments.map((f) => Number(filamentValues(config, 'chamber_temperatures', f.number)[0] ?? 0)))
   const compare = (filament: Filament) => {
     // without the forced cooling the overhang speed does nothing
     if (key === 'overhang_fan_speed' && filamentValues(config, 'enable_overhang_bridge_fan', filament.number)[0] === '0') return
@@ -94,7 +96,8 @@ function lowered(key: Low, sliced: Sliced, stock: Stock, log: Log) {
       if (value === undefined) return void unknown.push(`The stock value for "${filament.preset}" is not known.`)
       const now = stored === 'nil' ? own(variant) : stored
       const known = value === 'nil' ? stock.retraction[printer]! : value
-      if (Number(now) < Number(known) && !(key === 'filament_retraction_length' && isTested(sliced, log, filament, key, now))) {
+      if (key === 'chamber_temperatures' && chamber >= Number(known)) continue
+      if (Number(now) < Number(known) && !(key === 'filament_retraction_length' && isTested(sliced, log, filament, variant, key, now))) {
         return void add(label(filament), 'Whole print', filament.parent || filament.preset, now, known, stored)
       }
     }
