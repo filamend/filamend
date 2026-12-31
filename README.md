@@ -12,7 +12,7 @@ v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; th
 
 ## Choose a preset, check a sliced file
 
-Both on [one page](https://filamend.github.io/filamend/check), for the H3C. Drop a model (`.stl` or `.3mf`) before slicing: it names a print preset, says if the part should lie another way or needs supports, and estimates time and filament of each level. Drop the sliced file before you print it: it shows what is likely to go wrong and which setting fixes it. After a failed print, pick the defect below that report (stringing, warping, splitting layers or bands on the walls): it names one setting to change next, or says "not known". No print has confirmed these rules yet. The page runs in the browser and sends nothing. Once opened, it also works without network, at the address the link leads to (`/next/check`).
+Both on [one page](https://filamend.github.io/filamend/check), for the H3C. Drop a model (`.stl` or `.3mf`) before slicing: it names a print preset, says if the part should lie another way or needs supports, and estimates time and filament of each level. Drop the sliced file before you print it: it shows what is likely to go wrong and which setting fixes it. After a failed print, pick the defect below that report (stringing, warping, splitting layers or bands on the walls): it names one setting to change next, or says "not known". You can save that diagnosis, with a note and up to four photos, as one HTML file of your own. No print has confirmed these rules yet. The page runs in the browser and sends nothing. Once opened, it also works without network, at the address the link leads to (`/next/check`).
 
 ## Tune a filament
 
