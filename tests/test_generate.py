@@ -16,12 +16,13 @@ PRINTER = generate.Printer(
     tag="H3C",
     nozzles=["0.2", "0.4", "0.6"],
     materials={"PLA": {"0.2": "Generic PLA 0.2", "0.4": "Generic PLA", "0.6": "Generic PLA"}, "TPU": {}},
-    styles={"Strong": {"0.4": {"parent": "0.20mm Standard @BBL H3C", "s": {"wall_loops": 5}}}},
+    styles={"Strong": {"0.4": [{"parent": "0.20mm Standard @BBL H3C", "s": {"wall_loops": 5}}]}},
 )
 
 
 def test_process_name_takes_the_parent_layer_height() -> None:
-    assert generate.process_name(PRINTER, "0.4", "Strong") == "0.20mm Strong @H3C 0.4"
+    names = [generate.process_name(PRINTER, *job) for job in generate.process_jobs(PRINTER)]
+    assert names == ["0.20mm Strong @H3C 0.4"]
 
 
 def test_nozzles_that_share_a_parent_share_a_preset() -> None:
@@ -74,9 +75,9 @@ def test_a_plate_the_printer_does_not_support_stops_the_build() -> None:
 
 def test_printer_field_of_the_wrong_type_is_refused(tmp_path: Path) -> None:
     path = tmp_path / "h3c.json"
-    styles = {"Strong": {"0.4": {"parent": "P", "s": {"wall_loops": True}}}}
+    styles = {"Strong": {"0.4": [{"parent": "P", "s": {"wall_loops": True}}]}}
     _ = path.write_text(json.dumps({**PRINTER, "styles": styles}), encoding="utf-8")
-    with pytest.raises(ValueError, match=r"h3c\.json: .*\nstyles\.Strong\.`0\.4`\.s\.wall_loops\.str\n"):
+    with pytest.raises(ValueError, match=r"h3c\.json: .*\nstyles\.Strong\.`0\.4`\.0\.s\.wall_loops\.str\n"):
         _ = generate.printer(path)
 
 

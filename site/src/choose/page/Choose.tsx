@@ -105,8 +105,8 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
         )}
       </div>
 
-      <h2>The four levels for this part</h2>
-      <div className={styles.scroll} tabIndex={0} role="region" aria-label="The four levels">
+      <h2>The levels for this part</h2>
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label="The levels">
         <table>
           <thead>
             <tr>
@@ -121,14 +121,14 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
           </thead>
           <tbody>
             {levelNames.map((name) => {
-              const { layer_height, wall_loops } = data.levels[name].values
+              const { wall_loops } = data.levels[name].values
               return (
                 <tr key={name} className={name === level ? styles.chosen : undefined}>
                   <th scope="row">
                     {name}
                     {name === level && ' (suggested)'}
                     <span className={styles.menu}>
-                      {layer_height} mm layers, {wall_loops} walls, {value(data.levels[name], 'sparse_infill_density')} % infill
+                      {wall_loops} walls, {value(data.levels[name], 'sparse_infill_density')} % infill
                     </span>
                   </th>
                   {estimates && (
@@ -152,7 +152,7 @@ export default function Choose({ model, answers, onAnswers }: { model: Model; an
         <p className={styles.source}>Times and weights appear once the part fits on the printer.</p>
       )}
       <p className={styles.source}>
-        For the 0.4 nozzle of the Bambu Lab H3C, the only one with four levels. The preset is not in your list? <Away to="/filamend/docs/install">Install the presets</Away>.
+        For the 0.4 nozzle of the Bambu Lab H3C, the only one with all levels. The preset is not in your list? <Away to="/filamend/docs/install">Install the presets</Away>.
       </p>
       <p className={styles.next}>Slice it, then drop the sliced file here.</p>
     </>

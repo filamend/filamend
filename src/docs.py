@@ -51,8 +51,7 @@ def blocks() -> dict[str, str]:
     zip_rows = [[f"`{SLICER}` ({APP})", str(len(zips["process"])), str(len(zips["filament"])), APP_LICENSE]]
     styles = [
         [name, n, f"`{style['parent']}`", ", ".join(f"`{k}` {v}" for k, v in style["s"].items())]
-        for name, by_nozzle in p["styles"].items()
-        for n, style in by_nozzle.items()
+        for n, name, style in process_jobs(p)
     ]
     filament_rows = [
         [filament_name(name, nozzles), f["material"], f"`{parent}`", ", ".join(nozzles)]

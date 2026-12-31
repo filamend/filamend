@@ -57,19 +57,27 @@ describe('rules', () => {
   it('takes the level from the purpose, and Default for TPU', async () => {
     const { measures } = await open(stl(cube))
     const level = (purpose: Purpose, material: 'PLA' | 'TPU') => choose(measures, purpose, material).level
-    expect([level('looks', 'PLA'), level('everyday', 'PLA'), level('load', 'PLA')]).toEqual(['High Quality', 'Default', 'Strong'])
-    expect([level('looks', 'TPU'), level('load', 'TPU')]).toEqual(['Default', 'Default'])
+    expect([level('looks', 'PLA'), level('everyday', 'PLA'), level('load', 'PLA')]).toEqual(['0.16mm High Quality', '0.20mm Default', '0.20mm Strong'])
+    expect([level('looks', 'TPU'), level('load', 'TPU')]).toEqual(['0.20mm Default', '0.20mm Default'])
     // the thin plate has most of the wall area, but the peg carries the load
     const peg = await open(stl(block([0, 0, 0], [80, 1.6, 120]), block([35, 1.6, 80], [45, 41.6, 90])))
     expect(peg.measures.walls.under18).toBeGreaterThan(0.9)
-    expect(choose(peg.measures, 'load', 'PLA').level).toBe('Strong')
+    expect(choose(peg.measures, 'load', 'PLA').level).toBe('0.20mm Strong')
   })
 })
 
 // Bambu Studio 2.9.2's forecast in minutes, without the start, and grams for the hook as it hangs, Generic PLA
 it('estimates time and filament of the hook close to its slices', async () => {
   const { estimates } = await open(await hook())
-  const sliced = { Draft: [45.9, 14.7], Default: [56.1, 16.1], 'High Quality': [72.2, 16], Strong: [69.1, 28.9] } as const
+  const sliced = {
+    '0.24mm Draft': [45.9, 14.7],
+    '0.20mm Default': [56.1, 16.1],
+    '0.16mm Default': [68.7, 16.5],
+    '0.16mm High Quality': [72.2, 16],
+    '0.12mm High Quality': [94, 15.5],
+    '0.08mm High Quality': [141.1, 16.4],
+    '0.20mm Strong': [69.1, 28.9],
+  } as const
   for (const [level, [minutes, grams]] of Object.entries(sliced)) {
     const { PLA } = estimates![level as keyof typeof sliced]
     expect(Math.abs(PLA.minutes / minutes - 1), `${level}: ${PLA.minutes} min`).toBeLessThan(0.15)

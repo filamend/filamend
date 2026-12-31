@@ -30,10 +30,10 @@ test('without network the loaded page opens again, chooses a preset for a model 
   await expect(page.getByRole('button', { name: 'Example model' })).toBeEnabled()
 
   await drop(page, 'src/choose/fixtures/hook.stl', 'hook.stl')
-  await expect(page.getByRole('heading', { name: data.levels.Default.preset })).toBeVisible()
+  await expect(page.getByRole('heading', { name: data.levels['0.20mm Default'].preset })).toBeVisible()
   await page.getByRole('radio', { name: 'It carries load' }).check()
-  await expect(page.getByRole('heading', { name: data.levels.Strong.preset })).toBeVisible()
-  await expect(page.getByRole('row', { name: /^Strong/ })).toContainText(/about the same as High Quality.*about \d+ g/)
+  await expect(page.getByRole('heading', { name: data.levels['0.20mm Strong'].preset })).toBeVisible()
+  await expect(page.getByRole('row', { name: /^0.20mm Strong/ })).toContainText(/about the same as 0.16mm Default.*about \d+ g/)
 
   await drop(page, 'src/check/fixtures/step.gcode.3mf', 'dropped.gcode.3mf')
   await expect(page.getByRole('heading', { level: 3, name: /outer wall/i }).first()).toBeVisible()

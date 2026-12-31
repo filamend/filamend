@@ -195,7 +195,7 @@ function turnOrSupport(part: Measures, purpose: Purpose): Note[] {
 
 function thin(part: Measures, purpose: Purpose, material: Material): Note[] {
   if (part.walls.under04 >= THIN_AREA) {
-    const line = value(data.levels.Default, 'outer_wall_line_width')
+    const line = value(data.levels['0.20mm Default'], 'outer_wall_line_width')
     return [
       {
         rule: 'thin',
@@ -220,14 +220,14 @@ function thin(part: Measures, purpose: Purpose, material: Material): Note[] {
 
 /** From the shape and two answers to one preset and at most three notes. */
 export function choose(part: Measures, purpose: Purpose, material: Material): Choice {
-  const level: LevelName = material === 'TPU' || purpose === 'everyday' ? 'Default' : purpose === 'looks' ? 'High Quality' : 'Strong'
+  const level: LevelName = material === 'TPU' || purpose === 'everyday' ? '0.20mm Default' : purpose === 'looks' ? '0.16mm High Quality' : '0.20mm Strong'
   const of = (key: string) => value(data.levels[level], key)
   const why =
     material === 'TPU'
       ? `There is no level made for TPU. Default has only ${of('wall_loops')} walls, so the part stays flexible.`
-      : level === 'High Quality'
-        ? `Fine layers of ${of('layer_height')} mm and a slow outer wall (${of('outer_wall_speed')} mm/s), for a smoother surface.`
-        : level === 'Strong'
+      : level === '0.16mm High Quality'
+        ? `Fine layers of ${of('layer_height')} mm and a slow outer wall (${of('outer_wall_speed')} mm/s), for a smoother surface. For round tops and small detail, 0.12 mm or 0.08 mm layers look finer but take longer.`
+        : level === '0.20mm Strong'
           ? `${of('wall_loops')} walls and ${of('sparse_infill_density')} % infill, because strength comes mostly from the walls.`
           : `Layers of ${of('layer_height')} mm and a calm outer wall (${of('outer_wall_speed')} mm/s): right for most parts.`
   const sizes = size(part)

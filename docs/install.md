@@ -14,7 +14,7 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 1. In Bambu Studio, choose **File > Import > Import Configs**.
 2. Select the zip, or the JSON files from inside it, and confirm.
-3. Compare the number in the "Import result" message with the number of presets in the zip: **27 presets**, 10 print and 17 filament. Earlier releases have other numbers.
+3. Compare the number in the "Import result" message with the number of presets in the zip: **30 presets**, 13 print and 17 filament. Earlier releases have other numbers.
 4. Restart Bambu Studio if the new presets do not show up.
 
 If the number is lower, some presets were skipped. Bambu Studio gives no other message; it only writes the reason to its log. Compare the preset lists in the app with [catalog.md](catalog.md) to see which ones are missing. The two reasons to expect:
