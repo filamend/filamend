@@ -12,7 +12,7 @@ v0.1.0 and earlier targeted the Snapmaker U1, Bambu Lab P2S and Qidi X-Max 4; th
 
 ## Choose a preset, check a sliced file
 
-Both on [one page](https://filamend.github.io/filamend/check), for the H3C. Drop a model (`.stl` or `.3mf`) before slicing: it names a print preset, says if the part should lie another way or needs supports, and estimates time and filament of each level. Drop the sliced file before you print it: it shows what is likely to go wrong and which setting fixes it. The page runs in the browser and sends nothing. Once opened, it also works without network, at the address the link leads to (`/next/check`).
+Both on [one page](https://filamend.github.io/filamend/check), for the H3C. Drop a model (`.stl` or `.3mf`) before slicing: it names a print preset, says if the part should lie another way or needs supports, and estimates time and filament of each level. Drop the sliced file before you print it: it shows what is likely to go wrong and which setting fixes it. After a failed print, pick the defect below that report (stringing, warping, splitting layers or bands on the walls): it names one setting to change next, or says "not known". No print has confirmed these rules yet. The page runs in the browser and sends nothing. Once opened, it also works without network, at the address the link leads to (`/next/check`).
 
 ## Tune a filament
 
@@ -40,7 +40,7 @@ The zip is attached to each [release](https://github.com/filamend/filamend/relea
 | `tests/` | pytest tests, `check.sh` (the generated output against the golden files in `tests/golden/`) |
 | `brand/` | The logo: the mark (the spliced f), the wordmark and the lockup (mark and wordmark side by side) in light, dark and one color, favicons, avatar and social preview |
 | `site/` | The docs site (Docusaurus, pnpm), built from `docs/` |
-| `site/src/check/` | The sliced file check: `read/` reads the file, `rules/` finds what is wrong, `data/` holds the stock values and makers' ranges (`src/page_data.py` writes them), `page/` shows the result |
+| `site/src/check/` | The sliced file check: `read/` reads the file, `rules/` finds what is wrong, `data/` holds the stock values and makers' ranges (`src/page_data.py` writes them) and `rules.json`, the rules from a defect to a setting, `page/` shows the result |
 | `site/src/choose/` | The choice of a preset on the same page: `read/` reads the model, `measure/` measures it, `rules/` chooses the preset and the notes, `estimate/` gives time and filament, `data/` holds values of the presets (`src/page_data.py` writes them), `page/` shows the result |
 | `site/src/tune/` | The tuning log: `tests.ts` and `foot.ts` hold the tests and their sums, `log.ts` the log, its file and take back, `store.ts` keeps it in the browser, `page/` shows it. `fixtures/log-v1.json` must open in every later version |
 | `.devcontainer/` | The dev container: [Dev container](#dev-container) |
@@ -107,7 +107,7 @@ Releases come from CI; the maintainer only merges the release pull request.
 | What | License |
 |---|---|
 | Code, docs, the docs site and the manifest schema (`src/`, `scripts/`, `tests/` except `tests/golden/`, `docs/`, `site/`, `schemas/`, workflows) | GNU Affero General Public License, version 3 or (at your option) any later version (AGPL-3.0-or-later), see [LICENSE](LICENSE). The GitHub Octicons icon paths in `site/src/components/RepoWidget.tsx` are MIT, see [LICENSES/MIT.txt](LICENSES/MIT.txt). The stock values in `site/src/check/data/stock.json` and `site/src/choose/data/levels.json` come from the profiles of [Bambu Studio](https://github.com/bambulab/BambuStudio) (AGPL-3.0) |
-| Data (`config/`), the generated presets in the release zip and their copy in `tests/golden/`, `manifest.json` and `SHA256SUMS` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
+| Data (`config/`, `site/src/check/data/rules.json`), the generated presets in the release zip and their copy in `tests/golden/`, `manifest.json` and `SHA256SUMS` | [CC0 1.0](LICENSES/CC0-1.0.txt) |
 | The Filamend name and logo (`brand/`) and the logo generator (`scripts/logo/generate.py`) | All rights reserved, see [LICENSES/LicenseRef-Brand.txt](LICENSES/LicenseRef-Brand.txt). Its font, Nunito in `scripts/logo/`, is [OFL-1.1](LICENSES/OFL-1.1.txt) |
 
 `REUSE.toml` states the license of every file. Third-party material keeps its license: the presets name the slicers' stock presets as their parents and do not copy them, and values taken from makers' data sheets, the slicers' stock profiles and filament databases are cited, not relicensed. v0.2.0 and earlier releases stay MIT for their code, docs and schema.

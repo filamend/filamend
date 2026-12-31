@@ -1,0 +1,128 @@
+{
+  "defects": {
+    "stringing": {
+      "name": "Stringing",
+      "unfixable": "A wet spool strings at any temperature: dry it, then print again."
+    },
+    "warping": {
+      "name": "Warping",
+      "unfixable": "A greasy plate lets corners lift, and so does a draft: clean the plate and keep the printer closed or out of the draft."
+    },
+    "splitting": {
+      "name": "Splitting layers",
+      "unfixable": "Cold air on the print splits layers at any setting, and a wet spool can too: keep drafts away and dry the spool."
+    },
+    "bands": {
+      "name": "Bands on the walls",
+      "unfixable": "A loose belt or a damaged rod leaves bands at any speed: check the printer's mechanics."
+    }
+  },
+  "rules": [
+    {
+      "id": "stringing-nozzle-hot",
+      "defect": "stringing",
+      "problem": "nozzle-hot",
+      "source": {
+        "text": "Prusa Knowledge Base, stringing and oozing",
+        "url": "https://help.prusa3d.com/article/stringing-and-oozing_1805"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "nozzle_temperature": "250",
+          "nozzle_temperature_initial_layer": "250"
+        },
+        "changes": [
+          "nozzle_temperature",
+          "nozzle_temperature_initial_layer"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "warping-bed-cold",
+      "defect": "warping",
+      "problem": "bed-cold",
+      "source": {
+        "text": "Simplify3D, warping",
+        "url": "https://www.simplify3d.com/resources/print-quality-troubleshooting/warping/"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "filament_settings_id": "\"SUNLU PLA+ 2.0 HQ\"",
+          "textured_plate_temp": "40",
+          "textured_plate_temp_initial_layer": "40"
+        },
+        "changes": [
+          "textured_plate_temp_initial_layer",
+          "textured_plate_temp"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "splitting-nozzle-cold",
+      "defect": "splitting",
+      "problem": "nozzle-cold",
+      "source": {
+        "text": "Prusa Knowledge Base, layer separation and splitting",
+        "url": "https://help.prusa3d.com/article/layer-separation-and-splitting-fdm_1806"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "box",
+        "settings": {
+          "nozzle_temperature": "180",
+          "nozzle_temperature_initial_layer": "180"
+        },
+        "changes": [
+          "nozzle_temperature",
+          "nozzle_temperature_initial_layer"
+        ]
+      },
+      "prints": []
+    },
+    {
+      "id": "bands-speed-jump",
+      "defect": "bands",
+      "problem": "speed-jump",
+      "source": {
+        "text": "Bambu Lab wiki, different gloss on one print",
+        "url": "https://wiki.bambulab.com/en/filament-acc/filament/print-quality/different-gloss"
+      },
+      "printers": [
+        "Bambu Lab H3C 0.2 nozzle",
+        "Bambu Lab H3C 0.4 nozzle",
+        "Bambu Lab H3C 0.6 nozzle",
+        "Bambu Lab H3C 0.8 nozzle"
+      ],
+      "case": {
+        "slice": "step",
+        "settings": {},
+        "changes": [
+          "z_direction_outwall_speed_continuous",
+          "cooling_slowdown_logic"
+        ]
+      },
+      "prints": []
+    }
+  ]
+}

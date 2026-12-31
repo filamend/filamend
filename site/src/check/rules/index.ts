@@ -10,7 +10,7 @@ import type { Finding, Rule, Topic } from './types.ts'
 export { type Change, changes, compared } from './changes.ts'
 export { JUMP_LIMIT, type Jump, jumps } from './jumps.ts'
 export { printerOf } from './known.ts'
-export type { Finding, Fix } from './types.ts'
+export type { Finding, Fix, Problem, Topic } from './types.ts'
 
 const RULES: Rule[] = [preset, temperature, flow, jump, plate]
 const MOST = 5
@@ -28,9 +28,11 @@ export interface Result {
   /** At most five, the worst first, and how many more there are. */
   findings: Finding[]
   more: number
+  /** Every finding, also the ones beyond the five. */
+  all: Finding[]
   /** What was really checked: "nozzle temperature", "flow limit of filament 2". */
   checked: string[]
-  skipped: { what: string[]; because: string }[]
+  skipped: { what: string[]; topics: Topic[]; because: string }[]
   notes: string[]
 }
 
@@ -52,12 +54,16 @@ export function check(sliced: Sliced, stock: Stock): Result {
     const same = left.filter((s) => s.topic === topic && s.because === because)
     const what = name(topic, same.some((s) => s.filament === undefined) ? numbers : same.map((s) => s.filament!))
     const known = skipped.find((s) => s.because === because)
-    if (!known) skipped.push({ what: [what], because })
-    else if (!known.what.includes(what)) known.what.push(what)
+    if (!known) skipped.push({ what: [what], topics: [topic], because })
+    else if (!known.what.includes(what)) {
+      known.what.push(what)
+      known.topics.push(topic)
+    }
   }
   return {
     findings: findings.slice(0, MOST),
     more: Math.max(0, findings.length - MOST),
+    all: findings,
     checked,
     skipped,
     notes: all.filter((o) => 'note' in o).map((o) => o.note),

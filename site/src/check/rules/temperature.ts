@@ -28,6 +28,10 @@ export const temperature: Rule = (sliced, stock) =>
       )
     const where = (found: { key: string }[]) => (found.some((o) => o.key === 'nozzle_temperature') ? 'Whole print' : 'Layer 1')
     const list = (values: string[]) => [...new Set(values)].join(' and ')
+    const solves = (key: string, value: string, least: number, change: string) => ({
+      ...fix(key, value, change),
+      problem: Number(value) < least ? ('nozzle-cold' as const) : ('nozzle-hot' as const),
+    })
     const why = (cold: boolean) =>
       cold
         ? 'Plastic that is too cold melts badly: layers hold less well and the nozzle can clog.'
@@ -51,7 +55,7 @@ export const temperature: Rule = (sliced, stock) =>
             evidence:
               `The nozzle is set to ${list(off.map((o) => o.value))} °C. Bambu's range for "${filament.parent}", which this preset is based on, is ${least} to ${most} °C. The maker's range is not known.` +
               (now !== undefined && usual !== undefined && now !== usual ? ` The bed is set to ${now} °C on the ${plate}, where Bambu's stock value is ${usual} °C.` : ''),
-            fixes: off.map(({ key, value }) => fix(key, value, 'Compare it with the range on the spool, and set it inside that range.')),
+            fixes: off.map(({ key, value }) => solves(key, value, Number(least), 'Compare it with the range on the spool, and set it inside that range.')),
             why: why(cold),
             source: { text: `Bambu's range for "${filament.parent}" (${stock.source.app} ${stock.source.version})`, url: stock.source.url },
           },
@@ -74,7 +78,7 @@ export const temperature: Rule = (sliced, stock) =>
         title: `${label(filament)} prints too ${cold ? 'cold' : 'hot'}`,
         where: where(outside),
         evidence: `The nozzle is set to ${list(outside.map((o) => o.value))} °C. The range is ${low} to ${high} °C.`,
-        fixes: outside.map(({ key, value }) => fix(key, value, `Set it between ${low} and ${high} °C.`)),
+        fixes: outside.map(({ key, value }) => solves(key, value, low, `Set it between ${low} and ${high} °C.`)),
         why: why(cold),
         source: maker
           ? makerSource(maker)

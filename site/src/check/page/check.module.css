@@ -29,7 +29,8 @@
 }
 
 .page h1:focus,
-.failed h2:focus {
+.failed h2:focus,
+.card h3:focus {
   outline: none;
 }
 
@@ -361,6 +362,19 @@
 
 .scroll th {
   text-align: left;
+}
+
+/* the answer to a defect */
+.defects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.page .defects button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 /* the picture of the walls */

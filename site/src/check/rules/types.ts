@@ -7,7 +7,11 @@ export interface Fix {
   menu: string
   now: string
   change: string
+  /** What it solves, for the answer to a defect. */
+  problem?: Problem
 }
+
+export type Problem = 'nozzle-hot' | 'nozzle-cold' | 'bed-cold' | 'speed-jump'
 
 export interface Finding {
   rule: 'preset' | 'temperature' | 'flow' | 'jump' | 'plate'

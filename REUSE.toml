@@ -61,7 +61,7 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 # taken from maker data sheets, slicer stock profiles and filament databases are cited as third-party
 # facts, and the stock parents are named, not copied.
 [[annotations]]
-path = ["config/**", "tests/golden/**"]
+path = ["config/**", "tests/golden/**", "site/src/check/data/rules.json"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 eikelandin"
 SPDX-License-Identifier = "CC0-1.0"

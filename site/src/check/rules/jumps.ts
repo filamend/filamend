@@ -72,7 +72,7 @@ export const jump: Rule = (sliced) => {
         rest.length > 0 ? `; also at ${list(rest.slice(0, 4).map((j) => mm(j.z)))}${rest.length > 4 ? ` and ${rest.length - 4} more` : ''}` : ''
       }`,
       evidence: `The same wall goes from ${speed(worst.from)} in layer ${worst.fromLayer} to ${speed(worst.to)} in layer ${worst.layer}.`,
-      fixes: fixes(sliced, worst),
+      fixes: fixes(sliced, worst).map((f) => ({ ...f, problem: 'speed-jump' as const })),
       why: 'Plastic that moves slowly stays longer in the hot nozzle and turns out glossier. A jump can show as a band around the part, most of all with silk and glossy filament.',
       source: {
         text: 'Bambu Lab wiki, different gloss on one print',

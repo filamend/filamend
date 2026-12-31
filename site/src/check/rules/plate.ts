@@ -81,7 +81,10 @@ export const plate: Rule = (sliced, stock) => {
         evidence:
           `The bed is set to ${[...new Set(outside.map((o) => o.value))].join(' and ')} °C on the ${name}. ` +
           (maker ? `The range is ${low} to ${high} °C.` : `Bambu uses ${bambuUses} for this filament, depending on the plate.`),
-        fixes: outside.map(({ key: k, value }) => fix(k, value, low === high ? `Set it to ${low} °C.` : `Set it between ${low} and ${high} °C.`)),
+        fixes: outside.map(({ key: k, value }) => ({
+          ...fix(k, value, low === high ? `Set it to ${low} °C.` : `Set it between ${low} and ${high} °C.`),
+          ...(Number(value) < low && { problem: 'bed-cold' as const }),
+        })),
         why: cold
           ? 'On a bed that is too cold the first layer does not stick and corners lift.'
           : 'On a bed that is too hot the lowest layers stay soft: the foot gets wide and the part is hard to remove.',
