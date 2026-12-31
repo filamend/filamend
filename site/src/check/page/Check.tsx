@@ -162,7 +162,7 @@ export default function Check(): ReactNode {
                 <Pick label="Plate" value={state.read.plate} options={state.read.plates.map((plate) => [plate, String(plate)])} onPick={(plate) => open(state.file, state.name, plate)} />
               )}
               <Report read={state.read} />
-              <Diagnose sliced={state.read.sliced} />
+              <Diagnose sliced={state.read.sliced} file={state.read.plates.length > 1 ? `${state.name}, plate ${state.read.plate}` : state.name} />
             </>
           )}
         </>

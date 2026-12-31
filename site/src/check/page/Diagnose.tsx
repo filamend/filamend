@@ -4,9 +4,10 @@ import type { Sliced } from '../read/index.ts'
 import { type Defect, defects, diagnose } from '../rules/diagnose.ts'
 import styles from './check.module.css'
 import { Away, FixList } from './Report.tsx'
+import Save from './Save.tsx'
 
 /** After a failed print: the person picks the defect, the page names one setting to change. */
-export default function Diagnose({ sliced }: { sliced: Sliced }): ReactNode {
+export default function Diagnose({ sliced, file }: { sliced: Sliced; file: string }): ReactNode {
   // a new object for each press, so that the same defect again moves the focus again
   const [picked, setPicked] = useState<{ defect: Defect }>()
   const heading = useRef<HTMLHeadingElement>(null)
@@ -22,7 +23,12 @@ export default function Diagnose({ sliced }: { sliced: Sliced }): ReactNode {
           </button>
         ))}
       </div>
-      {picked && <Answer sliced={sliced} defect={picked.defect} heading={heading} />}
+      {picked && (
+        <>
+          <Answer sliced={sliced} defect={picked.defect} heading={heading} />
+          <Save sliced={sliced} file={file} defect={picked.defect} />
+        </>
+      )}
     </>
   )
 }
