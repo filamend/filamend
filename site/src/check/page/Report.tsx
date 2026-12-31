@@ -6,7 +6,7 @@ import { load } from '../../tune/store.ts'
 import { stock } from '../data/index.ts'
 import { plateName } from '../data/settings.ts'
 import type { Filament, Read, Sliced } from '../read/index.ts'
-import { changes, check, compared, type Finding, jumps, printerOf } from '../rules/index.ts'
+import { changes, check, compared, type Finding, type Fix, jumps, printerOf } from '../rules/index.ts'
 import styles from './check.module.css'
 import WallChart from './WallChart.tsx'
 
@@ -21,6 +21,26 @@ export const Away = ({ to, children }: { to: string; children: ReactNode }) => (
 
 const list = (all: string[]) => (all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : (all[0] ?? ''))
 
+export const FixList = ({ fix }: { fix: Fix }) => (
+  <dl className={styles.fix}>
+    <div>
+      <dt>Setting</dt>
+      <dd>
+        <strong>{fix.name}</strong>
+        <span className={styles.menu}>{fix.menu}</span>
+      </dd>
+    </div>
+    <div>
+      <dt>Now</dt>
+      <dd>{fix.now}</dd>
+    </div>
+    <div>
+      <dt>Change</dt>
+      <dd>{fix.change}</dd>
+    </div>
+  </dl>
+)
+
 function Card({ finding }: { finding: Finding }) {
   return (
     <li className={styles.card}>
@@ -28,23 +48,7 @@ function Card({ finding }: { finding: Finding }) {
       <p className={styles.where}>{finding.where}</p>
       <p>{finding.evidence}</p>
       {finding.fixes.map((fix) => (
-        <dl key={fix.name} className={styles.fix}>
-          <div>
-            <dt>Setting</dt>
-            <dd>
-              <strong>{fix.name}</strong>
-              <span className={styles.menu}>{fix.menu}</span>
-            </dd>
-          </div>
-          <div>
-            <dt>Now</dt>
-            <dd>{fix.now}</dd>
-          </div>
-          <div>
-            <dt>Change</dt>
-            <dd>{fix.change}</dd>
-          </div>
-        </dl>
+        <FixList key={fix.name} fix={fix} />
       ))}
       <p>
         <strong>Why:</strong> {finding.why}

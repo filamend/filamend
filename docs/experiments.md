@@ -4,12 +4,14 @@ Questions the code cannot answer, tried by hand in the slicer. Each result names
 
 | Id | Question | Needed for | Status |
 |---|---|---|---|
-| E2 | Does a model bound to the slicer's keys, or rules on a defect label, name the setting that fixes an induced print defect more often than a plain chat prompt? (gate G0) | which arm the defect diagnosis features build on | not run |
+| E2 | Does a model bound to the slicer's keys, or rules on a defect label, name the setting that fixes an induced print defect more often than a plain chat prompt? (gate G0) | which arm the defect diagnosis features build on | not planned |
 | E3 | Does File > Import > Import Configs in Bambu Studio accept a release zip, and a zip that also holds a `NOTICE.md`? | the install page; whether the license notice can go inside the zip | not run |
 
 Until E3 passes, `NOTICE.md` ships beside the zip as a release file, not inside it.
 
 ## E2: defect diagnosis (gate G0)
+
+E2 is not planned. The [sliced file check](https://filamend.github.io/filamend/check) answers a defect with rules on its own findings instead. The kit and the protocol stay.
 
 Each case is a print on the H3C with exactly one wrong setting. Four arms look at its photos and settings and name the defect and the changes; a blind scoring sheet then decides gate G0.
 

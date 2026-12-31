@@ -5,6 +5,7 @@ import Choose, { type Answers, FIRST_ANSWERS } from '../../choose/page/Choose.ts
 import { keep } from '../../offline.ts'
 import type { Read } from '../read/index.ts'
 import styles from './check.module.css'
+import Diagnose from './Diagnose.tsx'
 import Report from './Report.tsx'
 import type { Answer, Job } from './worker.ts'
 
@@ -161,6 +162,7 @@ export default function Check(): ReactNode {
                 <Pick label="Plate" value={state.read.plate} options={state.read.plates.map((plate) => [plate, String(plate)])} onPick={(plate) => open(state.file, state.name, plate)} />
               )}
               <Report read={state.read} />
+              <Diagnose sliced={state.read.sliced} />
             </>
           )}
         </>
