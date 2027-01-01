@@ -21,7 +21,7 @@
 ## Every change considers
 
 - Generating, checking and releasing work on Linux and macOS, but CI runs only Linux. Installing is Linux only.
-- A change under a `riskyPaths` entry of [orchestration.json](docs/agents/orchestration.json) is at least elevated risk.
+- A change to `src/lint.py`, `src/install.py`, `src/fetch.py`, `scripts/` or `upstream.lock.toml` is at least high risk.
 - [Side effects](docs/agents/side-effects.md): read before you set `FILAMEND_BAMBU`, update the golden files, or change the build, fetch, release or Pages scripts and workflows.
 
 ## Pointers
