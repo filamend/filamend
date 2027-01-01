@@ -32,8 +32,8 @@
       "defect": "stringing",
       "problem": "nozzle-hot",
       "source": {
-        "text": "Prusa Knowledge Base, stringing and oozing",
-        "url": "https://help.prusa3d.com/article/stringing-and-oozing_1805"
+        "text": "Bambu Lab wiki, stringing and oozing",
+        "url": "https://wiki.bambulab.com/en/filament-acc/filament/print-quality/stringing-oozing"
       },
       "printers": [
         "Bambu Lab H3C 0.2 nozzle",
@@ -59,8 +59,8 @@
       "defect": "warping",
       "problem": "bed-cold",
       "source": {
-        "text": "Simplify3D, warping",
-        "url": "https://www.simplify3d.com/resources/print-quality-troubleshooting/warping/"
+        "text": "Bambu Lab wiki, printed model warping",
+        "url": "https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping"
       },
       "printers": [
         "Bambu Lab H3C 0.2 nozzle",
@@ -213,8 +213,8 @@
       "defect": "warping",
       "low": "chamber_temperatures",
       "source": {
-        "text": "Bambu Studio, PrintConfig.cpp",
-        "url": "https://github.com/bambulab/BambuStudio/blob/v02.09.02.65/src/libslic3r/PrintConfig.cpp#L7019"
+        "text": "Bambu Lab wiki, printed model warping",
+        "url": "https://wiki.bambulab.com/en/knowledge-sharing/printed-model-warping"
       },
       "printers": [
         "Bambu Lab H3C 0.2 nozzle",
