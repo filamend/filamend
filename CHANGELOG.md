@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.0](https://github.com/filamend/filamend/compare/v0.6.1...v0.7.0) (2027-01-01)
+
+
+### Features
+
+* a diagnosis is gone when the page closes, so save it as one HTML file ([#164](https://github.com/filamend/filamend/issues/164)) ([3791c34](https://github.com/filamend/filamend/commit/3791c34690b4b4ffc71d38b91b488e68ca1a183d))
+* a failed print gets an answer when retraction, overhang fan, elephant foot or chamber is set below stock ([#165](https://github.com/filamend/filamend/issues/165)) ([95f93dd](https://github.com/filamend/filamend/commit/95f93ddf2d06bd8aecf014eb1e86f23da591a73d))
+* after a failed print, pick the defect on the check and get one setting to change ([#163](https://github.com/filamend/filamend/issues/163)) ([9d3af57](https://github.com/filamend/filamend/commit/9d3af5725f739e2d6333b79ce45c56382edb15a7))
+* finer print presets for the 0.4 nozzle: 0.08 and 0.12 High Quality, 0.16 Default ([#159](https://github.com/filamend/filamend/issues/159)) ([d8430e8](https://github.com/filamend/filamend/commit/d8430e8d57ed09c6cbf4b58ba69f36503996ff66))
+
+
+### Bug fixes
+
+* **check:** three diagnosis sources did not say what their card claims ([#167](https://github.com/filamend/filamend/issues/167)) ([a37495c](https://github.com/filamend/filamend/commit/a37495c3783f4f2536fc5999fad70740efe22825))
+
 ## [0.6.1](https://github.com/filamend/filamend/compare/v0.6.0...v0.6.1) (2026-12-31)
 
 
